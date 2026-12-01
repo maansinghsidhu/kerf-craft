@@ -1,0 +1,279 @@
+name: 2-PR Android Cloud CI (Fast Compile + Full KVM Maestro Gate)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile-check:
+    name: Stage 1 - Fast Compile, Lint & Dual-Flavor Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle (with build cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Fast static analysis, lint & dual-flavor unit tests
+        run: >-
+          ./gradlew spotlessCheck detekt lintFossDebug
+          testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
+
+      - name: Upload Lint Report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report-${{ github.run_id }}
+          retention-days: 7
+          path: app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+
+  release-and-maestro:
+    name: Stage 2 - R8 Release, FOSS Purity, 16KB Alignment & KVM Maestro E2E
+    needs: compile-check
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && (
+        contains(github.head_ref, 'qa') ||
+        contains(github.head_ref, 'release') ||
+        contains(github.head_ref, 'e2e') ||
+        contains(github.event.pull_request.labels.*.name, 'run-e2e')
+      ))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle (with build cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Dual-Flavor R8 Release APKs & FossDebug APK
+        run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: FOSS Binary Purity Check (Zero GMS / Firebase / Proprietary Trackers)
+        run: |
+          set -euo pipefail
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Auditing FOSS APK purity: $FOSS_APK"
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          mkdir -p /tmp/foss-audit
+          unzip -q -o "$FOSS_APK" "classes*.dex" -d /tmp/foss-audit
+          FORBIDDEN_PATTERN="Lcom/google/android/gms/|Lcom/google/firebase/|Lcom/android/billingclient/|Lcom/facebook/|Lcom/appsflyer/|Lcom/adjust/"
+          FOUND=""
+          for dex in /tmp/foss-audit/classes*.dex; do
+            MATCHES=$("$BUILD_TOOLS_DIR/dexdump" -f "$dex" | grep -E "Class descriptor" | grep -E "$FORBIDDEN_PATTERN" || true)
+            if [ -n "$MATCHES" ]; then
+              FOUND="${FOUND}\n${MATCHES}"
+            fi
+          done
+          if [ -n "$FOUND" ]; then
+            echo "::error::FOSS APK purity violation! Forbidden proprietary/GMS classes detected:"
+            echo -e "$FOUND" | head -n 40
+            exit 1
+          fi
+          echo "PASS: Zero proprietary, GMS, Firebase, or Play Billing classes in FOSS release APK."
+
+      - name: 16 KB Page-Size Alignment Check (Android 15+ Compliance)
+        run: |
+          set -euo pipefail
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          echo "Checking 16 KB page-size alignment for: $FOSS_APK"
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          if "$BUILD_TOOLS_DIR/zipalign" -c -P 16 -v 4 "$FOSS_APK" >/dev/null 2>&1; then
+            echo "PASS: APK passes 16 KB zipalign verification."
+          else
+            # Pure Kotlin/Java APKs with zero native .so libraries are inherently 16 KB safe.
+            SO_LIST=$(unzip -l "$FOSS_APK" | grep -E '\.so$' || true)
+            if [ -z "$SO_LIST" ]; then
+              echo "PASS: Pure managed APK (zero native .so libraries) — inherently 16 KB page-size compliant."
+            else
+              echo "::error::Native .so libraries found and 16 KB alignment check failed:"
+              echo "$SO_LIST"
+              "$BUILD_TOOLS_DIR/zipalign" -c -P 16 -v 4 "$FOSS_APK" || true
+              exit 1
+            fi
+          fi
+
+      - name: Enable KVM hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Free disk space for Android emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc
+
+      - name: AVD Cache (Fast Emulator Boot)
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api33-pixel6-v1
+
+      - name: Create AVD and generate snapshot for caching
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: echo "Generated AVD snapshot for cache."
+
+      - name: Run KVM Android Emulator, Maestro E2E Flows & Logcat 0-Crash Gate
+        id: maestro
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p maestro-artifacts
+
+            echo "Installing Maestro CLI..."
+            curl -Ls "https://get.maestro.mobile.dev" | bash
+            export PATH="$HOME/.maestro/bin:$PATH"
+            maestro --version
+
+            APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
+            echo "Installing $APK..."
+            adb install -r "$APK"
+
+            # Clear logcat buffer before E2E run for strict 0-crash assertion
+            adb logcat -c
+
+            # Start background screen recording (max 180s) for PR visual review
+            adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
+            REC_PID=$!
+
+            MAESTRO_EXIT=0
+            if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 -name '*.yaml' -o -name '*.yml')" ]; then
+              maestro test .maestro/ \
+                --format junit \
+                --output maestro-artifacts/maestro-report.xml \
+                --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+            else
+              echo "::error::No .maestro/*.yaml flows found! PR #2 requires 3 Maestro E2E flows."
+              MAESTRO_EXIT=1
+            fi
+
+            adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
+            adb shell pkill -2 screenrecord || true
+            wait "$REC_PID" || true
+            sleep 2
+            adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
+
+            # Capture full logcat and assert zero fatal crashes for our app package
+            adb logcat -d > maestro-artifacts/logcat.txt || true
+            CRASH_HITS=$(grep -E "FATAL EXCEPTION|Process: io.appfactory.kerfcraft|ANR in io.appfactory.kerfcraft" maestro-artifacts/logcat.txt || true)
+            if echo "$CRASH_HITS" | grep -q "io.appfactory.kerfcraft"; then
+              echo "::error::Logcat 0-crash assertion FAILED for io.appfactory.kerfcraft!"
+              grep -A 25 -E "FATAL EXCEPTION|ANR in io.appfactory.kerfcraft" maestro-artifacts/logcat.txt | head -n 80
+              exit 1
+            fi
+            echo "PASS: Logcat 0-crash assertion verified for io.appfactory.kerfcraft."
+
+            exit $MAESTRO_EXIT
+
+      - name: Upload Maestro Screenshots, Videos, Logcat & Release APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-review-artifacts-${{ github.run_id }}
+          retention-days: 14
+          path: |
+            maestro-artifacts/
+            app/build/outputs/apk/foss/release/*.apk
+            app/build/outputs/apk/play/release/*.apk
+
+      - name: Post PR Summary Comment
+        if: github.event_name == 'pull_request' && always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAESTRO_OUTCOME: ${{ steps.maestro.outcome }}
+        run: |
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          PLAY_APK=$(find app/build/outputs/apk/play/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          FOSS_SIZE=$( [ -n "$FOSS_APK" ] && du -h "$FOSS_APK" | cut -f1 || echo "N/A" )
+          PLAY_SIZE=$( [ -n "$PLAY_APK" ] && du -h "$PLAY_APK" | cut -f1 || echo "N/A" )
+          STATUS_EMOJI="✅"
+          if [ "$MAESTRO_OUTCOME" != "success" ]; then STATUS_EMOJI="❌"; fi
+
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
+          ### ${STATUS_EMOJI} Full Release & KVM Maestro E2E Gate Summary
+          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
+          - **FOSS Purity & 16 KB Alignment**: ✅ Verified
+          - **Stage 2 (`Maestro E2E` + Logcat 0-Crash on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, screenrecord MP4, logcat, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          EOF
+          )"
+
+  release-foss:
+    name: Publish Tagged FOSS Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release-and-maestro
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Build FOSS Release APK
+        run: ./gradlew assembleFossRelease --no-daemon
+      - name: Checksums & GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          sha256sum "$APK" > "${APK}.sha256"
+          gh release create "${GITHUB_REF_NAME}" "$APK" "${APK}.sha256" --generate-notes

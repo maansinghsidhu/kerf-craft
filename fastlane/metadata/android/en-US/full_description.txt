@@ -1,0 +1,8 @@
+KerfCraft is an open-source, offline-first Android app built for speed, clarity, and privacy.
+
+Features:
+- Works 100% offline with zero account required
+- Zero ads, zero analytics, zero tracking
+- Modern Material 3 design with dark mode
+
+Open source under an OSI-approved license.
