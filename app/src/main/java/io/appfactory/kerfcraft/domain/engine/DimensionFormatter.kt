@@ -18,10 +18,7 @@ private const val MM_PER_METER = 1000.0
 object DimensionFormatter {
     const val MM_PER_INCH = 25.4
 
-    fun parseToMm(
-        raw: String,
-        unitSystem: UnitSystem,
-    ): Double? {
+    fun parseToMm(raw: String, unitSystem: UnitSystem): Double? {
         val cleaned =
             raw
                 .trim()
@@ -42,20 +39,13 @@ object DimensionFormatter {
         }
     }
 
-    fun formatDimension(
-        mm: Double,
-        unitSystem: UnitSystem,
-    ): String =
-        when (unitSystem) {
-            UnitSystem.IMPERIAL -> formatInchesFraction(mm / MM_PER_INCH)
-            UnitSystem.METRIC -> formatMillimeters(mm)
-        }
+    fun formatDimension(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
+        UnitSystem.IMPERIAL -> formatInchesFraction(mm / MM_PER_INCH)
+        UnitSystem.METRIC -> formatMillimeters(mm)
+    }
 
-    fun formatPair(
-        lengthMm: Double,
-        widthMm: Double,
-        unitSystem: UnitSystem,
-    ): String = "${formatDimension(lengthMm, unitSystem)} × ${formatDimension(widthMm, unitSystem)}"
+    fun formatPair(lengthMm: Double, widthMm: Double, unitSystem: UnitSystem): String =
+        "${formatDimension(lengthMm, unitSystem)} × ${formatDimension(widthMm, unitSystem)}"
 
     fun formatMillimeters(mm: Double): String {
         val rounded = (mm * 10.0).roundToInt() / 10.0
@@ -78,32 +68,24 @@ object DimensionFormatter {
         return if (whole == 0) "$num/$den\"" else "$whole $num/$den\""
     }
 
-    fun formatLinearLength(
-        mm: Double,
-        unitSystem: UnitSystem,
-    ): String =
-        when (unitSystem) {
-            UnitSystem.IMPERIAL -> String.format(Locale.US, "%.1f ft", mm / MM_PER_FOOT)
-            UnitSystem.METRIC -> String.format(Locale.US, "%.2f m", mm / MM_PER_METER)
-        }
+    fun formatLinearLength(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
+        UnitSystem.IMPERIAL -> String.format(Locale.US, "%.1f ft", mm / MM_PER_FOOT)
+        UnitSystem.METRIC -> String.format(Locale.US, "%.2f m", mm / MM_PER_METER)
+    }
 
-    fun formatKerf(
-        kerfMm: Double,
-        unitSystem: UnitSystem,
-    ): String =
-        when (unitSystem) {
-            UnitSystem.IMPERIAL -> {
-                val inches = kerfMm / MM_PER_INCH
-                val thirtySeconds = (inches * 32.0).roundToInt()
-                if (thirtySeconds == 0) {
-                    "0\""
-                } else {
-                    val divisor = gcdInt(thirtySeconds, 32)
-                    "${thirtySeconds / divisor}/${32 / divisor}\""
-                }
+    fun formatKerf(kerfMm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
+        UnitSystem.IMPERIAL -> {
+            val inches = kerfMm / MM_PER_INCH
+            val thirtySeconds = (inches * 32.0).roundToInt()
+            if (thirtySeconds == 0) {
+                "0\""
+            } else {
+                val divisor = gcdInt(thirtySeconds, 32)
+                "${thirtySeconds / divisor}/${32 / divisor}\""
             }
-            UnitSystem.METRIC -> String.format(Locale.US, "%.1f mm", kerfMm)
         }
+        UnitSystem.METRIC -> String.format(Locale.US, "%.1f mm", kerfMm)
+    }
 
     fun formatCurrency(amount: Double): String = String.format(Locale.US, "$%.2f", amount.coerceAtLeast(0.0))
 
@@ -126,15 +108,11 @@ object DimensionFormatter {
 
 fun formatDecimalInches(mm: Double): String = String.format(Locale.US, "%.3f\"", mm / DimensionFormatter.MM_PER_INCH)
 
-fun formatDimensionInputSeed(
-    mm: Double,
-    unitSystem: UnitSystem,
-): String =
-    when (unitSystem) {
-        UnitSystem.IMPERIAL ->
-            DimensionFormatter.formatInchesFraction(mm / DimensionFormatter.MM_PER_INCH).removeSuffix("\"")
-        UnitSystem.METRIC -> "${mm.roundToInt()}"
-    }
+fun formatDimensionInputSeed(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
+    UnitSystem.IMPERIAL ->
+        DimensionFormatter.formatInchesFraction(mm / DimensionFormatter.MM_PER_INCH).removeSuffix("\"")
+    UnitSystem.METRIC -> "${mm.roundToInt()}"
+}
 
 private fun parseInchesValue(raw: String): Double? {
     val normalized = raw.trim().replace('-', ' ').replace(Regex("\\s+"), " ")
@@ -150,12 +128,11 @@ private fun parseInchesValue(raw: String): Double? {
     }
 }
 
-private fun parseSingleInchToken(token: String): Double? =
-    if (token.contains('/')) {
-        parseFractionToken(token)
-    } else {
-        token.toDoubleOrNull()?.takeIf { it >= 0.0 }
-    }
+private fun parseSingleInchToken(token: String): Double? = if (token.contains('/')) {
+    parseFractionToken(token)
+} else {
+    token.toDoubleOrNull()?.takeIf { it >= 0.0 }
+}
 
 private fun parseFractionToken(token: String): Double? {
     val parts = token.split('/')
@@ -167,10 +144,7 @@ private fun parseFractionToken(token: String): Double? {
 
 private fun parsePositiveNumber(text: String): Double? = text.toDoubleOrNull()?.takeIf { it >= 0.0 }
 
-private fun gcdInt(
-    a: Int,
-    b: Int,
-): Int {
+private fun gcdInt(a: Int, b: Int): Int {
     var x = abs(a)
     var y = abs(b)
     while (y != 0) {

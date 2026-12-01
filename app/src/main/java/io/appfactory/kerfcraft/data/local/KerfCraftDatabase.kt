@@ -23,12 +23,11 @@ abstract class KerfCraftDatabase : RoomDatabase() {
     companion object {
         private const val DB_NAME = "kerf_craft.db"
 
-        fun create(context: Context): KerfCraftDatabase =
-            Room
-                .databaseBuilder(
-                    context.applicationContext,
-                    KerfCraftDatabase::class.java,
-                    DB_NAME,
-                ).build()
+        fun create(context: Context): KerfCraftDatabase = Room
+            .databaseBuilder(
+                context.applicationContext,
+                KerfCraftDatabase::class.java,
+                DB_NAME,
+            ).build()
     }
 }

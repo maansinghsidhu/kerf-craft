@@ -145,10 +145,7 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
 }
 
 @Composable
-private fun BoardFootCalculatorCard(
-    unitSystem: UnitSystem,
-    onAddItem: (LumberLineItem) -> Unit,
-) {
+private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLineItem) -> Unit) {
     var label by remember { mutableStateOf("Tabletop Boards") }
     var species by remember { mutableStateOf(BoardFootEngine.speciesPresets.first()) }
     var quarters by remember { mutableIntStateOf(4) }
@@ -295,10 +292,7 @@ private fun BoardFootInputFields(
 }
 
 @Composable
-private fun BoardFootPreviewFooter(
-    preview: BoardFootSummary,
-    onAdd: () -> Unit,
-) {
+private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -307,12 +301,12 @@ private fun BoardFootPreviewFooter(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text =
-                    String.format(
-                        Locale.US,
-                        "%.2f BF net · %.2f BF (+15%% waste)",
-                        preview.netBoardFeet,
-                        preview.grossBoardFeet,
-                    ),
+                String.format(
+                    Locale.US,
+                    "%.2f BF net · %.2f BF (+15%% waste)",
+                    preview.netBoardFeet,
+                    preview.grossBoardFeet,
+                ),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -332,11 +326,7 @@ private fun BoardFootPreviewFooter(
 }
 
 @Composable
-private fun LumberTallyRow(
-    item: LumberLineItem,
-    unitSystem: UnitSystem,
-    onDelete: () -> Unit,
-) {
+private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
     val summary = BoardFootEngine.calculateItem(item)
     val dimText = DimensionFormatter.formatPair(item.lengthMm, item.widthMm, unitSystem)
     Surface(
@@ -363,12 +353,12 @@ private fun LumberTallyRow(
                 )
                 Text(
                     text =
-                        String.format(
-                            Locale.US,
-                            "%.2f BF gross · %s",
-                            summary.grossBoardFeet,
-                            DimensionFormatter.formatCurrency(summary.estimatedCost),
-                        ),
+                    String.format(
+                        Locale.US,
+                        "%.2f BF gross · %s",
+                        summary.grossBoardFeet,
+                        DimensionFormatter.formatCurrency(summary.estimatedCost),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -435,8 +425,8 @@ private fun FractionConverterCard() {
                     )
                     Text(
                         text =
-                            "Decimal: ${formatDecimalInches(parsedMm)} · " +
-                                "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
+                        "Decimal: ${formatDecimalInches(parsedMm)} · " +
+                            "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
                         style = MonoDimensionStyle,
                         color = MaterialTheme.colorScheme.secondary,
                     )

@@ -30,11 +30,7 @@ private data class BlueprintPageSpec(
     val unitSystem: UnitSystem,
 )
 
-private data class BlueprintOrigin(
-    val originX: Float,
-    val originY: Float,
-    val scale: Float,
-)
+private data class BlueprintOrigin(val originX: Float, val originY: Float, val scale: Float)
 
 class CutListExporter {
     fun buildPlainTextSummary(
@@ -42,62 +38,56 @@ class CutListExporter {
         parts: List<CutPart>,
         plan: CutPlanResult,
         unitSystem: UnitSystem,
-    ): String =
-        buildString {
-            val stockSize = DimensionFormatter.formatPair(project.stockLengthMm, project.stockWidthMm, unitSystem)
-            appendLine("KERFCRAFT SHOP CUT LIST")
-            appendLine("Project: ${project.name}")
-            appendLine("Stock: ${project.materialName} ($stockSize)")
+    ): String = buildString {
+        val stockSize = DimensionFormatter.formatPair(project.stockLengthMm, project.stockWidthMm, unitSystem)
+        appendLine("KERFCRAFT SHOP CUT LIST")
+        appendLine("Project: ${project.name}")
+        appendLine("Stock: ${project.materialName} ($stockSize)")
+        appendLine(
+            String.format(
+                Locale.US,
+                "Sheets: %d | Yield: %.1f%% | Waste: %.1f%% | Kerf: %s",
+                plan.sheets.size,
+                plan.yieldPercent,
+                plan.wastePercent,
+                DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
+            ),
+        )
+        appendLine()
+        appendLine("PARTS:")
+        parts.forEach { part ->
             appendLine(
-                String.format(
-                    Locale.US,
-                    "Sheets: %d | Yield: %.1f%% | Waste: %.1f%% | Kerf: %s",
-                    plan.sheets.size,
-                    plan.yieldPercent,
-                    plan.wastePercent,
-                    DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
-                ),
+                "- ${part.label} (x${part.quantity}): " +
+                    "${DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem)} | " +
+                    "Grain: ${part.grainLock.shortCode} | Banding: ${part.edgeBanding.summaryCode()}",
             )
-            appendLine()
-            appendLine("PARTS:")
-            parts.forEach { part ->
-                appendLine(
-                    "- ${part.label} (x${part.quantity}): " +
-                        "${DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem)} | " +
-                        "Grain: ${part.grainLock.shortCode} | Banding: ${part.edgeBanding.summaryCode()}",
-                )
-            }
-            appendLine()
-            appendLine("CUT SEQUENCE (${plan.totalCutSteps.size} cuts):")
-            plan.totalCutSteps.forEach { step ->
-                val kind = if (step.isRip) "RIP" else "CROSS"
-                appendLine(
-                    "  [Sheet ${step.sheetIndex} #${step.order}] $kind @ " +
-                        "${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)} — ${step.description}",
-                )
-            }
         }
+        appendLine()
+        appendLine("CUT SEQUENCE (${plan.totalCutSteps.size} cuts):")
+        plan.totalCutSteps.forEach { step ->
+            val kind = if (step.isRip) "RIP" else "CROSS"
+            appendLine(
+                "  [Sheet ${step.sheetIndex} #${step.order}] $kind @ " +
+                    "${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)} — ${step.description}",
+            )
+        }
+    }
 
-    fun buildCsv(
-        project: CutProject,
-        parts: List<CutPart>,
-        unitSystem: UnitSystem,
-    ): String =
-        buildString {
-            appendLine("Project,PartLabel,Quantity,Length,Width,LengthMm,WidthMm,GrainLock,EdgeBanding")
-            parts.forEach { part ->
-                val safeProject = escapeCsvField(project.name)
-                val safeLabel = escapeCsvField(part.label)
-                val lenText = escapeCsvField(DimensionFormatter.formatDimension(part.lengthMm, unitSystem))
-                val widText = escapeCsvField(DimensionFormatter.formatDimension(part.widthMm, unitSystem))
-                appendLine(
-                    "$safeProject,$safeLabel,${part.quantity},$lenText,$widText," +
-                        "${String.format(Locale.US, "%.2f", part.lengthMm)}," +
-                        "${String.format(Locale.US, "%.2f", part.widthMm)}," +
-                        "${part.grainLock.shortCode},${part.edgeBanding.summaryCode()}",
-                )
-            }
+    fun buildCsv(project: CutProject, parts: List<CutPart>, unitSystem: UnitSystem): String = buildString {
+        appendLine("Project,PartLabel,Quantity,Length,Width,LengthMm,WidthMm,GrainLock,EdgeBanding")
+        parts.forEach { part ->
+            val safeProject = escapeCsvField(project.name)
+            val safeLabel = escapeCsvField(part.label)
+            val lenText = escapeCsvField(DimensionFormatter.formatDimension(part.lengthMm, unitSystem))
+            val widText = escapeCsvField(DimensionFormatter.formatDimension(part.widthMm, unitSystem))
+            appendLine(
+                "$safeProject,$safeLabel,${part.quantity},$lenText,$widText," +
+                    "${String.format(Locale.US, "%.2f", part.lengthMm)}," +
+                    "${String.format(Locale.US, "%.2f", part.widthMm)}," +
+                    "${part.grainLock.shortCode},${part.edgeBanding.summaryCode()}",
+            )
         }
+    }
 
     suspend fun exportTextFile(
         context: Context,
@@ -105,76 +95,67 @@ class CutListExporter {
         parts: List<CutPart>,
         plan: CutPlanResult,
         unitSystem: UnitSystem,
-    ): File =
-        withContext(Dispatchers.IO) {
-            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.txt")
-            file.writeText(buildPlainTextSummary(project, parts, plan, unitSystem))
-            file
-        }
+    ): File = withContext(Dispatchers.IO) {
+        val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.txt")
+        file.writeText(buildPlainTextSummary(project, parts, plan, unitSystem))
+        file
+    }
 
     suspend fun exportCsvFile(
         context: Context,
         project: CutProject,
         parts: List<CutPart>,
         unitSystem: UnitSystem,
-    ): File =
-        withContext(Dispatchers.IO) {
-            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.csv")
-            file.writeText(buildCsv(project, parts, unitSystem))
-            file
-        }
+    ): File = withContext(Dispatchers.IO) {
+        val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.csv")
+        file.writeText(buildCsv(project, parts, unitSystem))
+        file
+    }
 
     suspend fun exportCutMapPng(
         context: Context,
         project: CutProject,
         sheet: SheetLayout,
         unitSystem: UnitSystem,
-    ): File =
-        withContext(Dispatchers.IO) {
-            val widthPx = 1600
-            val heightPx = 1080
-            val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val spec = BlueprintPageSpec(widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
-            drawBlueprintPage(canvas, spec)
-            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_sheet${sheet.sheetIndex}.png")
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
-            bitmap.recycle()
-            file
+    ): File = withContext(Dispatchers.IO) {
+        val widthPx = 1600
+        val heightPx = 1080
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val spec = BlueprintPageSpec(widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
+        drawBlueprintPage(canvas, spec)
+        val file = File(exportsDir(context), "${slugifyFileName(project.name)}_sheet${sheet.sheetIndex}.png")
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
+        bitmap.recycle()
+        file
+    }
 
     suspend fun exportBlueprintPdf(
         context: Context,
         project: CutProject,
         plan: CutPlanResult,
         unitSystem: UnitSystem,
-    ): File =
-        withContext(Dispatchers.IO) {
-            val pdf = PdfDocument()
-            try {
-                val sheetsToDraw = plan.sheets.ifEmpty { return@withContext File(exportsDir(context), "empty.pdf") }
-                sheetsToDraw.forEachIndexed { idx, sheet ->
-                    val pageInfo = PdfDocument.PageInfo.Builder(842, 595, idx + 1).create()
-                    val page = pdf.startPage(pageInfo)
-                    drawBlueprintPage(page.canvas, BlueprintPageSpec(842f, 595f, project, sheet, unitSystem))
-                    pdf.finishPage(page)
-                }
-                val file = File(exportsDir(context), "${slugifyFileName(project.name)}_blueprint.pdf")
-                FileOutputStream(file).use { out -> pdf.writeTo(out) }
-                file
-            } finally {
-                pdf.close()
+    ): File = withContext(Dispatchers.IO) {
+        val pdf = PdfDocument()
+        try {
+            val sheetsToDraw = plan.sheets.ifEmpty { return@withContext File(exportsDir(context), "empty.pdf") }
+            sheetsToDraw.forEachIndexed { idx, sheet ->
+                val pageInfo = PdfDocument.PageInfo.Builder(842, 595, idx + 1).create()
+                val page = pdf.startPage(pageInfo)
+                drawBlueprintPage(page.canvas, BlueprintPageSpec(842f, 595f, project, sheet, unitSystem))
+                pdf.finishPage(page)
             }
+            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_blueprint.pdf")
+            FileOutputStream(file).use { out -> pdf.writeTo(out) }
+            file
+        } finally {
+            pdf.close()
         }
+    }
 
-    fun shareFile(
-        context: Context,
-        file: File,
-        mimeType: String,
-        title: String,
-    ) {
+    fun shareFile(context: Context, file: File, mimeType: String, title: String) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent =
             Intent(Intent.ACTION_SEND).apply {
@@ -186,10 +167,7 @@ class CutListExporter {
         context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun drawBlueprintPage(
-        canvas: Canvas,
-        spec: BlueprintPageSpec,
-    ) {
+    private fun drawBlueprintPage(canvas: Canvas, spec: BlueprintPageSpec) {
         canvas.drawColor(Color.parseColor("#F7F2E8"))
         val titlePaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -256,12 +234,7 @@ class CutListExporter {
         drawPartsAndCuts(canvas, origin, spec.sheet, spec.unitSystem)
     }
 
-    private fun drawPartsAndCuts(
-        canvas: Canvas,
-        origin: BlueprintOrigin,
-        sheet: SheetLayout,
-        unitSystem: UnitSystem,
-    ) {
+    private fun drawPartsAndCuts(canvas: Canvas, origin: BlueprintOrigin, sheet: SheetLayout, unitSystem: UnitSystem) {
         val fills = listOf("#DBEAFE", "#FDE3DC", "#DCFCE7", "#FEF3C7", "#E0E7FF", "#F3E8FF")
         val partStroke =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -330,12 +303,11 @@ class CutListExporter {
     private fun exportsDir(context: Context): File = File(context.filesDir, "exports").apply { mkdirs() }
 }
 
-private fun slugifyFileName(name: String): String =
-    name
-        .lowercase(Locale.US)
-        .replace(Regex("[^a-z0-9]+"), "_")
-        .trim('_')
-        .ifBlank { "kerfcraft" }
+private fun slugifyFileName(name: String): String = name
+    .lowercase(Locale.US)
+    .replace(Regex("[^a-z0-9]+"), "_")
+    .trim('_')
+    .ifBlank { "kerfcraft" }
 
 private fun escapeCsvField(value: String): String =
     if (value.contains(',') || value.contains('"') || value.contains('\n')) {

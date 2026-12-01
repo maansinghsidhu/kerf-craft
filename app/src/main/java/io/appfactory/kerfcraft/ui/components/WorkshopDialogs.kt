@@ -44,11 +44,7 @@ private data class PartDraft(
     val banding: EdgeBandingSpec,
 )
 
-private fun initialDraft(
-    initialPart: CutPart?,
-    unitSystem: UnitSystem,
-    defaultGrain: GrainDirection,
-): PartDraft {
+private fun initialDraft(initialPart: CutPart?, unitSystem: UnitSystem, defaultGrain: GrainDirection): PartDraft {
     val defaultLen = if (unitSystem == UnitSystem.IMPERIAL) "24 3/8" else "620"
     val defaultWid = if (unitSystem == UnitSystem.IMPERIAL) "12" else "305"
     return PartDraft(
@@ -204,10 +200,7 @@ private fun PartEditorForm(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EdgeBandingChips(
-    banding: EdgeBandingSpec,
-    onChange: (EdgeBandingSpec) -> Unit,
-) {
+private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpec) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         FilterChip(
             selected = banding.top,
@@ -233,10 +226,7 @@ private fun EdgeBandingChips(
 }
 
 @Composable
-fun NewProjectDialog(
-    onDismiss: () -> Unit,
-    onCreate: (String, StockSheetPreset) -> Unit,
-) {
+fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset) -> Unit) {
     var name by remember { mutableStateOf("") }
     var selectedPreset by remember { mutableStateOf(WorkshopTemplates.standardSheets.first()) }
 
@@ -278,11 +268,7 @@ fun NewProjectDialog(
 }
 
 @Composable
-fun AddOffcutDialog(
-    unitSystem: UnitSystem,
-    onDismiss: () -> Unit,
-    onAdd: (OffcutItem) -> Unit,
-) {
+fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (OffcutItem) -> Unit) {
     var label by remember { mutableStateOf("Shop Scrap") }
     var lengthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "36" else "915") }
     var widthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "18" else "457") }

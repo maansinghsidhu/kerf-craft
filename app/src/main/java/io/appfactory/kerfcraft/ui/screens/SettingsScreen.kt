@@ -96,10 +96,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun EntitlementSettingsCard(
-    state: WorkshopUiState,
-    onSetPreviewTier: (AppTier) -> Unit,
-) {
+private fun EntitlementSettingsCard(state: WorkshopUiState, onSetPreviewTier: (AppTier) -> Unit) {
     SettingsCard(title = "Entitlement & Pro Preview") {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -227,11 +224,7 @@ private fun AppearanceSettingsCard(
 }
 
 @Composable
-private fun AccountSettingsCard(
-    accountState: AccountState,
-    onSignIn: () -> Unit,
-    onSignOut: () -> Unit,
-) {
+private fun AccountSettingsCard(accountState: AccountState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
     SettingsCard(title = "Optional Profile & Distribution") {
         Text(
             text = "Channel: ${DistributionInfo.CHANNEL.uppercase(Locale.US)} · 100% Offline Core",
@@ -264,10 +257,7 @@ private fun AccountSettingsCard(
 }
 
 @Composable
-private fun SettingsCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
+private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,

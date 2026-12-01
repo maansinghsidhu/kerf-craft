@@ -2,11 +2,7 @@ package io.appfactory.kerfcraft.domain.engine
 
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 
-data class LumberSpeciesPreset(
-    val name: String,
-    val defaultPricePerBf: Double,
-    val densityLbsPerBf: Double,
-)
+data class LumberSpeciesPreset(val name: String, val defaultPricePerBf: Double, val densityLbsPerBf: Double)
 
 data class BoardFootSummary(
     val netBoardFeet: Double,

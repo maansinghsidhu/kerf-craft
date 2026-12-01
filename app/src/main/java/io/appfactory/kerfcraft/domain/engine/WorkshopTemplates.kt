@@ -191,49 +191,47 @@ object WorkshopTemplates {
         return project to parts
     }
 
-    fun starterOffcuts(): List<OffcutItem> =
-        listOf(
-            OffcutItem(
-                label = "Birch Scrap #1",
-                materialName = "3/4\" Birch Ply",
-                lengthMm = 1219.2,
-                widthMm = 457.2,
-                thicknessMm = 18.0,
-                quantity = 1,
-                estimatedValue = 18.0,
-            ),
-            OffcutItem(
-                label = "Shop Cutoff #2",
-                materialName = "3/4\" Birch Ply",
-                lengthMm = 914.4,
-                widthMm = 355.6,
-                thicknessMm = 18.0,
-                quantity = 2,
-                estimatedValue = 11.0,
-            ),
-        )
+    fun starterOffcuts(): List<OffcutItem> = listOf(
+        OffcutItem(
+            label = "Birch Scrap #1",
+            materialName = "3/4\" Birch Ply",
+            lengthMm = 1219.2,
+            widthMm = 457.2,
+            thicknessMm = 18.0,
+            quantity = 1,
+            estimatedValue = 18.0,
+        ),
+        OffcutItem(
+            label = "Shop Cutoff #2",
+            materialName = "3/4\" Birch Ply",
+            lengthMm = 914.4,
+            widthMm = 355.6,
+            thicknessMm = 18.0,
+            quantity = 2,
+            estimatedValue = 11.0,
+        ),
+    )
 
-    fun starterLumberItems(): List<LumberLineItem> =
-        listOf(
-            LumberLineItem(
-                label = "Face Frame Stiles",
-                species = "White Oak",
-                thicknessQuarters = 4,
-                widthMm = 152.4,
-                lengthMm = 2438.4,
-                quantity = 2,
-                pricePerBoardFoot = 9.25,
-                wastePercent = 15.0,
-            ),
-            LumberLineItem(
-                label = "Workbench Apron",
-                species = "Hard Maple",
-                thicknessQuarters = 8,
-                widthMm = 177.8,
-                lengthMm = 1828.8,
-                quantity = 2,
-                pricePerBoardFoot = 7.80,
-                wastePercent = 15.0,
-            ),
-        )
+    fun starterLumberItems(): List<LumberLineItem> = listOf(
+        LumberLineItem(
+            label = "Face Frame Stiles",
+            species = "White Oak",
+            thicknessQuarters = 4,
+            widthMm = 152.4,
+            lengthMm = 2438.4,
+            quantity = 2,
+            pricePerBoardFoot = 9.25,
+            wastePercent = 15.0,
+        ),
+        LumberLineItem(
+            label = "Workbench Apron",
+            species = "Hard Maple",
+            thicknessQuarters = 8,
+            widthMm = 177.8,
+            lengthMm = 1828.8,
+            quantity = 2,
+            pricePerBoardFoot = 7.80,
+            wastePercent = 15.0,
+        ),
+    )
 }

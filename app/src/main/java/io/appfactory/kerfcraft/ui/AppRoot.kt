@@ -115,17 +115,14 @@ private fun KerfCraftTopBar(isPro: Boolean) {
             }
         },
         colors =
-            TopAppBarDefaults.centerAlignedTopAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-            ),
+        TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
     )
 }
 
 @Composable
-private fun KerfCraftBottomBar(
-    current: KerfDestination,
-    onSelect: (KerfDestination) -> Unit,
-) {
+private fun KerfCraftBottomBar(current: KerfDestination, onSelect: (KerfDestination) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         KerfDestination.entries.forEach { dest ->
             NavigationBarItem(

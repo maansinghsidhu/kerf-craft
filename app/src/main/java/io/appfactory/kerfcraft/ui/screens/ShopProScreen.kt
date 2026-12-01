@@ -114,10 +114,7 @@ fun ShopProScreen(
 }
 
 @Composable
-private fun ShopSubTabRow(
-    activeTab: ShopSubTab,
-    onSelect: (ShopSubTab) -> Unit,
-) {
+private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         ShopSubTab.entries.forEachIndexed { idx, tab ->
             SegmentedButton(
@@ -131,10 +128,7 @@ private fun ShopSubTabRow(
     }
 }
 
-private fun LazyListScope.shopSequenceItems(
-    state: WorkshopUiState,
-    onToggleStepDone: (String) -> Unit,
-) {
+private fun LazyListScope.shopSequenceItems(state: WorkshopUiState, onToggleStepDone: (String) -> Unit) {
     val steps = state.plan?.totalCutSteps.orEmpty()
     item(key = "sequence_progress") {
         CutSequenceHeaderCard(
@@ -229,8 +223,8 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
             )
             Text(
                 text =
-                    "Unlock interactive rip/crosscut sequence check-off, offcut-first sheet packing, " +
-                        "edge-banding & hardware cost estimator, Blueprint PDF/PNG export, and the AI Shop Advisor.",
+                "Unlock interactive rip/crosscut sequence check-off, offcut-first sheet packing, " +
+                    "edge-banding & hardware cost estimator, Blueprint PDF/PNG export, and the AI Shop Advisor.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
@@ -244,11 +238,7 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
 }
 
 @Composable
-private fun CutSequenceHeaderCard(
-    totalSteps: Int,
-    doneCount: Int,
-    isPro: Boolean,
-) {
+private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolean) {
     val progress = if (totalSteps > 0) doneCount.toFloat() / totalSteps.toFloat() else 0f
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -277,12 +267,7 @@ private fun CutSequenceHeaderCard(
 }
 
 @Composable
-private fun CutStepCheckRow(
-    step: CutStep,
-    unitSystem: UnitSystem,
-    checked: Boolean,
-    onToggle: () -> Unit,
-) {
+private fun CutStepCheckRow(step: CutStep, unitSystem: UnitSystem, checked: Boolean, onToggle: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     val bgColor =
         if (checked) {
@@ -309,8 +294,8 @@ private fun CutStepCheckRow(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text =
-                        "S${step.sheetIndex} #${step.order} · ${if (step.isRip) "RIP" else "CROSSCUT"} · " +
-                            "Fence ${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)}",
+                    "S${step.sheetIndex} #${step.order} · ${if (step.isRip) "RIP" else "CROSSCUT"} · " +
+                        "Fence ${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)}",
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
@@ -330,10 +315,7 @@ private fun CutStepCheckRow(
 }
 
 @Composable
-private fun CostAndEdgeBandingCard(
-    plan: CutPlanResult,
-    unitSystem: UnitSystem,
-) {
+private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -361,10 +343,7 @@ private fun CostAndEdgeBandingCard(
 }
 
 @Composable
-private fun CostLine(
-    label: String,
-    value: String,
-) {
+private fun CostLine(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = label,
@@ -425,11 +404,7 @@ private fun OffcutPackingControlCard(
 }
 
 @Composable
-private fun BankSheetDropCard(
-    drop: OffcutRect,
-    unitSystem: UnitSystem,
-    onBank: () -> Unit,
-) {
+private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -462,11 +437,7 @@ private fun BankSheetDropCard(
 }
 
 @Composable
-private fun OffcutInventoryRow(
-    offcut: OffcutItem,
-    unitSystem: UnitSystem,
-    onDelete: () -> Unit,
-) {
+private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
     val sizeText = DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -499,11 +470,7 @@ private fun OffcutInventoryRow(
 }
 
 @Composable
-private fun AiAdvisorControlCard(
-    state: WorkshopUiState,
-    onRunAdvisor: () -> Unit,
-    onUnlockPro: () -> Unit,
-) {
+private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Unit, onUnlockPro: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,

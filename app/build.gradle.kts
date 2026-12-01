@@ -212,7 +212,7 @@ tasks
             (
                 it.name.contains("GoogleServices", ignoreCase = true) ||
                     it.name.contains("Crashlytics", ignoreCase = true)
-            )
+                )
     }.configureEach {
         enabled = false
     }

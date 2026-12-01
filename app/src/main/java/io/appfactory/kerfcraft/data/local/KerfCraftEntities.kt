@@ -26,25 +26,7 @@ data class CutProjectEntity(
     val notes: String,
     val updatedAtMillis: Long,
 ) {
-    fun toDomain(): CutProject =
-        CutProject(
-            id = id,
-            name = name,
-            materialName = materialName,
-            stockLengthMm = stockLengthMm,
-            stockWidthMm = stockWidthMm,
-            sheetCost = sheetCost,
-            kerfMm = kerfMm,
-            edgeTrimMm = edgeTrimMm,
-            hardwareCost = hardwareCost,
-            edgeBandingCostPerMeter = edgeBandingCostPerMeter,
-            notes = notes,
-            updatedAtMillis = updatedAtMillis,
-        )
-}
-
-fun CutProject.toEntity(): CutProjectEntity =
-    CutProjectEntity(
+    fun toDomain(): CutProject = CutProject(
         id = id,
         name = name,
         materialName = materialName,
@@ -58,6 +40,22 @@ fun CutProject.toEntity(): CutProjectEntity =
         notes = notes,
         updatedAtMillis = updatedAtMillis,
     )
+}
+
+fun CutProject.toEntity(): CutProjectEntity = CutProjectEntity(
+    id = id,
+    name = name,
+    materialName = materialName,
+    stockLengthMm = stockLengthMm,
+    stockWidthMm = stockWidthMm,
+    sheetCost = sheetCost,
+    kerfMm = kerfMm,
+    edgeTrimMm = edgeTrimMm,
+    hardwareCost = hardwareCost,
+    edgeBandingCostPerMeter = edgeBandingCostPerMeter,
+    notes = notes,
+    updatedAtMillis = updatedAtMillis,
+)
 
 @Entity(
     tableName = "cut_parts",
@@ -85,41 +83,39 @@ data class CutPartEntity(
     val bandRight: Boolean,
     val colorIndex: Int,
 ) {
-    fun toDomain(): CutPart =
-        CutPart(
-            id = id,
-            projectId = projectId,
-            label = label,
-            lengthMm = lengthMm,
-            widthMm = widthMm,
-            quantity = quantity,
-            grainLock = runCatching { GrainDirection.valueOf(grainLock) }.getOrDefault(GrainDirection.NONE),
-            edgeBanding =
-                EdgeBandingSpec(
-                    top = bandTop,
-                    bottom = bandBottom,
-                    left = bandLeft,
-                    right = bandRight,
-                ),
-            colorIndex = colorIndex,
-        )
-}
-
-fun CutPart.toEntity(): CutPartEntity =
-    CutPartEntity(
+    fun toDomain(): CutPart = CutPart(
         id = id,
         projectId = projectId,
         label = label,
         lengthMm = lengthMm,
         widthMm = widthMm,
         quantity = quantity,
-        grainLock = grainLock.name,
-        bandTop = edgeBanding.top,
-        bandBottom = edgeBanding.bottom,
-        bandLeft = edgeBanding.left,
-        bandRight = edgeBanding.right,
+        grainLock = runCatching { GrainDirection.valueOf(grainLock) }.getOrDefault(GrainDirection.NONE),
+        edgeBanding =
+        EdgeBandingSpec(
+            top = bandTop,
+            bottom = bandBottom,
+            left = bandLeft,
+            right = bandRight,
+        ),
         colorIndex = colorIndex,
     )
+}
+
+fun CutPart.toEntity(): CutPartEntity = CutPartEntity(
+    id = id,
+    projectId = projectId,
+    label = label,
+    lengthMm = lengthMm,
+    widthMm = widthMm,
+    quantity = quantity,
+    grainLock = grainLock.name,
+    bandTop = edgeBanding.top,
+    bandBottom = edgeBanding.bottom,
+    bandLeft = edgeBanding.left,
+    bandRight = edgeBanding.right,
+    colorIndex = colorIndex,
+)
 
 @Entity(tableName = "offcut_items")
 data class OffcutItemEntity(
@@ -132,21 +128,7 @@ data class OffcutItemEntity(
     val quantity: Int,
     val estimatedValue: Double,
 ) {
-    fun toDomain(): OffcutItem =
-        OffcutItem(
-            id = id,
-            label = label,
-            materialName = materialName,
-            lengthMm = lengthMm,
-            widthMm = widthMm,
-            thicknessMm = thicknessMm,
-            quantity = quantity,
-            estimatedValue = estimatedValue,
-        )
-}
-
-fun OffcutItem.toEntity(): OffcutItemEntity =
-    OffcutItemEntity(
+    fun toDomain(): OffcutItem = OffcutItem(
         id = id,
         label = label,
         materialName = materialName,
@@ -156,6 +138,18 @@ fun OffcutItem.toEntity(): OffcutItemEntity =
         quantity = quantity,
         estimatedValue = estimatedValue,
     )
+}
+
+fun OffcutItem.toEntity(): OffcutItemEntity = OffcutItemEntity(
+    id = id,
+    label = label,
+    materialName = materialName,
+    lengthMm = lengthMm,
+    widthMm = widthMm,
+    thicknessMm = thicknessMm,
+    quantity = quantity,
+    estimatedValue = estimatedValue,
+)
 
 @Entity(tableName = "lumber_items")
 data class LumberItemEntity(
@@ -169,22 +163,7 @@ data class LumberItemEntity(
     val pricePerBoardFoot: Double,
     val wastePercent: Double,
 ) {
-    fun toDomain(): LumberLineItem =
-        LumberLineItem(
-            id = id,
-            label = label,
-            species = species,
-            thicknessQuarters = thicknessQuarters,
-            widthMm = widthMm,
-            lengthMm = lengthMm,
-            quantity = quantity,
-            pricePerBoardFoot = pricePerBoardFoot,
-            wastePercent = wastePercent,
-        )
-}
-
-fun LumberLineItem.toEntity(): LumberItemEntity =
-    LumberItemEntity(
+    fun toDomain(): LumberLineItem = LumberLineItem(
         id = id,
         label = label,
         species = species,
@@ -195,3 +174,16 @@ fun LumberLineItem.toEntity(): LumberItemEntity =
         pricePerBoardFoot = pricePerBoardFoot,
         wastePercent = wastePercent,
     )
+}
+
+fun LumberLineItem.toEntity(): LumberItemEntity = LumberItemEntity(
+    id = id,
+    label = label,
+    species = species,
+    thicknessQuarters = thicknessQuarters,
+    widthMm = widthMm,
+    lengthMm = lengthMm,
+    quantity = quantity,
+    pricePerBoardFoot = pricePerBoardFoot,
+    wastePercent = wastePercent,
+)

@@ -26,9 +26,8 @@ class PlatformAiAdvisorRepository(
         plan: CutPlanResult,
         offcuts: List<OffcutItem>,
         unitSystem: UnitSystem,
-    ): AdvisorReport =
-        heuristicAdvisor.analyze(
-            input = AdvisorInput(project, parts, plan, offcuts, unitSystem),
-            engineLabel = "Offline Smart Heuristic Engine (FOSS)",
-        )
+    ): AdvisorReport = heuristicAdvisor.analyze(
+        input = AdvisorInput(project, parts, plan, offcuts, unitSystem),
+        engineLabel = "Offline Smart Heuristic Engine (FOSS)",
+    )
 }

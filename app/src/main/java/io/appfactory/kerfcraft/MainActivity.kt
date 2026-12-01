@@ -37,15 +37,14 @@ class MainActivity : ComponentActivity() {
         val openNewProject: Boolean = false,
     )
 
-    private fun parseLaunchRoute(intent: Intent?): LaunchRoute =
-        when (intent?.action) {
-            ACTION_NEW_PROJECT -> LaunchRoute(destination = KerfDestination.CUT_MAP, openNewProject = true)
-            ACTION_BOARD_FOOT ->
-                LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.BOARD_FOOT)
-            ACTION_FRACTION_CONVERTER ->
-                LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.FRACTIONS)
-            else -> LaunchRoute()
-        }
+    private fun parseLaunchRoute(intent: Intent?): LaunchRoute = when (intent?.action) {
+        ACTION_NEW_PROJECT -> LaunchRoute(destination = KerfDestination.CUT_MAP, openNewProject = true)
+        ACTION_BOARD_FOOT ->
+            LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.BOARD_FOOT)
+        ACTION_FRACTION_CONVERTER ->
+            LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.FRACTIONS)
+        else -> LaunchRoute()
+    }
 
     companion object {
         const val ACTION_OPEN_CUTMAP = "io.appfactory.kerfcraft.action.OPEN_CUTMAP"

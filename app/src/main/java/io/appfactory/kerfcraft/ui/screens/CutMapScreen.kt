@@ -212,10 +212,7 @@ private fun CutMapListBody(
 }
 
 @Composable
-private fun PartsSectionHeader(
-    totalCount: Int,
-    onAddPart: () -> Unit,
-) {
+private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -302,11 +299,7 @@ private fun ProjectSelectorBar(
 }
 
 @Composable
-private fun CutPlanKpiRow(
-    plan: CutPlanResult,
-    project: CutProject,
-    unitSystem: UnitSystem,
-) {
+private fun CutPlanKpiRow(plan: CutPlanResult, project: CutProject, unitSystem: UnitSystem) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         KpiTile(
             label = "Sheets",
@@ -336,12 +329,7 @@ private fun CutPlanKpiRow(
 }
 
 @Composable
-private fun KpiTile(
-    label: String,
-    value: String,
-    accent: androidx.compose.ui.graphics.Color,
-    modifier: Modifier,
-) {
+private fun KpiTile(label: String, value: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
@@ -367,10 +355,7 @@ private fun KpiTile(
 }
 
 @Composable
-private fun StockPresetStrip(
-    activeMaterial: String?,
-    onApplyPreset: (StockSheetPreset) -> Unit,
-) {
+private fun StockPresetStrip(activeMaterial: String?, onApplyPreset: (StockSheetPreset) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(WorkshopTemplates.standardSheets, key = { it.id }) { preset ->
             FilterChip(
@@ -384,11 +369,7 @@ private fun StockPresetStrip(
 }
 
 @Composable
-private fun SheetPaginationStrip(
-    sheetCount: Int,
-    selectedIndex: Int,
-    onSelectSheet: (Int) -> Unit,
-) {
+private fun SheetPaginationStrip(sheetCount: Int, selectedIndex: Int, onSelectSheet: (Int) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed((0 until sheetCount).toList()) { idx, _ ->
             FilterChip(
@@ -459,7 +440,7 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
             Text("No Parts on This Sheet Yet", style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(
                 text =
-                    "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware layout.",
+                "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware layout.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -473,12 +454,7 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
 }
 
 @Composable
-private fun PartListItemCard(
-    part: CutPart,
-    unitSystem: UnitSystem,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-) {
+private fun PartListItemCard(part: CutPart, unitSystem: UnitSystem, onEdit: () -> Unit, onDelete: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,

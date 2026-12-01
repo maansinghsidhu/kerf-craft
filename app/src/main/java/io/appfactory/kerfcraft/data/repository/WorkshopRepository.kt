@@ -21,9 +21,7 @@ data class WidgetCutSnapshot(
     val wastePercent: Double,
 )
 
-class WorkshopInventoryRepository(
-    private val inventoryDao: WorkshopInventoryDao,
-) {
+class WorkshopInventoryRepository(private val inventoryDao: WorkshopInventoryDao) {
     fun observeOffcuts(): Flow<List<OffcutItem>> =
         inventoryDao.observeOffcuts().map { list -> list.map { it.toDomain() } }
 

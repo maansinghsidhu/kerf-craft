@@ -22,13 +22,8 @@ data class AdvisorInput(
  * 100% offline deterministic woodworking heuristic advisor.
  * Used directly in `foss` and as automatic offline fallback in `play`.
  */
-class HeuristicShopAdvisor(
-    private val optimizer: GuillotineCutOptimizer = GuillotineCutOptimizer(),
-) {
-    fun analyze(
-        input: AdvisorInput,
-        engineLabel: String = "Offline Smart Heuristic Engine",
-    ): AdvisorReport {
+class HeuristicShopAdvisor(private val optimizer: GuillotineCutOptimizer = GuillotineCutOptimizer()) {
+    fun analyze(input: AdvisorInput, engineLabel: String = "Offline Smart Heuristic Engine"): AdvisorReport {
         val recommendations = mutableListOf<AdvisorRecommendation>()
 
         addUnplacedCheck(input, recommendations)
@@ -67,10 +62,7 @@ class HeuristicShopAdvisor(
         )
     }
 
-    private fun addUnplacedCheck(
-        input: AdvisorInput,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
+    private fun addUnplacedCheck(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
         if (input.plan.unplacedParts.isEmpty()) return
         val first = input.plan.unplacedParts.first()
         val usableLen = (input.project.stockLengthMm - input.project.edgeTrimMm * 2.0).coerceAtLeast(0.0)
@@ -83,16 +75,13 @@ class HeuristicShopAdvisor(
                 category = "Fit Alert",
                 impactSummary = "${input.plan.unplacedParts.size} unplaced",
                 detail =
-                    "\"${first.label}\" ($partDims) exceeds usable stock ($stockDims). " +
-                        "Reduce edge trim or split into scarf/biscuit-joined sections.",
+                "\"${first.label}\" ($partDims) exceeds usable stock ($stockDims). " +
+                    "Reduce edge trim or split into scarf/biscuit-joined sections.",
             ),
         )
     }
 
-    private fun addGrainUnlockSimulation(
-        input: AdvisorInput,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
+    private fun addGrainUnlockSimulation(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
         val lockedParts = input.parts.filter { it.grainLock != GrainDirection.NONE }
         if (lockedParts.isEmpty()) return
         val unlockedParts = input.parts.map { it.copy(grainLock = GrainDirection.NONE) }
@@ -106,29 +95,26 @@ class HeuristicShopAdvisor(
                     title = "Relax Grain Lock on Hidden Parts",
                     category = "Yield Boost",
                     impactSummary =
-                        if (sheetsSaved > 0) {
-                            "Save $sheetsSaved sheet(s)"
-                        } else {
-                            String.format(Locale.US, "-%.1f%% waste", wasteDrop)
-                        },
+                    if (sheetsSaved > 0) {
+                        "Save $sheetsSaved sheet(s)"
+                    } else {
+                        String.format(Locale.US, "-%.1f%% waste", wasteDrop)
+                    },
                     detail =
-                        "Unlocking grain on concealed cleats, backs, or toe-kicks improves yield from " +
-                            String.format(
-                                Locale.US,
-                                "%.1f%% to %.1f%%",
-                                input.plan.yieldPercent,
-                                simulated.yieldPercent,
-                            ) +
-                            " without affecting show-face wood grain.",
+                    "Unlocking grain on concealed cleats, backs, or toe-kicks improves yield from " +
+                        String.format(
+                            Locale.US,
+                            "%.1f%% to %.1f%%",
+                            input.plan.yieldPercent,
+                            simulated.yieldPercent,
+                        ) +
+                        " without affecting show-face wood grain.",
                 ),
             )
         }
     }
 
-    private fun addThinKerfComparison(
-        input: AdvisorInput,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
+    private fun addThinKerfComparison(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
         if (input.project.kerfMm <= 2.45) return
         val thinKerfProject = input.project.copy(kerfMm = 2.38125)
         val simulated = optimizer.optimize(thinKerfProject, input.parts)
@@ -139,24 +125,21 @@ class HeuristicShopAdvisor(
                     category = "Saw Setup",
                     impactSummary = "Save ${input.plan.sheets.size - simulated.sheets.size} sheet",
                     detail =
-                        "Dropping kerf from ${DimensionFormatter.formatKerf(
-                            input.project.kerfMm,
+                    "Dropping kerf from ${DimensionFormatter.formatKerf(
+                        input.project.kerfMm,
+                        input.unitSystem,
+                    )} to " +
+                        "${DimensionFormatter.formatKerf(
+                            2.38125,
                             input.unitSystem,
-                        )} to " +
-                            "${DimensionFormatter.formatKerf(
-                                2.38125,
-                                input.unitSystem,
-                            )} recovers enough clearance to " +
-                            "eliminate a full stock sheet.",
+                        )} recovers enough clearance to " +
+                        "eliminate a full stock sheet.",
                 ),
             )
         }
     }
 
-    private fun addOffcutReuseCheck(
-        input: AdvisorInput,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
+    private fun addOffcutReuseCheck(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
         if (input.offcuts.isNotEmpty()) {
             val withOffcuts = optimizer.optimize(input.project, input.parts, input.offcuts, useOffcutsFirst = true)
             val fullSheetsBefore = input.plan.sheets.count { !it.isOffcutStock }
@@ -170,7 +153,7 @@ class HeuristicShopAdvisor(
                         category = "Scrap Reuse",
                         impactSummary = "Save ${fullSheetsBefore - fullSheetsAfter} full sheet",
                         detail =
-                            "Your saved shop scraps can absorb smaller panels, saving $savedDollars in fresh plywood.",
+                        "Your saved shop scraps can absorb smaller panels, saving $savedDollars in fresh plywood.",
                     ),
                 )
             }
@@ -187,16 +170,13 @@ class HeuristicShopAdvisor(
                     category = "Scrap Reuse",
                     impactSummary = dims,
                     detail =
-                        "Save this $dims offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
+                    "Save this $dims offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
                 ),
             )
         }
     }
 
-    private fun addJoineryAndBandingTip(
-        input: AdvisorInput,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
+    private fun addJoineryAndBandingTip(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
         val bandedCount = input.parts.count { it.edgeBanding.activeEdgeCount > 0 }
         val bandingText =
             if (input.plan.totalEdgeBandingMm > 0.0) {
@@ -211,8 +191,8 @@ class HeuristicShopAdvisor(
                 category = "Joinery Tip",
                 impactSummary = "${input.plan.totalCutSteps.size} planned cuts",
                 detail =
-                    "$bandingText Cut 1/4\" dados across paired side panels together while clamped edge-to-edge " +
-                        "so shelf alignment stays locked.",
+                "$bandingText Cut 1/4\" dados across paired side panels together while clamped edge-to-edge " +
+                    "so shelf alignment stays locked.",
             ),
         )
     }

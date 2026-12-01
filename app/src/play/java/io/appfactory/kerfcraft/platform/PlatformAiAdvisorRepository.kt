@@ -86,10 +86,7 @@ class PlatformAiAdvisorRepository(
         }
     }
 
-    private fun parseGeminiResponse(
-        raw: String,
-        input: AdvisorInput,
-    ): AdvisorReport {
+    private fun parseGeminiResponse(raw: String, input: AdvisorInput): AdvisorReport {
         if (raw.isBlank()) {
             return fallbackAdvisor.analyze(
                 input = input,
@@ -124,12 +121,12 @@ class PlatformAiAdvisorRepository(
             engineLabel = "Firebase AI Logic · Gemini",
             isCloudAi = true,
             headline =
-                String.format(
-                    Locale.US,
-                    "Gemini reviewed %.1f%% yield across %d sheet(s).",
-                    input.plan.yieldPercent,
-                    input.plan.sheets.size,
-                ),
+            String.format(
+                Locale.US,
+                "Gemini reviewed %.1f%% yield across %d sheet(s).",
+                input.plan.yieldPercent,
+                input.plan.sheets.size,
+            ),
             recommendations = parsed,
         )
     }

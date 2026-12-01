@@ -148,36 +148,36 @@ private fun CutMapViewport(
 
     Box(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(260.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
-                .testTag("cutmap_canvas_viewport")
-                .pointerInput(Unit) {
-                    detectTransformGestures { _, panChange, zoomChange, _ ->
-                        val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
-                        val nextPan =
-                            Offset(
-                                x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
-                                y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
-                            )
-                        currentOnTransform(nextZoom, nextPan)
-                    }
-                }.pointerInput(Unit) {
-                    detectTapGestures { tapOffset ->
-                        val hit =
-                            findTappedPart(
-                                tap = tapOffset,
-                                canvasSize = Size(size.width.toFloat(), size.height.toFloat()),
-                                sheet = currentSheet,
-                                zoom = currentZoom,
-                                pan = currentPan,
-                            )
-                        currentOnSelect(hit)
-                    }
-                },
+        Modifier
+            .fillMaxWidth()
+            .height(260.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(colors.surface)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
+            .testTag("cutmap_canvas_viewport")
+            .pointerInput(Unit) {
+                detectTransformGestures { _, panChange, zoomChange, _ ->
+                    val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
+                    val nextPan =
+                        Offset(
+                            x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
+                            y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
+                        )
+                    currentOnTransform(nextZoom, nextPan)
+                }
+            }.pointerInput(Unit) {
+                detectTapGestures { tapOffset ->
+                    val hit =
+                        findTappedPart(
+                            tap = tapOffset,
+                            canvasSize = Size(size.width.toFloat(), size.height.toFloat()),
+                            sheet = currentSheet,
+                            zoom = currentZoom,
+                            pan = currentPan,
+                        )
+                    currentOnSelect(hit)
+                }
+            },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawBlueprintGrid(colors.outlineVariant.copy(alpha = 0.32f))
@@ -251,11 +251,7 @@ private fun CanvasToolbarRow(
 }
 
 @Composable
-private fun CanvasLegendRow(
-    kerfColor: Color,
-    grainColor: Color,
-    offcutColor: Color,
-) {
+private fun CanvasLegendRow(kerfColor: Color, grainColor: Color, offcutColor: Color) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -268,18 +264,15 @@ private fun CanvasLegendRow(
 }
 
 @Composable
-private fun LegendDot(
-    color: Color,
-    label: String,
-) {
+private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(
             modifier =
-                Modifier
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(color)
-                    .padding(horizontal = 4.dp),
+            Modifier
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color)
+                .padding(horizontal = 4.dp),
         )
         Text(
             text = label,
@@ -292,10 +285,7 @@ private fun LegendDot(
 }
 
 @Composable
-private fun SelectedPartInspector(
-    part: PlacedPart,
-    unitSystem: UnitSystem,
-) {
+private fun SelectedPartInspector(part: PlacedPart, unitSystem: UnitSystem) {
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -346,16 +336,9 @@ private fun DrawScope.drawBlueprintGrid(gridColor: Color) {
     }
 }
 
-private data class SheetProjection(
-    val originX: Float,
-    val originY: Float,
-    val scale: Float,
-)
+private data class SheetProjection(val originX: Float, val originY: Float, val scale: Float)
 
-private fun computeProjection(
-    canvasSize: Size,
-    sheet: SheetLayout,
-): SheetProjection {
+private fun computeProjection(canvasSize: Size, sheet: SheetLayout): SheetProjection {
     val pad = 28f
     val availW = (canvasSize.width - pad * 2f).coerceAtLeast(10f)
     val availH = (canvasSize.height - pad * 2f).coerceAtLeast(10f)
@@ -373,13 +356,7 @@ private fun computeProjection(
     )
 }
 
-private fun findTappedPart(
-    tap: Offset,
-    canvasSize: Size,
-    sheet: SheetLayout,
-    zoom: Float,
-    pan: Offset,
-): PlacedPart? {
+private fun findTappedPart(tap: Offset, canvasSize: Size, sheet: SheetLayout, zoom: Float, pan: Offset): PlacedPart? {
     val cx = canvasSize.width / 2f
     val cy = canvasSize.height / 2f
     val unshiftedX = (tap.x - pan.x - cx) / zoom + cx
@@ -499,11 +476,7 @@ private fun DrawScope.drawPlacedParts(
     }
 }
 
-private fun DrawScope.drawReusableOffcuts(
-    sheet: SheetLayout,
-    proj: SheetProjection,
-    offcutColor: Color,
-) {
+private fun DrawScope.drawReusableOffcuts(sheet: SheetLayout, proj: SheetProjection, offcutColor: Color) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
     sheet.reusableOffcuts.forEach { offcut ->
         val left = proj.originX + offcut.xMm.toFloat() * proj.scale
@@ -520,11 +493,7 @@ private fun DrawScope.drawReusableOffcuts(
     }
 }
 
-private fun DrawScope.drawKerfCuts(
-    sheet: SheetLayout,
-    proj: SheetProjection,
-    kerfColor: Color,
-) {
+private fun DrawScope.drawKerfCuts(sheet: SheetLayout, proj: SheetProjection, kerfColor: Color) {
     sheet.cutSteps.forEach { cut ->
         val x1 = proj.originX + cut.x1Mm.toFloat() * proj.scale
         val y1 = proj.originY + cut.y1Mm.toFloat() * proj.scale

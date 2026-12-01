@@ -44,29 +44,29 @@ import java.util.Locale
 private val KerfCraftWidgetColors =
     ColorProviders(
         light =
-            lightColorScheme(
-                primary = Color(0xFFD94826),
-                onPrimary = Color.White,
-                primaryContainer = Color(0xFFFDE3DC),
-                onPrimaryContainer = Color(0xFF5E1707),
-                secondary = Color(0xFF1D4ED8),
-                onSecondary = Color.White,
-                tertiary = Color(0xFF2E7D32),
-                surface = Color(0xFFF7F2E8),
-                onSurface = Color(0xFF1C1915),
-            ),
+        lightColorScheme(
+            primary = Color(0xFFD94826),
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFFFDE3DC),
+            onPrimaryContainer = Color(0xFF5E1707),
+            secondary = Color(0xFF1D4ED8),
+            onSecondary = Color.White,
+            tertiary = Color(0xFF2E7D32),
+            surface = Color(0xFFF7F2E8),
+            onSurface = Color(0xFF1C1915),
+        ),
         dark =
-            darkColorScheme(
-                primary = Color(0xFFF26D4B),
-                onPrimary = Color(0xFF2E0A02),
-                primaryContainer = Color(0xFF5E1D0E),
-                onPrimaryContainer = Color(0xFFFFDAD0),
-                secondary = Color(0xFF60A5FA),
-                onSecondary = Color(0xFF0B2249),
-                tertiary = Color(0xFF66BB6A),
-                surface = Color(0xFF161412),
-                onSurface = Color(0xFFF4EFE6),
-            ),
+        darkColorScheme(
+            primary = Color(0xFFF26D4B),
+            onPrimary = Color(0xFF2E0A02),
+            primaryContainer = Color(0xFF5E1D0E),
+            onPrimaryContainer = Color(0xFFFFDAD0),
+            secondary = Color(0xFF60A5FA),
+            onSecondary = Color(0xFF0B2249),
+            tertiary = Color(0xFF66BB6A),
+            surface = Color(0xFF161412),
+            onSurface = Color(0xFFF4EFE6),
+        ),
     )
 
 /**
@@ -76,10 +76,7 @@ private val KerfCraftWidgetColors =
 class ActiveCutListWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, LARGE))
 
-    override suspend fun provideGlance(
-        context: Context,
-        id: GlanceId,
-    ) {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snapshot =
             runCatching {
                 val app = context.applicationContext as KerfCraftApplication
@@ -114,22 +111,19 @@ class ActiveCutListWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun WidgetContent(
-    context: Context,
-    snapshot: WidgetCutSnapshot,
-) {
+private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
     val size = LocalSize.current
     val openCutMap = buildWidgetIntent(context, MainActivity.ACTION_OPEN_CUTMAP)
     val openBoardFoot = buildWidgetIntent(context, MainActivity.ACTION_BOARD_FOOT)
 
     Column(
         modifier =
-            GlanceModifier
-                .fillMaxSize()
-                .background(GlanceTheme.colors.surface)
-                .cornerRadius(20.dp)
-                .padding(12.dp)
-                .clickable(actionStartActivity(openCutMap)),
+        GlanceModifier
+            .fillMaxSize()
+            .background(GlanceTheme.colors.surface)
+            .cornerRadius(20.dp)
+            .padding(12.dp)
+            .clickable(actionStartActivity(openCutMap)),
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -140,20 +134,20 @@ private fun WidgetContent(
             if (size.width >= 190.dp) {
                 Box(
                     modifier =
-                        GlanceModifier
-                            .background(GlanceTheme.colors.secondary)
-                            .cornerRadius(8.dp)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .clickable(actionStartActivity(openBoardFoot)),
+                    GlanceModifier
+                        .background(GlanceTheme.colors.secondary)
+                        .cornerRadius(8.dp)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clickable(actionStartActivity(openBoardFoot)),
                 ) {
                     Text(
                         text = "Board-Ft",
                         style =
-                            TextStyle(
-                                color = GlanceTheme.colors.onSecondary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                            ),
+                        TextStyle(
+                            color = GlanceTheme.colors.onSecondary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                        ),
                     )
                 }
             }
@@ -195,10 +189,7 @@ private fun WidgetContent(
     }
 }
 
-private fun buildWidgetIntent(
-    context: Context,
-    actionName: String,
-): Intent =
+private fun buildWidgetIntent(context: Context, actionName: String): Intent =
     Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         action = actionName

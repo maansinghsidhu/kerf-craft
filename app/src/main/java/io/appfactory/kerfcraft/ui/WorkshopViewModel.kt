@@ -44,9 +44,7 @@ private data class CoreSnapshot(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class WorkshopViewModel(
-    private val deps: WorkshopViewModelDeps,
-) : ViewModel() {
+class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
     private val overrides = MutableStateFlow(LocalUiOverrides())
 
     init {
@@ -464,25 +462,21 @@ class WorkshopViewModel(
     }
 
     companion object {
-        fun factory(
-            container: AppContainer,
-            appContext: Context,
-        ): ViewModelProvider.Factory =
+        fun factory(container: AppContainer, appContext: Context): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    WorkshopViewModel(
-                        WorkshopViewModelDeps(
-                            repository = container.repository,
-                            preferencesRepository = container.preferencesRepository,
-                            entitlementRepository = container.entitlementRepository,
-                            accountAuthRepository = container.accountAuthRepository,
-                            aiAdvisorRepository = container.aiAdvisorRepository,
-                            optimizer = container.optimizer,
-                            exporter = container.exporter,
-                            appContext = appContext.applicationContext,
-                        ),
-                    ) as T
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkshopViewModel(
+                    WorkshopViewModelDeps(
+                        repository = container.repository,
+                        preferencesRepository = container.preferencesRepository,
+                        entitlementRepository = container.entitlementRepository,
+                        accountAuthRepository = container.accountAuthRepository,
+                        aiAdvisorRepository = container.aiAdvisorRepository,
+                        optimizer = container.optimizer,
+                        exporter = container.exporter,
+                        appContext = appContext.applicationContext,
+                    ),
+                ) as T
             }
     }
 }
