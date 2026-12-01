@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KerfCraft</string>
+    <string name="widget_label">Active Cut-List &amp; Waste %</string>
+    <string name="widget_description">Shows your active sheet-goods project sheets, yield %, and waste % with quick workshop links.</string>
+    <string name="shortcut_new_project_short">New Cut List</string>
+    <string name="shortcut_new_project_long">Start a New Plywood Cut Project</string>
+    <string name="shortcut_board_foot_short">Board-Foot</string>
+    <string name="shortcut_board_foot_long">Open Board-Foot Lumber Calculator</string>
+    <string name="shortcut_fraction_short">Fractions</string>
+    <string name="shortcut_fraction_long">Open 1/16&quot; &amp; mm Fraction Converter</string>
 </resources>

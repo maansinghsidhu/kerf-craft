@@ -20,9 +20,7 @@ import kotlinx.coroutines.tasks.await
  * Automatically falls back to a local Google Sign-In Preview session when
  * `src/play/google-services.json` or `GOOGLE_WEB_CLIENT_ID` is not provisioned yet.
  */
-class PlatformAccountAuthRepository(
-    private val context: Context,
-) : AccountAuthRepository {
+class PlatformAccountAuthRepository(private val context: Context) : AccountAuthRepository {
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
 

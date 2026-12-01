@@ -1,1 +1,1 @@
-Fast, offline, open-source Android utility — zero ads, zero tracking.
+Offline plywood cut list optimizer, saw kerf & board-foot calculator. No Ads.
