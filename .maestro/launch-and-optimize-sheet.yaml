@@ -19,6 +19,9 @@ appId: io.appfactory.kerfcraft
     direction: DOWN
 - tapOn:
     id: "add_part_button"
+- extendedWaitUntil:
+    visible: "Add Cut Part"
+    timeout: 10000
 - assertVisible:
     id: "part_label_input"
 - tapOn:

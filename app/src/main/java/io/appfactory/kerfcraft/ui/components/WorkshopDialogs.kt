@@ -20,8 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -84,6 +87,7 @@ private fun buildValidatedPart(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PartEditorDialog(
     initialPart: CutPart?,
@@ -98,6 +102,7 @@ fun PartEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 text = if (initialPart == null) "Add Cut Part" else "Edit Cut Part",
@@ -232,6 +237,7 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("New Cut Project", maxLines = 1) },
         text = {
             Column(
@@ -276,6 +282,7 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("Add Shop Offcut", maxLines = 1) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
