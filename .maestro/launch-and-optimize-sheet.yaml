@@ -1,0 +1,33 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "KerfCraft"
+    timeout: 15000
+- assertVisible:
+    id: "kpi_sheets"
+- assertVisible:
+    id: "cutmap_canvas_card"
+- tapOn:
+    id: "canvas_zoom_in"
+- tapOn:
+    id: "canvas_zoom_reset"
+- scrollUntilVisible:
+    element:
+      id: "add_part_button"
+    direction: DOWN
+- tapOn:
+    id: "add_part_button"
+- assertVisible:
+    id: "part_label_input"
+- tapOn:
+    id: "part_label_input"
+- inputText: "Drawer Front"
+- hideKeyboard
+- tapOn:
+    id: "part_save_button"
+- extendedWaitUntil:
+    visible: "Drawer Front.*"
+    timeout: 10000
+- takeScreenshot: "01-cutmap-optimized"

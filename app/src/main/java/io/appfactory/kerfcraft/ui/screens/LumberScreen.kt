@@ -34,7 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +63,7 @@ fun LumberScreen(
     onDeleteLumberItem: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeTab by remember(initialSubTab) { mutableStateOf(initialSubTab) }
+    var activeTab by rememberSaveable(initialSubTab) { mutableStateOf(initialSubTab) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("lumber_screen"),
@@ -108,8 +108,11 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth().testTag("board_foot_totals_card"),
     ) {
-        Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "Gross Board-Feet",
                     style = MaterialTheme.typography.labelSmall,
@@ -146,16 +149,18 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
 
 @Composable
 private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLineItem) -> Unit) {
-    var label by remember { mutableStateOf("Tabletop Boards") }
-    var species by remember { mutableStateOf(BoardFootEngine.speciesPresets.first()) }
-    var quarters by remember { mutableIntStateOf(4) }
-    var widthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "6" else "152") }
-    var lengthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "96" else "2440") }
-    var qtyText by remember { mutableStateOf("4") }
-    var priceText by remember { mutableStateOf(String.format(Locale.US, "%.2f", species.defaultPricePerBf)) }
+    var label by rememberSaveable { mutableStateOf("Tabletop Boards") }
+    var speciesIndex by rememberSaveable { mutableIntStateOf(0) }
+    val species = BoardFootEngine.speciesPresets[speciesIndex.coerceIn(0, BoardFootEngine.speciesPresets.lastIndex)]
+    var quarters by rememberSaveable { mutableIntStateOf(4) }
+    var widthText by rememberSaveable { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "6" else "152") }
+    var lengthText by rememberSaveable { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "96" else "2440") }
+    var qtyText by rememberSaveable { mutableStateOf("4") }
+    var priceText by rememberSaveable { mutableStateOf(String.format(Locale.US, "%.2f", species.defaultPricePerBf)) }
 
     val widthMm = DimensionFormatter.parseToMm(widthText, unitSystem) ?: 0.0
     val lengthMm = DimensionFormatter.parseToMm(lengthText, unitSystem) ?: 0.0
+    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: species.defaultPricePerBf
     val previewItem =
         LumberLineItem(
             label = label.ifBlank { "${species.name} Board" },
@@ -164,7 +169,7 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
             widthMm = widthMm,
             lengthMm = lengthMm,
             quantity = qtyText.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-            pricePerBoardFoot = priceText.toDoubleOrNull()?.coerceAtLeast(0.0) ?: species.defaultPricePerBf,
+            pricePerBoardFoot = parsedPrice,
             wastePercent = 15.0,
         )
     val preview = BoardFootEngine.calculateItem(previewItem)
@@ -175,12 +180,18 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Board-Foot Calculator", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(
+                text = "Board-Foot Calculator",
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             SpeciesAndQuarterSelectors(
                 selectedSpecies = species.name,
                 selectedQuarters = quarters,
                 onSelectSpecies = { preset ->
-                    species = preset
+                    speciesIndex =
+                        BoardFootEngine.speciesPresets.indexOfFirst { it.name == preset.name }.coerceAtLeast(0)
                     priceText = String.format(Locale.US, "%.2f", preset.defaultPricePerBf)
                 },
                 onSelectQuarters = { quarters = it },
@@ -373,8 +384,8 @@ private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelet
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FractionConverterCard() {
-    var inputText by remember { mutableStateOf("24 3/8") }
-    var parseAsMetric by remember { mutableStateOf(false) }
+    var inputText by rememberSaveable { mutableStateOf("24 3/8") }
+    var parseAsMetric by rememberSaveable { mutableStateOf(false) }
 
     val parsedMm =
         DimensionFormatter.parseToMm(

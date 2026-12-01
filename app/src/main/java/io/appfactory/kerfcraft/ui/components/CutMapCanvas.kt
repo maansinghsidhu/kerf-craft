@@ -9,6 +9,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -250,12 +252,13 @@ private fun CanvasToolbarRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CanvasLegendRow(kerfColor: Color, grainColor: Color, offcutColor: Color) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LegendDot(color = kerfColor, label = "Saw Kerf")
         LegendDot(color = grainColor, label = "Grain Lock")
@@ -447,7 +450,7 @@ private fun DrawScope.drawPlacedParts(
                 selectedPart.instanceIndex == part.instanceIndex
 
         drawRect(
-            color = partPalette[part.colorIndex % partPalette.size],
+            color = partPalette[Math.floorMod(part.colorIndex, partPalette.size)],
             topLeft = Offset(left, top),
             size = Size(w, h),
         )

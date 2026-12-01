@@ -1,7 +1,0 @@
-appId: io.appfactory.kerfcraft
----
-- launchApp:
-    clearState: true
-- assertVisible:
-    text: ".*"
-- takeScreenshot: "01-home-launch"

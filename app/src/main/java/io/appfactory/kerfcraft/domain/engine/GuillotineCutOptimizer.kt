@@ -62,8 +62,8 @@ class GuillotineCutOptimizer {
         offcuts: List<OffcutItem> = emptyList(),
         useOffcutsFirst: Boolean = false,
     ): CutPlanResult {
-        val kerf = project.kerfMm.coerceAtLeast(0.0)
-        val trim = project.edgeTrimMm.coerceAtLeast(0.0)
+        val kerf = project.kerfMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
+        val trim = project.edgeTrimMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
         val expanded = expandAndSortParts(parts)
         val workingSheets = mutableListOf<WorkingSheet>()
         val availableOffcuts = if (useOffcutsFirst) expandOffcuts(offcuts) else mutableListOf()
@@ -382,7 +382,13 @@ class GuillotineCutOptimizer {
 }
 
 private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
-    .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
+    .filter {
+        it.lengthMm.isFinite() &&
+            it.widthMm.isFinite() &&
+            it.lengthMm > 0.0 &&
+            it.widthMm > 0.0 &&
+            it.quantity > 0
+    }
     .flatMap { part -> (1..part.quantity).map { idx -> PartInstance(part, idx) } }
     .sortedWith(
         compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }

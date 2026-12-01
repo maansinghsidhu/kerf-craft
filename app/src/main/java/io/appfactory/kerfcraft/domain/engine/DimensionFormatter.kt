@@ -120,7 +120,7 @@ private fun parseInchesValue(raw: String): Double? {
     return when (tokens.size) {
         1 -> parseSingleInchToken(tokens[0])
         2 -> {
-            val whole = tokens[0].toDoubleOrNull()?.takeIf { it >= 0.0 }
+            val whole = tokens[0].toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
             val frac = parseFractionToken(tokens[1])
             if (whole != null && frac != null) whole + frac else null
         }
@@ -131,18 +131,18 @@ private fun parseInchesValue(raw: String): Double? {
 private fun parseSingleInchToken(token: String): Double? = if (token.contains('/')) {
     parseFractionToken(token)
 } else {
-    token.toDoubleOrNull()?.takeIf { it >= 0.0 }
+    token.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
 }
 
 private fun parseFractionToken(token: String): Double? {
     val parts = token.split('/')
     if (parts.size != 2) return null
-    val num = parts[0].toDoubleOrNull()?.takeIf { it >= 0.0 }
-    val den = parts[1].toDoubleOrNull()?.takeIf { it > 0.0 }
+    val num = parts[0].toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    val den = parts[1].toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
     return if (num != null && den != null) num / den else null
 }
 
-private fun parsePositiveNumber(text: String): Double? = text.toDoubleOrNull()?.takeIf { it >= 0.0 }
+private fun parsePositiveNumber(text: String): Double? = text.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
 
 private fun gcdInt(a: Int, b: Int): Int {
     var x = abs(a)

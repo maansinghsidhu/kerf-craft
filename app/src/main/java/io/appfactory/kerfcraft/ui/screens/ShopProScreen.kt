@@ -36,7 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,8 +72,8 @@ fun ShopProScreen(
     onRunAiAdvisor: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeTab by remember { mutableStateOf(ShopSubTab.SEQUENCE) }
-    var showAddOffcutDialog by remember { mutableStateOf(false) }
+    var activeTab by rememberSaveable { mutableStateOf(ShopSubTab.SEQUENCE) }
+    var showAddOffcutDialog by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("shop_pro_screen"),
@@ -158,7 +158,9 @@ private fun LazyListScope.shopOffcutsItems(
     onDeleteOffcut: (Long) -> Unit,
 ) {
     item(key = "cost_breakdown") {
-        state.plan?.let { plan -> CostAndEdgeBandingCard(plan, state.preferences.unitSystem) }
+        if (state.isPro) {
+            state.plan?.let { plan -> CostAndEdgeBandingCard(plan, state.preferences.unitSystem) }
+        }
     }
     item(key = "offcut_toggle") {
         OffcutPackingControlCard(
@@ -191,7 +193,12 @@ private fun LazyListScope.shopOffcutsItems(
         }
     }
     items(state.offcuts, key = { it.id }) { offcut ->
-        OffcutInventoryRow(offcut, state.preferences.unitSystem, onDelete = { onDeleteOffcut(offcut.id) })
+        OffcutInventoryRow(
+            offcut = offcut,
+            unitSystem = state.preferences.unitSystem,
+            canDelete = state.isPro,
+            onDelete = { onDeleteOffcut(offcut.id) },
+        )
     }
 }
 
@@ -248,11 +255,19 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Table-Saw / Track-Saw Sequence", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    text = "Table-Saw / Track-Saw Sequence",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = "$doneCount / $totalSteps",
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
                 )
             }
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
@@ -332,11 +347,18 @@ private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) 
             CostLine("Hardware Allowance", DimensionFormatter.formatCurrency(plan.estimatedHardwareCost))
             HorizontalDivider()
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Estimated Total", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Estimated Total",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 Text(
                     text = DimensionFormatter.formatCurrency(plan.estimatedTotalCost),
                     style = MonoMetricStyle,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
                 )
             }
         }
@@ -438,7 +460,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
 }
 
 @Composable
-private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
+private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, canDelete: Boolean, onDelete: () -> Unit) {
     val sizeText = DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -461,10 +483,13 @@ private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDel
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${offcut.label}")
+            if (canDelete) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${offcut.label}")
+                }
             }
         }
     }

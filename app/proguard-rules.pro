@@ -2,6 +2,10 @@
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -dontwarn kotlin.annotations.jvm.**
 
+# Application & Activity entry points
+-keep class io.appfactory.kerfcraft.KerfCraftApplication { *; }
+-keep class io.appfactory.kerfcraft.MainActivity { *; }
+
 # kotlinx.serialization
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
 -dontwarn kotlinx.serialization.**
@@ -22,11 +26,26 @@
 -keepclassmembers class <1> {
     static <1>$Companion Companion;
 }
+-keep @kotlinx.serialization.Serializable class io.appfactory.kerfcraft.domain.model.** { *; }
 
-# Room & domain models
--keep class * extends androidx.room.RoomDatabase
+# Room Database, Entities & DAOs
+-keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao class * { *; }
+-keep class io.appfactory.kerfcraft.data.local.** { *; }
 
-# Coroutines
+# Jetpack Glance AppWidget & Receivers
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
+-keep class io.appfactory.kerfcraft.platform.ActiveCutListWidget { *; }
+-keep class io.appfactory.kerfcraft.platform.ActiveCutListWidgetReceiver { *; }
+
+# Domain Engines & Dual-Flavor Platform Implementations
+-keep class io.appfactory.kerfcraft.domain.engine.** { *; }
+-keep class io.appfactory.kerfcraft.platform.** { *; }
+
+# Coroutines & Play-flavor Firebase AI / Credential Manager
 -dontwarn kotlinx.coroutines.debug.**
+-dontwarn com.google.firebase.ai.**
+-dontwarn com.google.android.libraries.identity.googleid.**
+-dontwarn androidx.credentials.**

@@ -256,7 +256,7 @@ class CutListExporter {
                     origin.originX + (part.xMm + part.lengthMm).toFloat() * origin.scale,
                     origin.originY + (part.yMm + part.widthMm).toFloat() * origin.scale,
                 )
-            val fill = Paint().apply { color = Color.parseColor(fills[part.colorIndex % fills.size]) }
+            val fill = Paint().apply { color = Color.parseColor(fills[Math.floorMod(part.colorIndex, fills.size)]) }
             canvas.drawRect(rect, fill)
             canvas.drawRect(rect, partStroke)
             if (rect.width() > 60f && rect.height() > 30f) {
