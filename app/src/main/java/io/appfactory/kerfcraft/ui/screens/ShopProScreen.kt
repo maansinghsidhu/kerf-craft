@@ -114,7 +114,10 @@ fun ShopProScreen(
 }
 
 @Composable
-private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit) {
+private fun ShopSubTabRow(
+    activeTab: ShopSubTab,
+    onSelect: (ShopSubTab) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         ShopSubTab.entries.forEachIndexed { idx, tab ->
             SegmentedButton(
@@ -128,7 +131,10 @@ private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit)
     }
 }
 
-private fun LazyListScope.shopSequenceItems(state: WorkshopUiState, onToggleStepDone: (String) -> Unit) {
+private fun LazyListScope.shopSequenceItems(
+    state: WorkshopUiState,
+    onToggleStepDone: (String) -> Unit,
+) {
     val steps = state.plan?.totalCutSteps.orEmpty()
     item(key = "sequence_progress") {
         CutSequenceHeaderCard(
@@ -167,13 +173,25 @@ private fun LazyListScope.shopOffcutsItems(
             onAddOffcut = onOpenAddOffcut,
         )
     }
-    val topDrop = state.plan?.sheets?.firstOrNull()?.reusableOffcuts?.firstOrNull()
+    val topDrop =
+        state.plan
+            ?.sheets
+            ?.firstOrNull()
+            ?.reusableOffcuts
+            ?.firstOrNull()
     if (state.isPro && topDrop != null) {
         item(key = "bank_drop_banner") {
             BankSheetDropCard(
                 drop = topDrop,
                 unitSystem = state.preferences.unitSystem,
-                onBank = { onSaveReusableDrop(topDrop, state.plan.sheets.first().sheetIndex) },
+                onBank = {
+                    onSaveReusableDrop(
+                        topDrop,
+                        state.plan.sheets
+                            .first()
+                            .sheetIndex,
+                    )
+                },
             )
         }
     }
@@ -210,8 +228,9 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = "Unlock interactive rip/crosscut sequence check-off, offcut-first sheet packing, " +
-                    "edge-banding & hardware cost estimator, Blueprint PDF/PNG export, and the AI Shop Advisor.",
+                text =
+                    "Unlock interactive rip/crosscut sequence check-off, offcut-first sheet packing, " +
+                        "edge-banding & hardware cost estimator, Blueprint PDF/PNG export, and the AI Shop Advisor.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
@@ -225,7 +244,11 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
 }
 
 @Composable
-private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolean) {
+private fun CutSequenceHeaderCard(
+    totalSteps: Int,
+    doneCount: Int,
+    isPro: Boolean,
+) {
     val progress = if (totalSteps > 0) doneCount.toFloat() / totalSteps.toFloat() else 0f
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -285,8 +308,9 @@ private fun CutStepCheckRow(
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "S${step.sheetIndex} #${step.order} · ${if (step.isRip) "RIP" else "CROSSCUT"} · " +
-                        "Fence ${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)}",
+                    text =
+                        "S${step.sheetIndex} #${step.order} · ${if (step.isRip) "RIP" else "CROSSCUT"} · " +
+                            "Fence ${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)}",
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
@@ -306,7 +330,10 @@ private fun CutStepCheckRow(
 }
 
 @Composable
-private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) {
+private fun CostAndEdgeBandingCard(
+    plan: CutPlanResult,
+    unitSystem: UnitSystem,
+) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -334,7 +361,10 @@ private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) 
 }
 
 @Composable
-private fun CostLine(label: String, value: String) {
+private fun CostLine(
+    label: String,
+    value: String,
+) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = label,
@@ -395,7 +425,11 @@ private fun OffcutPackingControlCard(
 }
 
 @Composable
-private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: () -> Unit) {
+private fun BankSheetDropCard(
+    drop: OffcutRect,
+    unitSystem: UnitSystem,
+    onBank: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -428,7 +462,11 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
 }
 
 @Composable
-private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
+private fun OffcutInventoryRow(
+    offcut: OffcutItem,
+    unitSystem: UnitSystem,
+    onDelete: () -> Unit,
+) {
     val sizeText = DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)
     Surface(
         shape = MaterialTheme.shapes.medium,

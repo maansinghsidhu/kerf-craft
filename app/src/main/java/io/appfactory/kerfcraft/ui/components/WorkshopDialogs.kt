@@ -204,7 +204,10 @@ private fun PartEditorForm(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpec) -> Unit) {
+private fun EdgeBandingChips(
+    banding: EdgeBandingSpec,
+    onChange: (EdgeBandingSpec) -> Unit,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         FilterChip(
             selected = banding.top,

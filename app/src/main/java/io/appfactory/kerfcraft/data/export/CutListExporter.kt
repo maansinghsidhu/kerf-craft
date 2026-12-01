@@ -169,7 +169,12 @@ class CutListExporter {
             }
         }
 
-    fun shareFile(context: Context, file: File, mimeType: String, title: String) {
+    fun shareFile(
+        context: Context,
+        file: File,
+        mimeType: String,
+        title: String,
+    ) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent =
             Intent(Intent.ACTION_SEND).apply {
@@ -181,7 +186,10 @@ class CutListExporter {
         context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun drawBlueprintPage(canvas: Canvas, spec: BlueprintPageSpec) {
+    private fun drawBlueprintPage(
+        canvas: Canvas,
+        spec: BlueprintPageSpec,
+    ) {
         canvas.drawColor(Color.parseColor("#F7F2E8"))
         val titlePaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -214,8 +222,14 @@ class CutListExporter {
         val availH = spec.height - drawTop - margin
         val scale =
             minOf(
-                availW / spec.sheet.stockLengthMm.coerceAtLeast(1.0).toFloat(),
-                availH / spec.sheet.stockWidthMm.coerceAtLeast(1.0).toFloat(),
+                availW /
+                    spec.sheet.stockLengthMm
+                        .coerceAtLeast(1.0)
+                        .toFloat(),
+                availH /
+                    spec.sheet.stockWidthMm
+                        .coerceAtLeast(1.0)
+                        .toFloat(),
             )
         val origin =
             BlueprintOrigin(
@@ -313,12 +327,15 @@ class CutListExporter {
         }
     }
 
-    private fun exportsDir(context: Context): File =
-        File(context.filesDir, "exports").apply { mkdirs() }
+    private fun exportsDir(context: Context): File = File(context.filesDir, "exports").apply { mkdirs() }
 }
 
 private fun slugifyFileName(name: String): String =
-    name.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "kerfcraft" }
+    name
+        .lowercase(Locale.US)
+        .replace(Regex("[^a-z0-9]+"), "_")
+        .trim('_')
+        .ifBlank { "kerfcraft" }
 
 private fun escapeCsvField(value: String): String =
     if (value.contains(',') || value.contains('"') || value.contains('\n')) {

@@ -96,7 +96,10 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun EntitlementSettingsCard(state: WorkshopUiState, onSetPreviewTier: (AppTier) -> Unit) {
+private fun EntitlementSettingsCard(
+    state: WorkshopUiState,
+    onSetPreviewTier: (AppTier) -> Unit,
+) {
     SettingsCard(title = "Entitlement & Pro Preview") {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -261,7 +264,10 @@ private fun AccountSettingsCard(
 }
 
 @Composable
-private fun SettingsCard(title: String, content: @Composable () -> Unit) {
+private fun SettingsCard(
+    title: String,
+    content: @Composable () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,

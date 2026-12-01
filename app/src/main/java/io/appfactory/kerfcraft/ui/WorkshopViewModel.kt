@@ -172,114 +172,127 @@ class WorkshopViewModel(
             is WorkshopAction.ExportPng,
             -> handleExportAction(action)
 
-            is WorkshopAction.SignIn -> viewModelScope.launch {
-                deps.accountAuthRepository
-                    .signIn(action.activity)
-                    .onSuccess { postMessage("Signed in as ${it.displayName}") }
-                    .onFailure { postMessage("Sign-in cancelled or unavailable") }
-            }
-            WorkshopAction.SignOut -> viewModelScope.launch {
-                deps.accountAuthRepository.signOut()
-                postMessage("Signed out")
-            }
+            is WorkshopAction.SignIn ->
+                viewModelScope.launch {
+                    deps.accountAuthRepository
+                        .signIn(action.activity)
+                        .onSuccess { postMessage("Signed in as ${it.displayName}") }
+                        .onFailure { postMessage("Sign-in cancelled or unavailable") }
+                }
+            WorkshopAction.SignOut ->
+                viewModelScope.launch {
+                    deps.accountAuthRepository.signOut()
+                    postMessage("Signed out")
+                }
             WorkshopAction.ClearStatusMessage -> overrides.update { it.copy(statusMessage = null) }
         }
     }
 
     private fun handleCutPlanAction(action: WorkshopAction) {
         when (action) {
-            is WorkshopAction.SelectProject -> viewModelScope.launch {
-                deps.preferencesRepository.setActiveProjectId(action.projectId)
-                overrides.update {
-                    it.copy(
-                        selectedSheetIndex = 0,
-                        selectedPlacedPart = null,
-                        completedCutStepIds = emptySet(),
-                        advisorReport = null,
-                    )
-                }
-                refreshWidgetSafe()
-            }
-            is WorkshopAction.CreateProject -> createNewProject(action)
-            is WorkshopAction.ApplyStockPreset -> uiState.value.activeProject?.let { project ->
+            is WorkshopAction.SelectProject ->
                 viewModelScope.launch {
-                    deps.repository.updateProject(
-                        project.copy(
-                            materialName = action.preset.name,
-                            stockLengthMm = action.preset.lengthMm,
-                            stockWidthMm = action.preset.widthMm,
-                            sheetCost = action.preset.costPerSheet,
-                        ),
-                    )
+                    deps.preferencesRepository.setActiveProjectId(action.projectId)
                     overrides.update {
-                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                        it.copy(
+                            selectedSheetIndex = 0,
+                            selectedPlacedPart = null,
+                            completedCutStepIds = emptySet(),
+                            advisorReport = null,
+                        )
                     }
                     refreshWidgetSafe()
                 }
-            }
-            is WorkshopAction.SavePart -> uiState.value.activeProject?.id?.let { projectId ->
+            is WorkshopAction.CreateProject -> createNewProject(action)
+            is WorkshopAction.ApplyStockPreset ->
+                uiState.value.activeProject?.let { project ->
+                    viewModelScope.launch {
+                        deps.repository.updateProject(
+                            project.copy(
+                                materialName = action.preset.name,
+                                stockLengthMm = action.preset.lengthMm,
+                                stockWidthMm = action.preset.widthMm,
+                                sheetCost = action.preset.costPerSheet,
+                            ),
+                        )
+                        overrides.update {
+                            it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                        }
+                        refreshWidgetSafe()
+                    }
+                }
+            is WorkshopAction.SavePart ->
+                uiState.value.activeProject?.id?.let { projectId ->
+                    viewModelScope.launch {
+                        deps.repository.savePart(action.part.copy(projectId = projectId))
+                        overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
+                        refreshWidgetSafe()
+                    }
+                }
+            is WorkshopAction.DeletePart ->
                 viewModelScope.launch {
-                    deps.repository.savePart(action.part.copy(projectId = projectId))
+                    deps.repository.deletePart(action.partId)
                     overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
                     refreshWidgetSafe()
                 }
-            }
-            is WorkshopAction.DeletePart -> viewModelScope.launch {
-                deps.repository.deletePart(action.partId)
-                overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
-                refreshWidgetSafe()
-            }
-            is WorkshopAction.SelectSheet -> overrides.update {
-                it.copy(selectedSheetIndex = action.index.coerceAtLeast(0), selectedPlacedPart = null)
-            }
+            is WorkshopAction.SelectSheet ->
+                overrides.update {
+                    it.copy(selectedSheetIndex = action.index.coerceAtLeast(0), selectedPlacedPart = null)
+                }
             is WorkshopAction.SelectPlacedPart -> overrides.update { it.copy(selectedPlacedPart = action.part) }
-            is WorkshopAction.ToggleCutStep -> overrides.update { cur ->
-                val updated =
-                    if (action.stepId in cur.completedCutStepIds) {
-                        cur.completedCutStepIds - action.stepId
-                    } else {
-                        cur.completedCutStepIds + action.stepId
-                    }
-                cur.copy(completedCutStepIds = updated)
-            }
+            is WorkshopAction.ToggleCutStep ->
+                overrides.update { cur ->
+                    val updated =
+                        if (action.stepId in cur.completedCutStepIds) {
+                            cur.completedCutStepIds - action.stepId
+                        } else {
+                            cur.completedCutStepIds + action.stepId
+                        }
+                    cur.copy(completedCutStepIds = updated)
+                }
             else -> Unit
         }
     }
 
     private fun handleInventoryAction(action: WorkshopAction) {
         when (action) {
-            is WorkshopAction.AddOffcut -> viewModelScope.launch {
-                deps.repository.inventory.addOffcut(action.offcut)
-                postMessage("Saved offcut \"${action.offcut.label}\"")
-            }
-            is WorkshopAction.SaveReusableDrop -> uiState.value.activeProject?.let { project ->
+            is WorkshopAction.AddOffcut ->
                 viewModelScope.launch {
-                    val sheetArea = (project.stockLengthMm * project.stockWidthMm).coerceAtLeast(1.0)
-                    val value = (action.rect.areaMm2 / sheetArea) * project.sheetCost
-                    deps.repository.inventory.addOffcut(
-                        OffcutItem(
-                            label = "${project.name.take(12)} S${action.sheetIndex} Drop",
-                            materialName = project.materialName,
-                            lengthMm = action.rect.lengthMm,
-                            widthMm = action.rect.widthMm,
-                            thicknessMm = 18.0,
-                            quantity = 1,
-                            estimatedValue = value,
-                        ),
-                    )
-                    postMessage("Banked drop panel to Shop Offcuts")
+                    deps.repository.inventory.addOffcut(action.offcut)
+                    postMessage("Saved offcut \"${action.offcut.label}\"")
                 }
-            }
-            is WorkshopAction.DeleteOffcut -> viewModelScope.launch {
-                deps.repository.inventory.deleteOffcut(action.offcutId)
-            }
-            is WorkshopAction.AddLumberItem -> viewModelScope.launch {
-                deps.repository.inventory.addLumberItem(action.item)
-                postMessage("Added ${action.item.label} to lumber tally")
-            }
-            is WorkshopAction.DeleteLumberItem -> viewModelScope.launch {
-                deps.repository.inventory.deleteLumberItem(action.itemId)
-            }
+            is WorkshopAction.SaveReusableDrop ->
+                uiState.value.activeProject?.let { project ->
+                    viewModelScope.launch {
+                        val sheetArea = (project.stockLengthMm * project.stockWidthMm).coerceAtLeast(1.0)
+                        val value = (action.rect.areaMm2 / sheetArea) * project.sheetCost
+                        deps.repository.inventory.addOffcut(
+                            OffcutItem(
+                                label = "${project.name.take(12)} S${action.sheetIndex} Drop",
+                                materialName = project.materialName,
+                                lengthMm = action.rect.lengthMm,
+                                widthMm = action.rect.widthMm,
+                                thicknessMm = 18.0,
+                                quantity = 1,
+                                estimatedValue = value,
+                            ),
+                        )
+                        postMessage("Banked drop panel to Shop Offcuts")
+                    }
+                }
+            is WorkshopAction.DeleteOffcut ->
+                viewModelScope.launch {
+                    deps.repository.inventory.deleteOffcut(action.offcutId)
+                }
+            is WorkshopAction.AddLumberItem ->
+                viewModelScope.launch {
+                    deps.repository.inventory.addLumberItem(action.item)
+                    postMessage("Added ${action.item.label} to lumber tally")
+                }
+            is WorkshopAction.DeleteLumberItem ->
+                viewModelScope.launch {
+                    deps.repository.inventory.deleteLumberItem(action.itemId)
+                }
             else -> Unit
         }
     }
@@ -315,50 +328,63 @@ class WorkshopViewModel(
 
     private fun handleSawSettingsAction(action: WorkshopAction) {
         when (action) {
-            is WorkshopAction.SetUnitSystem -> viewModelScope.launch {
-                deps.preferencesRepository.setUnitSystem(action.unitSystem)
-            }
-            is WorkshopAction.SetKerfMm -> viewModelScope.launch {
-                deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
-                uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(kerfMm = action.kerfMm)) }
-                overrides.update { it.copy(advisorReport = null) }
-                refreshWidgetSafe()
-            }
-            is WorkshopAction.SetEdgeTrimMm -> viewModelScope.launch {
-                deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
-                uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm)) }
-                overrides.update { it.copy(advisorReport = null) }
-                refreshWidgetSafe()
-            }
-            is WorkshopAction.SetDefaultGrain -> viewModelScope.launch {
-                deps.preferencesRepository.setDefaultGrainLock(action.grain)
-            }
-            is WorkshopAction.SetUseOffcutsFirst -> viewModelScope.launch {
-                deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
-                overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
-            }
+            is WorkshopAction.SetUnitSystem ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setUnitSystem(action.unitSystem)
+                }
+            is WorkshopAction.SetKerfMm ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
+                    uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(kerfMm = action.kerfMm)) }
+                    overrides.update { it.copy(advisorReport = null) }
+                    refreshWidgetSafe()
+                }
+            is WorkshopAction.SetEdgeTrimMm ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
+                    uiState.value.activeProject?.let {
+                        deps.repository.updateProject(
+                            it.copy(edgeTrimMm = action.trimMm),
+                        )
+                    }
+                    overrides.update { it.copy(advisorReport = null) }
+                    refreshWidgetSafe()
+                }
+            is WorkshopAction.SetDefaultGrain ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setDefaultGrainLock(action.grain)
+                }
+            is WorkshopAction.SetUseOffcutsFirst ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
+                    overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
+                }
             else -> Unit
         }
     }
 
     private fun handleAppSettingsAction(action: WorkshopAction) {
         when (action) {
-            is WorkshopAction.SetThemeMode -> viewModelScope.launch {
-                deps.preferencesRepository.setThemeMode(action.mode)
-            }
-            is WorkshopAction.SetDynamicColor -> viewModelScope.launch {
-                deps.preferencesRepository.setDynamicColor(action.enabled)
-            }
-            WorkshopAction.DismissOnboarding -> viewModelScope.launch {
-                deps.preferencesRepository.dismissOnboarding()
-            }
-            is WorkshopAction.SetPreviewTier -> viewModelScope.launch {
-                deps.entitlementRepository.setPreviewTier(action.tier)
-                if (action.tier == AppTier.FREE) {
-                    overrides.update { it.copy(advisorReport = null, selectedSheetIndex = 0) }
+            is WorkshopAction.SetThemeMode ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setThemeMode(action.mode)
                 }
-                postMessage(if (action.tier == AppTier.PRO) "Pro Preview unlocked" else "Switched to Free tier")
-            }
+            is WorkshopAction.SetDynamicColor ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.setDynamicColor(action.enabled)
+                }
+            WorkshopAction.DismissOnboarding ->
+                viewModelScope.launch {
+                    deps.preferencesRepository.dismissOnboarding()
+                }
+            is WorkshopAction.SetPreviewTier ->
+                viewModelScope.launch {
+                    deps.entitlementRepository.setPreviewTier(action.tier)
+                    if (action.tier == AppTier.FREE) {
+                        overrides.update { it.copy(advisorReport = null, selectedSheetIndex = 0) }
+                    }
+                    postMessage(if (action.tier == AppTier.PRO) "Pro Preview unlocked" else "Switched to Free tier")
+                }
             else -> Unit
         }
     }
@@ -438,7 +464,10 @@ class WorkshopViewModel(
     }
 
     companion object {
-        fun factory(container: AppContainer, appContext: Context): ViewModelProvider.Factory =
+        fun factory(
+            container: AppContainer,
+            appContext: Context,
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =

@@ -14,7 +14,9 @@ import io.appfactory.kerfcraft.domain.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-enum class ThemeMode(val label: String) {
+enum class ThemeMode(
+    val label: String,
+) {
     SYSTEM("System"),
     LIGHT("Birch Light"),
     DARK("Shou-Sugi-Ban Dark"),
@@ -55,17 +57,17 @@ class WorkshopPreferencesRepository(
         dataStore.data.map { prefs ->
             WorkshopPreferences(
                 unitSystem =
-                runCatching { UnitSystem.valueOf(prefs[Keys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
-                    .getOrDefault(UnitSystem.IMPERIAL),
+                    runCatching { UnitSystem.valueOf(prefs[Keys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
+                        .getOrDefault(UnitSystem.IMPERIAL),
                 themeMode =
-                runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
-                    .getOrDefault(ThemeMode.SYSTEM),
+                    runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
+                        .getOrDefault(ThemeMode.SYSTEM),
                 dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
                 defaultKerfMm = prefs[Keys.DEFAULT_KERF_MM] ?: 3.175,
                 defaultEdgeTrimMm = prefs[Keys.DEFAULT_TRIM_MM] ?: 6.35,
                 defaultGrainLock =
-                runCatching { GrainDirection.valueOf(prefs[Keys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
-                    .getOrDefault(GrainDirection.NONE),
+                    runCatching { GrainDirection.valueOf(prefs[Keys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
+                        .getOrDefault(GrainDirection.NONE),
                 useOffcutsFirst = prefs[Keys.USE_OFFCUTS_FIRST] ?: false,
                 activeProjectId = prefs[Keys.ACTIVE_PROJECT_ID] ?: 1L,
                 onboardingDismissed = prefs[Keys.ONBOARDING_DISMISSED] ?: false,

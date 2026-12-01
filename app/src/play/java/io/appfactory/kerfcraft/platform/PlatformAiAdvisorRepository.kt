@@ -46,7 +46,12 @@ class PlatformAiAdvisorRepository(
         return runCatching {
             val model = Firebase.ai.generativeModel(MODEL_NAME)
             val prompt = buildWorkshopPrompt(input)
-            val text = model.generateContent(prompt).text.orEmpty().trim()
+            val text =
+                model
+                    .generateContent(prompt)
+                    .text
+                    .orEmpty()
+                    .trim()
             parseGeminiResponse(text, input)
         }.getOrElse {
             fallbackAdvisor.analyze(
@@ -81,7 +86,10 @@ class PlatformAiAdvisorRepository(
         }
     }
 
-    private fun parseGeminiResponse(raw: String, input: AdvisorInput): AdvisorReport {
+    private fun parseGeminiResponse(
+        raw: String,
+        input: AdvisorInput,
+    ): AdvisorReport {
         if (raw.isBlank()) {
             return fallbackAdvisor.analyze(
                 input = input,
@@ -116,12 +124,12 @@ class PlatformAiAdvisorRepository(
             engineLabel = "Firebase AI Logic · Gemini",
             isCloudAi = true,
             headline =
-            String.format(
-                Locale.US,
-                "Gemini reviewed %.1f%% yield across %d sheet(s).",
-                input.plan.yieldPercent,
-                input.plan.sheets.size,
-            ),
+                String.format(
+                    Locale.US,
+                    "Gemini reviewed %.1f%% yield across %d sheet(s).",
+                    input.plan.yieldPercent,
+                    input.plan.sheets.size,
+                ),
             recommendations = parsed,
         )
     }

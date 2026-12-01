@@ -30,15 +30,13 @@ class WorkshopInventoryRepository(
     fun observeLumberItems(): Flow<List<LumberLineItem>> =
         inventoryDao.observeLumberItems().map { list -> list.map { it.toDomain() } }
 
-    suspend fun addOffcut(offcut: OffcutItem): Long =
-        inventoryDao.insertOffcut(offcut.copy(id = 0L).toEntity())
+    suspend fun addOffcut(offcut: OffcutItem): Long = inventoryDao.insertOffcut(offcut.copy(id = 0L).toEntity())
 
     suspend fun deleteOffcut(offcutId: Long) {
         inventoryDao.deleteOffcut(offcutId)
     }
 
-    suspend fun addLumberItem(item: LumberLineItem): Long =
-        inventoryDao.insertLumberItem(item.copy(id = 0L).toEntity())
+    suspend fun addLumberItem(item: LumberLineItem): Long = inventoryDao.insertLumberItem(item.copy(id = 0L).toEntity())
 
     suspend fun deleteLumberItem(itemId: Long) {
         inventoryDao.deleteLumberItem(itemId)

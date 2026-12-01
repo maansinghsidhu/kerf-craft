@@ -71,7 +71,11 @@ class GuillotineCutOptimizerTest {
             )
         val spacedPlan = optimizer.optimize(baseProject.copy(kerfMm = 3.175), twoSmallerParts)
         assertEquals(1, spacedPlan.sheets.size)
-        val placed = spacedPlan.sheets.first().placedParts.sortedBy { it.xMm }
+        val placed =
+            spacedPlan.sheets
+                .first()
+                .placedParts
+                .sortedBy { it.xMm }
         assertEquals(2, placed.size)
         assertTrue(placed[1].xMm - (placed[0].xMm + placed[0].lengthMm) >= 3.174)
     }
@@ -110,7 +114,11 @@ class GuillotineCutOptimizerTest {
 
         val unlockedPlan = optimizer.optimize(project, listOf(anchor, lockedFit.copy(grainLock = GrainDirection.NONE)))
         assertEquals(1, unlockedPlan.sheets.size)
-        val rotatedPart = unlockedPlan.sheets.first().placedParts.first { it.label == "Long Strip" }
+        val rotatedPart =
+            unlockedPlan.sheets
+                .first()
+                .placedParts
+                .first { it.label == "Long Strip" }
         assertTrue(rotatedPart.rotated)
         assertEquals(250.0, rotatedPart.lengthMm, 1e-4)
         assertEquals(500.0, rotatedPart.widthMm, 1e-4)
@@ -124,7 +132,11 @@ class GuillotineCutOptimizerTest {
                 grainLock = GrainDirection.WIDTH,
             )
         val widthPlan = optimizer.optimize(project, listOf(widthLocked))
-        val placedWidth = widthPlan.sheets.first().placedParts.first()
+        val placedWidth =
+            widthPlan.sheets
+                .first()
+                .placedParts
+                .first()
         assertTrue(placedWidth.rotated)
         assertEquals(200.0, placedWidth.lengthMm, 1e-4)
         assertEquals(400.0, placedWidth.widthMm, 1e-4)
@@ -187,7 +199,12 @@ class GuillotineCutOptimizerTest {
                 project,
                 listOf(CutPart(id = 2L, label = "Large", lengthMm = 900.0, widthMm = 400.0)),
             )
-        assertTrue(belowThreshold.sheets.first().reusableOffcuts.isEmpty())
+        assertTrue(
+            belowThreshold.sheets
+                .first()
+                .reusableOffcuts
+                .isEmpty(),
+        )
     }
 
     @Test

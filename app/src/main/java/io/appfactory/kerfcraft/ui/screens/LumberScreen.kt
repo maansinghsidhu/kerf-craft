@@ -295,7 +295,10 @@ private fun BoardFootInputFields(
 }
 
 @Composable
-private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit) {
+private fun BoardFootPreviewFooter(
+    preview: BoardFootSummary,
+    onAdd: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -303,12 +306,13 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = String.format(
-                    Locale.US,
-                    "%.2f BF net · %.2f BF (+15%% waste)",
-                    preview.netBoardFeet,
-                    preview.grossBoardFeet,
-                ),
+                text =
+                    String.format(
+                        Locale.US,
+                        "%.2f BF net · %.2f BF (+15%% waste)",
+                        preview.netBoardFeet,
+                        preview.grossBoardFeet,
+                    ),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -358,12 +362,13 @@ private fun LumberTallyRow(
                     maxLines = 1,
                 )
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "%.2f BF gross · %s",
-                        summary.grossBoardFeet,
-                        DimensionFormatter.formatCurrency(summary.estimatedCost),
-                    ),
+                    text =
+                        String.format(
+                            Locale.US,
+                            "%.2f BF gross · %s",
+                            summary.grossBoardFeet,
+                            DimensionFormatter.formatCurrency(summary.estimatedCost),
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -429,8 +434,9 @@ private fun FractionConverterCard() {
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "Decimal: ${formatDecimalInches(parsedMm)} · " +
-                            "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
+                        text =
+                            "Decimal: ${formatDecimalInches(parsedMm)} · " +
+                                "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
                         style = MonoDimensionStyle,
                         color = MaterialTheme.colorScheme.secondary,
                     )

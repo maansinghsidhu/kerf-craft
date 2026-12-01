@@ -3,13 +3,19 @@ package io.appfactory.kerfcraft.domain.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class UnitSystem(val label: String, val shortLabel: String) {
+enum class UnitSystem(
+    val label: String,
+    val shortLabel: String,
+) {
     IMPERIAL("Imperial (1/16\")", "in"),
     METRIC("Metric (mm)", "mm"),
 }
 
 @Serializable
-enum class GrainDirection(val label: String, val shortCode: String) {
+enum class GrainDirection(
+    val label: String,
+    val shortCode: String,
+) {
     NONE("Free Rotate", "ANY"),
     LENGTH("Along Length", "LEN"),
     WIDTH("Along Width", "WID"),
@@ -25,7 +31,10 @@ data class EdgeBandingSpec(
     val activeEdgeCount: Int
         get() = listOf(top, bottom, left, right).count { it }
 
-    fun linearLengthMm(lengthMm: Double, widthMm: Double): Double {
+    fun linearLengthMm(
+        lengthMm: Double,
+        widthMm: Double,
+    ): Double {
         var total = 0.0
         if (top) total += lengthMm
         if (bottom) total += lengthMm

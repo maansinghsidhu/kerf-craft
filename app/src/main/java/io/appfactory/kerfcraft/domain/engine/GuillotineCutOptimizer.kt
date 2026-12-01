@@ -131,14 +131,14 @@ class GuillotineCutOptimizer {
                 WorkingSheet(
                     sheetIndex = sheets.size + 1,
                     spec =
-                    StockSpec(
-                        name = "Offcut: ${offcut.label}",
-                        lengthMm = offcut.lengthMm,
-                        widthMm = offcut.widthMm,
-                        isOffcutStock = true,
-                        trimMm = 0.0,
-                        sheetCost = offcut.estimatedValue,
-                    ),
+                        StockSpec(
+                            name = "Offcut: ${offcut.label}",
+                            lengthMm = offcut.lengthMm,
+                            widthMm = offcut.widthMm,
+                            isOffcutStock = true,
+                            trimMm = 0.0,
+                            sheetCost = offcut.estimatedValue,
+                        ),
                 )
             val fit = findBestFit(candidateSheet.freeRects, instance.part)
             if (fit != null) {
@@ -162,14 +162,14 @@ class GuillotineCutOptimizer {
             WorkingSheet(
                 sheetIndex = sheets.size + 1,
                 spec =
-                StockSpec(
-                    name = project.materialName.ifBlank { "Standard Sheet" },
-                    lengthMm = project.stockLengthMm,
-                    widthMm = project.stockWidthMm,
-                    isOffcutStock = false,
-                    trimMm = trim,
-                    sheetCost = project.sheetCost,
-                ),
+                    StockSpec(
+                        name = project.materialName.ifBlank { "Standard Sheet" },
+                        lengthMm = project.stockLengthMm,
+                        widthMm = project.stockWidthMm,
+                        isOffcutStock = false,
+                        trimMm = trim,
+                        sheetCost = project.sheetCost,
+                    ),
             )
         val fit = findBestFit(sheet.freeRects, instance.part) ?: return false
         commitPlacement(sheet, instance, fit, kerf)
@@ -177,7 +177,10 @@ class GuillotineCutOptimizer {
         return true
     }
 
-    private fun findBestFit(freeRects: List<FreeRect>, part: CutPart): FitCandidate? {
+    private fun findBestFit(
+        freeRects: List<FreeRect>,
+        part: CutPart,
+    ): FitCandidate? {
         var best: FitCandidate? = null
         val orientations = allowedOrientations(part)
 
@@ -243,27 +246,63 @@ class GuillotineCutOptimizer {
         if (splitHorizontalFirst) {
             if (remainBottom > OPTIMIZER_EPSILON) {
                 val cutY = rect.y + placed.widthMm + kerf / 2.0
-                recordCut(sheet, true, placed.widthMm, rect.length, rect.x, cutY, rect.x + rect.length, cutY,
-                    "Rip strip for ${placed.label}")
+                recordCut(
+                    sheet,
+                    true,
+                    placed.widthMm,
+                    rect.length,
+                    rect.x,
+                    cutY,
+                    rect.x + rect.length,
+                    cutY,
+                    "Rip strip for ${placed.label}",
+                )
                 sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, rect.length, remainBottom))
             }
             if (remainRight > OPTIMIZER_EPSILON) {
                 val cutX = rect.x + placed.lengthMm + kerf / 2.0
-                recordCut(sheet, false, placed.lengthMm, placed.widthMm, cutX, rect.y, cutX, rect.y + placed.widthMm,
-                    "Crosscut ${placed.label} to length")
+                recordCut(
+                    sheet,
+                    false,
+                    placed.lengthMm,
+                    placed.widthMm,
+                    cutX,
+                    rect.y,
+                    cutX,
+                    rect.y + placed.widthMm,
+                    "Crosscut ${placed.label} to length",
+                )
                 sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, placed.widthMm))
             }
         } else {
             if (remainRight > OPTIMIZER_EPSILON) {
                 val cutX = rect.x + placed.lengthMm + kerf / 2.0
-                recordCut(sheet, false, placed.lengthMm, rect.width, cutX, rect.y, cutX, rect.y + rect.width,
-                    "Crosscut bay for ${placed.label}")
+                recordCut(
+                    sheet,
+                    false,
+                    placed.lengthMm,
+                    rect.width,
+                    cutX,
+                    rect.y,
+                    cutX,
+                    rect.y + rect.width,
+                    "Crosscut bay for ${placed.label}",
+                )
                 sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, rect.width))
             }
             if (remainBottom > OPTIMIZER_EPSILON) {
                 val cutY = rect.y + placed.widthMm + kerf / 2.0
-                recordCut(sheet, true, placed.widthMm, placed.lengthMm, rect.x, cutY, rect.x + placed.lengthMm, cutY,
-                    "Rip ${placed.label} to width")
+                recordCut(
+                    sheet,
+                    true,
+                    placed.widthMm,
+                    placed.lengthMm,
+                    rect.x,
+                    cutY,
+                    rect.x + placed.lengthMm,
+                    cutY,
+                    "Rip ${placed.label} to width",
+                )
                 sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, placed.lengthMm, remainBottom))
             }
         }
@@ -300,7 +339,10 @@ class GuillotineCutOptimizer {
         )
     }
 
-    private fun finalizeSheet(sheet: WorkingSheet, kerf: Double): SheetLayout {
+    private fun finalizeSheet(
+        sheet: WorkingSheet,
+        kerf: Double,
+    ): SheetLayout {
         val usedArea = sheet.placedParts.sumOf { it.lengthMm * it.widthMm }
         val totalArea = sheet.spec.lengthMm * sheet.spec.widthMm
         val reusableOffcuts =
@@ -402,7 +444,10 @@ private fun allowedOrientations(part: CutPart): List<Triple<Double, Double, Bool
             }
     }
 
-private fun isBetterCandidate(a: FitCandidate, b: FitCandidate): Boolean =
+private fun isBetterCandidate(
+    a: FitCandidate,
+    b: FitCandidate,
+): Boolean =
     when {
         a.shortSideFit < b.shortSideFit - OPTIMIZER_EPSILON -> true
         a.shortSideFit > b.shortSideFit + OPTIMIZER_EPSILON -> false

@@ -73,11 +73,11 @@ class AppRootUiTest {
             WorkshopViewModel(
                 WorkshopViewModelDeps(
                     repository =
-                    WorkshopRepository(
-                        projectDao = database.cutProjectDao(),
-                        inventoryDao = database.workshopInventoryDao(),
-                        optimizer = optimizer,
-                    ),
+                        WorkshopRepository(
+                            projectDao = database.cutProjectDao(),
+                            inventoryDao = database.workshopInventoryDao(),
+                            optimizer = optimizer,
+                        ),
                     preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
                     entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
                     accountAuthRepository = PlatformAccountAuthRepository(context),

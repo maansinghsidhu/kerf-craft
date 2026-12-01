@@ -13,7 +13,9 @@ import io.appfactory.kerfcraft.platform.LocalPreviewEntitlementRepository
 import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
 import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+) {
     private val appContext = context.applicationContext
 
     val database: KerfCraftDatabase by lazy { KerfCraftDatabase.create(appContext) }

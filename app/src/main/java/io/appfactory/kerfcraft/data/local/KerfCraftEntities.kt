@@ -95,12 +95,12 @@ data class CutPartEntity(
             quantity = quantity,
             grainLock = runCatching { GrainDirection.valueOf(grainLock) }.getOrDefault(GrainDirection.NONE),
             edgeBanding =
-            EdgeBandingSpec(
-                top = bandTop,
-                bottom = bandBottom,
-                left = bandLeft,
-                right = bandRight,
-            ),
+                EdgeBandingSpec(
+                    top = bandTop,
+                    bottom = bandBottom,
+                    left = bandLeft,
+                    right = bandRight,
+                ),
             colorIndex = colorIndex,
         )
 }

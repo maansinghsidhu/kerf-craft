@@ -37,12 +37,13 @@ class PlatformAccountAuthRepository(
             resolveWebClientId().isNotBlank() &&
                 FirebaseApp.getApps(context).isNotEmpty()
 
-    private fun tenantAuth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
-        val configuredTenantId = BuildConfig.FIREBASE_TENANT_ID.trim()
-        if (configuredTenantId.isNotEmpty() && tenantId != configuredTenantId) {
-            setTenantId(configuredTenantId)
+    private fun tenantAuth(): FirebaseAuth =
+        FirebaseAuth.getInstance().apply {
+            val configuredTenantId = BuildConfig.FIREBASE_TENANT_ID.trim()
+            if (configuredTenantId.isNotEmpty() && tenantId != configuredTenantId) {
+                setTenantId(configuredTenantId)
+            }
         }
-    }
 
     init {
         if (FirebaseApp.getApps(context).isNotEmpty()) {
