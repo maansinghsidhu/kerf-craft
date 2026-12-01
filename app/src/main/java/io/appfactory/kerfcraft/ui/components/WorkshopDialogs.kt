@@ -230,6 +230,7 @@ private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpe
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset) -> Unit) {
     var name by remember { mutableStateOf("") }
@@ -273,6 +274,7 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (OffcutItem) -> Unit) {
     var label by remember { mutableStateOf("Shop Scrap") }
