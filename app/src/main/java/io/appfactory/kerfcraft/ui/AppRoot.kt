@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +43,7 @@ import io.appfactory.kerfcraft.ui.screens.SettingsScreen
 import io.appfactory.kerfcraft.ui.screens.ShopProScreen
 import io.appfactory.kerfcraft.ui.theme.KerfCraftTheme
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(
     viewModel: WorkshopViewModel,
@@ -68,7 +72,7 @@ fun AppRoot(
 
     KerfCraftTheme(darkTheme = darkTheme, dynamicColor = state.preferences.dynamicColor) {
         Scaffold(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = { KerfCraftTopBar(isPro = state.isPro) },
             bottomBar = {

@@ -122,7 +122,7 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                 accountState = account,
                 isFirebaseConfigured = deps.accountAuthRepository.isFirebaseConfigured,
                 advisorReport = if (tier == AppTier.PRO) ov.advisorReport else null,
-                isAnalyzingAdvisor = ov.isAnalyzingAdvisor,
+                isAnalyzingAdvisor = tier == AppTier.PRO && ov.isAnalyzingAdvisor,
                 statusMessage = ov.statusMessage,
             )
         }.stateIn(
@@ -355,7 +355,9 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
             is WorkshopAction.SetUseOffcutsFirst ->
                 viewModelScope.launch {
                     deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
-                    overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
+                    overrides.update {
+                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                    }
                 }
             else -> Unit
         }
@@ -379,7 +381,14 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                 viewModelScope.launch {
                     deps.entitlementRepository.setPreviewTier(action.tier)
                     if (action.tier == AppTier.FREE) {
-                        overrides.update { it.copy(advisorReport = null, selectedSheetIndex = 0) }
+                        overrides.update {
+                            it.copy(
+                                advisorReport = null,
+                                isAnalyzingAdvisor = false,
+                                selectedSheetIndex = 0,
+                                selectedPlacedPart = null,
+                            )
+                        }
                     }
                     postMessage(if (action.tier == AppTier.PRO) "Pro Preview unlocked" else "Switched to Free tier")
                 }
@@ -404,7 +413,12 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                         offcuts = state.offcuts,
                         unitSystem = state.preferences.unitSystem,
                     )
-                overrides.update { it.copy(isAnalyzingAdvisor = false, advisorReport = report) }
+                overrides.update {
+                    it.copy(
+                        isAnalyzingAdvisor = false,
+                        advisorReport = if (uiState.value.isPro) report else null,
+                    )
+                }
             }
         }
     }
@@ -430,6 +444,8 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                     is WorkshopAction.ExportPdf -> {
                         if (!state.isPro) {
                             postMessage("Blueprint PDF export is a Pro feature — toggle Pro Preview in Settings")
+                        } else if (plan.sheets.isEmpty()) {
+                            postMessage("Add at least one part before exporting PDF")
                         } else {
                             val file = deps.exporter.exportBlueprintPdf(action.context, project, plan, unit)
                             deps.exporter.shareFile(action.context, file, "application/pdf", "Share Blueprint PDF")
