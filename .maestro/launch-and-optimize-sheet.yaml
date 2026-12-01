@@ -30,7 +30,7 @@ appId: io.appfactory.kerfcraft
 - hideKeyboard
 - tapOn:
     id: "part_save_button"
-- extendedWaitUntil:
-    visible: "Drawer Front.*"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Drawer Front.*"
+    direction: DOWN
 - takeScreenshot: "01-cutmap-optimized"
