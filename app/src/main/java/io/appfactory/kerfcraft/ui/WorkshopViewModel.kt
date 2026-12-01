@@ -172,7 +172,12 @@ class WorkshopViewModel(
             is WorkshopAction.ExportPng,
             -> handleExportAction(action)
 
-            is WorkshopAction.SignIn -> handleSignIn(action)
+            is WorkshopAction.SignIn -> viewModelScope.launch {
+                deps.accountAuthRepository
+                    .signIn(action.activity)
+                    .onSuccess { postMessage("Signed in as ${it.displayName}") }
+                    .onFailure { postMessage("Sign-in cancelled or unavailable") }
+            }
             WorkshopAction.SignOut -> viewModelScope.launch {
                 deps.accountAuthRepository.signOut()
                 postMessage("Signed out")
@@ -420,15 +425,6 @@ class WorkshopViewModel(
                     else -> Unit
                 }
             }.onFailure { postMessage("Export failed: ${it.message}") }
-        }
-    }
-
-    private fun handleSignIn(action: WorkshopAction.SignIn) {
-        viewModelScope.launch {
-            deps.accountAuthRepository
-                .signIn(action.activity)
-                .onSuccess { postMessage("Signed in as ${it.displayName}") }
-                .onFailure { postMessage("Sign-in cancelled or unavailable") }
         }
     }
 
