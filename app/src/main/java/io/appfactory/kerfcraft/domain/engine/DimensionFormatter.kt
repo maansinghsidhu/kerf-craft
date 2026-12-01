@@ -115,7 +115,7 @@ fun formatDimensionInputSeed(mm: Double, unitSystem: UnitSystem): String = when 
 }
 
 private fun parseInchesValue(raw: String): Double? {
-    val normalized = raw.trim().replace('-', ' ').replace(Regex("\\s+"), " ")
+    val normalized = raw.trim().replace(Regex("(?<=\\d)-(?=\\d)"), " ").replace(Regex("\\s+"), " ")
     val tokens = if (normalized.isEmpty()) emptyList() else normalized.split(" ")
     return when (tokens.size) {
         1 -> parseSingleInchToken(tokens[0])

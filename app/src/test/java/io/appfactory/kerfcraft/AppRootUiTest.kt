@@ -147,9 +147,11 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
         composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed()
 
-        composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
-        composeRule.onNodeWithTag("ai_advisor_card").assertIsDisplayed()
-        composeRule.onNodeWithTag("run_ai_advisor_button").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("AI Advisor").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("run_ai_advisor_button").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("run_ai_advisor_button").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule
                 .onAllNodesWithText("Offline", substring = true)

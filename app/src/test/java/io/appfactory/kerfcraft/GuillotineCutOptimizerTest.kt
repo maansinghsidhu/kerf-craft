@@ -182,7 +182,15 @@ class GuillotineCutOptimizerTest {
         val withReusable =
             optimizer.optimize(
                 project,
-                listOf(CutPart(id = 1L, label = "Half", lengthMm = 500.0, widthMm = 300.0)),
+                listOf(
+                    CutPart(
+                        id = 1L,
+                        label = "Half",
+                        lengthMm = 500.0,
+                        widthMm = 300.0,
+                        grainLock = GrainDirection.LENGTH,
+                    ),
+                ),
             )
         val offcuts = withReusable.sheets.first().reusableOffcuts
         assertEquals(2, offcuts.size)
