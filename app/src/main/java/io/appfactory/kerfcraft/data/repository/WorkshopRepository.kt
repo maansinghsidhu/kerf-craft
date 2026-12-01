@@ -80,13 +80,7 @@ class WorkshopRepository(
         projectDao.updateProject(project.copy(updatedAtMillis = System.currentTimeMillis()).toEntity())
     }
 
-    suspend fun savePart(part: CutPart): Long =
-        if (part.id == 0L) {
-            projectDao.insertPart(part.toEntity())
-        } else {
-            projectDao.updatePart(part.toEntity())
-            part.id
-        }
+    suspend fun savePart(part: CutPart): Long = projectDao.insertPart(part.toEntity())
 
     suspend fun deletePart(partId: Long) {
         projectDao.deletePart(partId)

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
+import io.appfactory.kerfcraft.domain.engine.formatDimensionInputSeed
 import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.EdgeBandingSpec
 import io.appfactory.kerfcraft.domain.model.GrainDirection
@@ -52,8 +53,8 @@ private fun initialDraft(
     val defaultWid = if (unitSystem == UnitSystem.IMPERIAL) "12" else "305"
     return PartDraft(
         label = initialPart?.label.orEmpty(),
-        lengthText = initialPart?.let { DimensionFormatter.formatInputSeed(it.lengthMm, unitSystem) } ?: defaultLen,
-        widthText = initialPart?.let { DimensionFormatter.formatInputSeed(it.widthMm, unitSystem) } ?: defaultWid,
+        lengthText = initialPart?.let { formatDimensionInputSeed(it.lengthMm, unitSystem) } ?: defaultLen,
+        widthText = initialPart?.let { formatDimensionInputSeed(it.widthMm, unitSystem) } ?: defaultWid,
         qtyText = (initialPart?.quantity ?: 1).toString(),
         grain = initialPart?.grainLock ?: defaultGrain,
         banding = initialPart?.edgeBanding ?: EdgeBandingSpec(top = true),

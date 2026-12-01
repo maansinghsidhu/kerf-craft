@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
+import io.appfactory.kerfcraft.domain.engine.AdvisorInput
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.engine.HeuristicShopAdvisor
 import io.appfactory.kerfcraft.domain.model.AdvisorRecommendation
@@ -34,58 +35,45 @@ class PlatformAiAdvisorRepository(
         offcuts: List<OffcutItem>,
         unitSystem: UnitSystem,
     ): AdvisorReport {
+        val input = AdvisorInput(project, parts, plan, offcuts, unitSystem)
         if (!supportsCloudAi) {
             return fallbackAdvisor.analyze(
-                project = project,
-                parts = parts,
-                plan = plan,
-                offcuts = offcuts,
-                unitSystem = unitSystem,
+                input = input,
                 engineLabel = "Gemini AI Preview (Offline Fallback)",
             )
         }
 
         return runCatching {
             val model = Firebase.ai.generativeModel(MODEL_NAME)
-            val prompt = buildWorkshopPrompt(project, parts, plan, offcuts, unitSystem)
+            val prompt = buildWorkshopPrompt(input)
             val text = model.generateContent(prompt).text.orEmpty().trim()
-            parseGeminiResponse(text, project, parts, plan, offcuts, unitSystem)
+            parseGeminiResponse(text, input)
         }.getOrElse {
             fallbackAdvisor.analyze(
-                project = project,
-                parts = parts,
-                plan = plan,
-                offcuts = offcuts,
-                unitSystem = unitSystem,
+                input = input,
                 engineLabel = "Gemini AI (Offline Fallback)",
             )
         }
     }
 
-    private fun buildWorkshopPrompt(
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        offcuts: List<OffcutItem>,
-        unitSystem: UnitSystem,
-    ): String {
+    private fun buildWorkshopPrompt(input: AdvisorInput): String {
         val partLines =
-            parts.take(12).joinToString("; ") { p ->
-                val dims = DimensionFormatter.formatPair(p.lengthMm, p.widthMm, unitSystem)
+            input.parts.take(12).joinToString("; ") { p ->
+                val dims = DimensionFormatter.formatPair(p.lengthMm, p.widthMm, input.unitSystem)
                 "${p.label} x${p.quantity} ($dims, grain=${p.grainLock.shortCode})"
             }
         return buildString {
             appendLine("You are a master cabinetmaker reviewing a 2D sheet-goods cut list.")
-            appendLine("Project: ${project.name}, Stock: ${project.materialName}")
+            appendLine("Project: ${input.project.name}, Stock: ${input.project.materialName}")
             appendLine(
                 String.format(
                     Locale.US,
                     "Sheets: %d, Yield: %.1f%%, Waste: %.1f%%, Kerf: %s, Offcuts in shop: %d",
-                    plan.sheets.size,
-                    plan.yieldPercent,
-                    plan.wastePercent,
-                    DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
-                    offcuts.size,
+                    input.plan.sheets.size,
+                    input.plan.yieldPercent,
+                    input.plan.wastePercent,
+                    DimensionFormatter.formatKerf(input.project.kerfMm, input.unitSystem),
+                    input.offcuts.size,
                 ),
             )
             appendLine("Parts: $partLines")
@@ -93,21 +81,10 @@ class PlatformAiAdvisorRepository(
         }
     }
 
-    private fun parseGeminiResponse(
-        raw: String,
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        offcuts: List<OffcutItem>,
-        unitSystem: UnitSystem,
-    ): AdvisorReport {
+    private fun parseGeminiResponse(raw: String, input: AdvisorInput): AdvisorReport {
         if (raw.isBlank()) {
             return fallbackAdvisor.analyze(
-                project = project,
-                parts = parts,
-                plan = plan,
-                offcuts = offcuts,
-                unitSystem = unitSystem,
+                input = input,
                 engineLabel = "Gemini AI (Offline Fallback)",
             )
         }
@@ -142,8 +119,8 @@ class PlatformAiAdvisorRepository(
             String.format(
                 Locale.US,
                 "Gemini reviewed %.1f%% yield across %d sheet(s).",
-                plan.yieldPercent,
-                plan.sheets.size,
+                input.plan.yieldPercent,
+                input.plan.sheets.size,
             ),
             recommendations = parsed,
         )

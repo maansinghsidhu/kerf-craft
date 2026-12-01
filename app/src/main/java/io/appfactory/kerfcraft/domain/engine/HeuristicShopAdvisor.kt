@@ -10,30 +10,34 @@ import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import java.util.Locale
 
+data class AdvisorInput(
+    val project: CutProject,
+    val parts: List<CutPart>,
+    val plan: CutPlanResult,
+    val offcuts: List<OffcutItem>,
+    val unitSystem: UnitSystem,
+)
+
 /**
  * 100% offline deterministic woodworking heuristic advisor.
- * Used directly in the `foss` flavor and as an automatic offline fallback in `play`
- * whenever Firebase AI Logic (Gemini) is unprovisioned or offline.
+ * Used directly in `foss` and as automatic offline fallback in `play`.
  */
 class HeuristicShopAdvisor(
     private val optimizer: GuillotineCutOptimizer = GuillotineCutOptimizer(),
 ) {
     fun analyze(
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        offcuts: List<OffcutItem>,
-        unitSystem: UnitSystem,
+        input: AdvisorInput,
         engineLabel: String = "Offline Smart Heuristic Engine",
     ): AdvisorReport {
         val recommendations = mutableListOf<AdvisorRecommendation>()
 
-        addUnplacedCheck(plan, project, unitSystem, recommendations)
-        addGrainUnlockSimulation(project, parts, plan, recommendations)
-        addThinKerfComparison(project, parts, plan, unitSystem, recommendations)
-        addOffcutReuseCheck(project, parts, plan, offcuts, unitSystem, recommendations)
-        addJoineryAndBandingTip(parts, plan, unitSystem, recommendations)
+        addUnplacedCheck(input, recommendations)
+        addGrainUnlockSimulation(input, recommendations)
+        addThinKerfComparison(input, recommendations)
+        addOffcutReuseCheck(input, recommendations)
+        addJoineryAndBandingTip(input, recommendations)
 
+        val plan = input.plan
         val headline =
             when {
                 plan.unplacedParts.isNotEmpty() ->
@@ -63,41 +67,32 @@ class HeuristicShopAdvisor(
         )
     }
 
-    private fun addUnplacedCheck(
-        plan: CutPlanResult,
-        project: CutProject,
-        unitSystem: UnitSystem,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
-        if (plan.unplacedParts.isEmpty()) return
-        val first = plan.unplacedParts.first()
-        val usableLen = (project.stockLengthMm - project.edgeTrimMm * 2.0).coerceAtLeast(0.0)
-        val usableWid = (project.stockWidthMm - project.edgeTrimMm * 2.0).coerceAtLeast(0.0)
+    private fun addUnplacedCheck(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
+        if (input.plan.unplacedParts.isEmpty()) return
+        val first = input.plan.unplacedParts.first()
+        val usableLen = (input.project.stockLengthMm - input.project.edgeTrimMm * 2.0).coerceAtLeast(0.0)
+        val usableWid = (input.project.stockWidthMm - input.project.edgeTrimMm * 2.0).coerceAtLeast(0.0)
+        val partDims = DimensionFormatter.formatPair(first.lengthMm, first.widthMm, input.unitSystem)
+        val stockDims = DimensionFormatter.formatPair(usableLen, usableWid, input.unitSystem)
         out.add(
             AdvisorRecommendation(
                 title = "Oversized Part Detected",
                 category = "Fit Alert",
-                impactSummary = "${plan.unplacedParts.size} unplaced",
+                impactSummary = "${input.plan.unplacedParts.size} unplaced",
                 detail =
-                "\"${first.label}\" (${DimensionFormatter.formatPair(first.lengthMm, first.widthMm, unitSystem)}) " +
-                    "exceeds usable stock (${DimensionFormatter.formatPair(usableLen, usableWid, unitSystem)}). " +
+                "\"${first.label}\" ($partDims) exceeds usable stock ($stockDims). " +
                     "Reduce edge trim or split into scarf/biscuit-joined sections.",
             ),
         )
     }
 
-    private fun addGrainUnlockSimulation(
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
-        val lockedParts = parts.filter { it.grainLock != GrainDirection.NONE }
+    private fun addGrainUnlockSimulation(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
+        val lockedParts = input.parts.filter { it.grainLock != GrainDirection.NONE }
         if (lockedParts.isEmpty()) return
-        val unlockedParts = parts.map { it.copy(grainLock = GrainDirection.NONE) }
-        val simulated = optimizer.optimize(project, unlockedParts)
-        val sheetsSaved = plan.sheets.size - simulated.sheets.size
-        val wasteDrop = plan.wastePercent - simulated.wastePercent
+        val unlockedParts = input.parts.map { it.copy(grainLock = GrainDirection.NONE) }
+        val simulated = optimizer.optimize(input.project, unlockedParts)
+        val sheetsSaved = input.plan.sheets.size - simulated.sheets.size
+        val wasteDrop = input.plan.wastePercent - simulated.wastePercent
 
         if (sheetsSaved > 0 || wasteDrop >= 3.0) {
             out.add(
@@ -112,97 +107,72 @@ class HeuristicShopAdvisor(
                     },
                     detail =
                     "Unlocking grain on concealed cleats, backs, or toe-kicks improves yield from " +
-                        String.format(Locale.US, "%.1f%% to %.1f%%", plan.yieldPercent, simulated.yieldPercent) +
+                        String.format(Locale.US, "%.1f%% to %.1f%%", input.plan.yieldPercent, simulated.yieldPercent) +
                         " without affecting show-face wood grain.",
                 ),
             )
         }
     }
 
-    private fun addThinKerfComparison(
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        unitSystem: UnitSystem,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
-        if (project.kerfMm <= 2.45) return
-        val thinKerfProject = project.copy(kerfMm = 2.38125) // 3/32" thin-kerf blade
-        val simulated = optimizer.optimize(thinKerfProject, parts)
-        if (simulated.sheets.size < plan.sheets.size) {
+    private fun addThinKerfComparison(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
+        if (input.project.kerfMm <= 2.45) return
+        val thinKerfProject = input.project.copy(kerfMm = 2.38125)
+        val simulated = optimizer.optimize(thinKerfProject, input.parts)
+        if (simulated.sheets.size < input.plan.sheets.size) {
             out.add(
                 AdvisorRecommendation(
                     title = "Switch to 3/32\" Thin-Kerf Blade",
                     category = "Saw Setup",
-                    impactSummary = "Save ${plan.sheets.size - simulated.sheets.size} sheet",
+                    impactSummary = "Save ${input.plan.sheets.size - simulated.sheets.size} sheet",
                     detail =
-                    "Dropping kerf from ${DimensionFormatter.formatKerf(project.kerfMm, unitSystem)} to " +
-                        "${DimensionFormatter.formatKerf(2.38125, unitSystem)} recovers enough clearance to " +
+                    "Dropping kerf from ${DimensionFormatter.formatKerf(input.project.kerfMm, input.unitSystem)} to " +
+                        "${DimensionFormatter.formatKerf(2.38125, input.unitSystem)} recovers enough clearance to " +
                         "eliminate a full stock sheet.",
                 ),
             )
         }
     }
 
-    private fun addOffcutReuseCheck(
-        project: CutProject,
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        offcuts: List<OffcutItem>,
-        unitSystem: UnitSystem,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
-        if (offcuts.isNotEmpty()) {
-            val withOffcuts = optimizer.optimize(project, parts, offcuts, useOffcutsFirst = true)
-            val fullSheetsBefore = plan.sheets.count { !it.isOffcutStock }
+    private fun addOffcutReuseCheck(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
+        if (input.offcuts.isNotEmpty()) {
+            val withOffcuts = optimizer.optimize(input.project, input.parts, input.offcuts, useOffcutsFirst = true)
+            val fullSheetsBefore = input.plan.sheets.count { !it.isOffcutStock }
             val fullSheetsAfter = withOffcuts.sheets.count { !it.isOffcutStock }
             if (fullSheetsAfter < fullSheetsBefore) {
+                val savedDollars =
+                    DimensionFormatter.formatCurrency((fullSheetsBefore - fullSheetsAfter) * input.project.sheetCost)
                 out.add(
                     AdvisorRecommendation(
                         title = "Pack Shop Offcuts First",
                         category = "Scrap Reuse",
                         impactSummary = "Save ${fullSheetsBefore - fullSheetsAfter} full sheet",
                         detail =
-                        "Your saved shop scraps can absorb smaller panels, saving " +
-                            DimensionFormatter.formatCurrency(
-                                (fullSheetsBefore - fullSheetsAfter) * project.sheetCost,
-                            ) +
-                            " in fresh plywood.",
+                        "Your saved shop scraps can absorb smaller panels, saving $savedDollars in fresh plywood.",
                     ),
                 )
             }
         }
-        val biggestOffcut = plan.sheets.flatMap { it.reusableOffcuts }.maxByOrNull { it.areaMm2 }
+        val biggestOffcut = input.plan.sheets.flatMap { it.reusableOffcuts }.maxByOrNull { it.areaMm2 }
         if (biggestOffcut != null) {
+            val dims = DimensionFormatter.formatPair(biggestOffcut.lengthMm, biggestOffcut.widthMm, input.unitSystem)
             out.add(
                 AdvisorRecommendation(
                     title = "Bank Reusable Drop Panel",
                     category = "Scrap Reuse",
-                    impactSummary = DimensionFormatter.formatPair(
-                        biggestOffcut.lengthMm,
-                        biggestOffcut.widthMm,
-                        unitSystem,
-                    ),
+                    impactSummary = dims,
                     detail =
-                    "Save this " +
-                        DimensionFormatter.formatPair(biggestOffcut.lengthMm, biggestOffcut.widthMm, unitSystem) +
-                        " offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
+                    "Save this $dims offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
                 ),
             )
         }
     }
 
-    private fun addJoineryAndBandingTip(
-        parts: List<CutPart>,
-        plan: CutPlanResult,
-        unitSystem: UnitSystem,
-        out: MutableList<AdvisorRecommendation>,
-    ) {
-        val bandedCount = parts.count { it.edgeBanding.activeEdgeCount > 0 }
+    private fun addJoineryAndBandingTip(input: AdvisorInput, out: MutableList<AdvisorRecommendation>) {
+        val bandedCount = input.parts.count { it.edgeBanding.activeEdgeCount > 0 }
         val bandingText =
-            if (plan.totalEdgeBandingMm > 0.0) {
-                "Order at least ${DimensionFormatter.formatLinearLength(plan.totalEdgeBandingMm * 1.12, unitSystem)} " +
-                    "of iron-on or PVC edge banding (+12% trim margin) across $bandedCount part group(s)."
+            if (input.plan.totalEdgeBandingMm > 0.0) {
+                val len = DimensionFormatter.formatLinearLength(input.plan.totalEdgeBandingMm * 1.12, input.unitSystem)
+                "Order at least $len of iron-on or PVC edge banding (+12% trim) across $bandedCount part group(s)."
             } else {
                 "Batch identical rip widths before changing the table-saw fence to guarantee dead-even cabinet reveals."
             }
@@ -210,7 +180,7 @@ class HeuristicShopAdvisor(
             AdvisorRecommendation(
                 title = "Shop Cut & Joinery Sequence",
                 category = "Joinery Tip",
-                impactSummary = "${plan.totalCutSteps.size} planned cuts",
+                impactSummary = "${input.plan.totalCutSteps.size} planned cuts",
                 detail =
                 "$bandingText Cut 1/4\" dados across paired side panels together while clamped edge-to-edge " +
                     "so shelf alignment stays locked.",

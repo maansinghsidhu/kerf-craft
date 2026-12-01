@@ -153,15 +153,17 @@ class WorkshopViewModel(
             -> handleInventoryAction(action)
 
             is WorkshopAction.SetUnitSystem,
-            is WorkshopAction.SetThemeMode,
-            is WorkshopAction.SetDynamicColor,
             is WorkshopAction.SetKerfMm,
             is WorkshopAction.SetEdgeTrimMm,
             is WorkshopAction.SetDefaultGrain,
             is WorkshopAction.SetUseOffcutsFirst,
+            -> handleSawSettingsAction(action)
+
+            is WorkshopAction.SetThemeMode,
+            is WorkshopAction.SetDynamicColor,
             WorkshopAction.DismissOnboarding,
             is WorkshopAction.SetPreviewTier,
-            -> handleSettingsAction(action)
+            -> handleAppSettingsAction(action)
 
             WorkshopAction.RunAiAdvisor -> runAiAdvisor()
             is WorkshopAction.ExportText,
@@ -193,32 +195,7 @@ class WorkshopViewModel(
                 }
                 refreshWidgetSafe()
             }
-            is WorkshopAction.CreateProject -> viewModelScope.launch {
-                val prefs = uiState.value.preferences
-                val newId =
-                    deps.repository.createProject(
-                        CutProject(
-                            name = action.name.trim().ifBlank { "Untitled Cut Project" },
-                            materialName = action.preset.name,
-                            stockLengthMm = action.preset.lengthMm,
-                            stockWidthMm = action.preset.widthMm,
-                            sheetCost = action.preset.costPerSheet,
-                            kerfMm = prefs.defaultKerfMm,
-                            edgeTrimMm = prefs.defaultEdgeTrimMm,
-                        ),
-                    )
-                deps.preferencesRepository.setActiveProjectId(newId)
-                overrides.update {
-                    it.copy(
-                        selectedSheetIndex = 0,
-                        selectedPlacedPart = null,
-                        completedCutStepIds = emptySet(),
-                        advisorReport = null,
-                        statusMessage = "Created project \"${action.name}\"",
-                    )
-                }
-                refreshWidgetSafe()
-            }
+            is WorkshopAction.CreateProject -> createNewProject(action)
             is WorkshopAction.ApplyStockPreset -> uiState.value.activeProject?.let { project ->
                 viewModelScope.launch {
                     deps.repository.updateProject(
@@ -302,16 +279,39 @@ class WorkshopViewModel(
         }
     }
 
-    private fun handleSettingsAction(action: WorkshopAction) {
+    private fun createNewProject(action: WorkshopAction.CreateProject) {
+        viewModelScope.launch {
+            val prefs = uiState.value.preferences
+            val newId =
+                deps.repository.createProject(
+                    CutProject(
+                        name = action.name.trim().ifBlank { "Untitled Cut Project" },
+                        materialName = action.preset.name,
+                        stockLengthMm = action.preset.lengthMm,
+                        stockWidthMm = action.preset.widthMm,
+                        sheetCost = action.preset.costPerSheet,
+                        kerfMm = prefs.defaultKerfMm,
+                        edgeTrimMm = prefs.defaultEdgeTrimMm,
+                    ),
+                )
+            deps.preferencesRepository.setActiveProjectId(newId)
+            overrides.update {
+                it.copy(
+                    selectedSheetIndex = 0,
+                    selectedPlacedPart = null,
+                    completedCutStepIds = emptySet(),
+                    advisorReport = null,
+                    statusMessage = "Created project \"${action.name}\"",
+                )
+            }
+            refreshWidgetSafe()
+        }
+    }
+
+    private fun handleSawSettingsAction(action: WorkshopAction) {
         when (action) {
             is WorkshopAction.SetUnitSystem -> viewModelScope.launch {
                 deps.preferencesRepository.setUnitSystem(action.unitSystem)
-            }
-            is WorkshopAction.SetThemeMode -> viewModelScope.launch {
-                deps.preferencesRepository.setThemeMode(action.mode)
-            }
-            is WorkshopAction.SetDynamicColor -> viewModelScope.launch {
-                deps.preferencesRepository.setDynamicColor(action.enabled)
             }
             is WorkshopAction.SetKerfMm -> viewModelScope.launch {
                 deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
@@ -331,6 +331,18 @@ class WorkshopViewModel(
             is WorkshopAction.SetUseOffcutsFirst -> viewModelScope.launch {
                 deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
                 overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun handleAppSettingsAction(action: WorkshopAction) {
+        when (action) {
+            is WorkshopAction.SetThemeMode -> viewModelScope.launch {
+                deps.preferencesRepository.setThemeMode(action.mode)
+            }
+            is WorkshopAction.SetDynamicColor -> viewModelScope.launch {
+                deps.preferencesRepository.setDynamicColor(action.enabled)
             }
             WorkshopAction.DismissOnboarding -> viewModelScope.launch {
                 deps.preferencesRepository.dismissOnboarding()

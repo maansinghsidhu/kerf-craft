@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft
 
 import io.appfactory.kerfcraft.data.export.CutListExporter
+import io.appfactory.kerfcraft.domain.engine.AdvisorInput
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
 import io.appfactory.kerfcraft.domain.engine.HeuristicShopAdvisor
@@ -96,7 +97,7 @@ class BoardFootAndAdvisorTest {
                 ),
             )
         val plan = optimizer.optimize(project, parts)
-        val report = advisor.analyze(project, parts, plan, emptyList(), UnitSystem.METRIC)
+        val report = advisor.analyze(AdvisorInput(project, parts, plan, emptyList(), UnitSystem.METRIC))
 
         assertTrue(
             report.recommendations.any {
@@ -130,7 +131,8 @@ class BoardFootAndAdvisorTest {
             )
         val oversizedParts = listOf(CutPart(id = 1L, label = "Huge Beam", lengthMm = 2000.0, widthMm = 200.0))
         val unplacedPlan = optimizer.optimize(project, oversizedParts)
-        val unplacedReport = advisor.analyze(project, oversizedParts, unplacedPlan, emptyList(), UnitSystem.METRIC)
+        val unplacedReport =
+            advisor.analyze(AdvisorInput(project, oversizedParts, unplacedPlan, emptyList(), UnitSystem.METRIC))
 
         assertTrue(unplacedReport.headline.contains("exceed stock dimensions"))
         assertTrue(
@@ -154,7 +156,7 @@ class BoardFootAndAdvisorTest {
                 ),
             )
         val fullPlan = optimizer.optimize(project, panels)
-        val offcutReport = advisor.analyze(project, panels, fullPlan, offcuts, UnitSystem.IMPERIAL)
+        val offcutReport = advisor.analyze(AdvisorInput(project, panels, fullPlan, offcuts, UnitSystem.IMPERIAL))
 
         assertTrue(
             offcutReport.recommendations.any {

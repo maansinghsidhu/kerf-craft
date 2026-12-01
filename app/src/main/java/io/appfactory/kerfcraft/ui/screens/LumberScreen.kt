@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
 import io.appfactory.kerfcraft.domain.engine.BoardFootSummary
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
+import io.appfactory.kerfcraft.domain.engine.formatDecimalInches
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import io.appfactory.kerfcraft.ui.LumberSubTab
@@ -428,7 +429,7 @@ private fun FractionConverterCard() {
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "Decimal: ${DimensionFormatter.formatDecimalInches(parsedMm)} · " +
+                        text = "Decimal: ${formatDecimalInches(parsedMm)} · " +
                             "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
                         style = MonoDimensionStyle,
                         color = MaterialTheme.colorScheme.secondary,

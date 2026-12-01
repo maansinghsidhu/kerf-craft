@@ -36,9 +36,6 @@ interface CutProjectDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertParts(entities: List<CutPartEntity>)
 
-    @Update
-    suspend fun updatePart(entity: CutPartEntity)
-
     @Query("DELETE FROM cut_parts WHERE id = :partId")
     suspend fun deletePart(partId: Long)
 }

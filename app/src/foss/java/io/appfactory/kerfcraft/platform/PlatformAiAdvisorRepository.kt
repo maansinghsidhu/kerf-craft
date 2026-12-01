@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft.platform
 
 import android.content.Context
+import io.appfactory.kerfcraft.domain.engine.AdvisorInput
 import io.appfactory.kerfcraft.domain.engine.HeuristicShopAdvisor
 import io.appfactory.kerfcraft.domain.model.AdvisorReport
 import io.appfactory.kerfcraft.domain.model.CutPart
@@ -27,11 +28,7 @@ class PlatformAiAdvisorRepository(
         unitSystem: UnitSystem,
     ): AdvisorReport =
         heuristicAdvisor.analyze(
-            project = project,
-            parts = parts,
-            plan = plan,
-            offcuts = offcuts,
-            unitSystem = unitSystem,
+            input = AdvisorInput(project, parts, plan, offcuts, unitSystem),
             engineLabel = "Offline Smart Heuristic Engine (FOSS)",
         )
 }
