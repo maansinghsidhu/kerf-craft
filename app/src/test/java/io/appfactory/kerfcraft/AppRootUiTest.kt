@@ -147,7 +147,7 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
         composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed()
 
-        composeRule.onNodeWithText("AI Advisor").performClick()
+        composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("run_ai_advisor_button").fetchSemanticsNodes().isNotEmpty()
         }
