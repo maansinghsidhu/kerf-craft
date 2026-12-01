@@ -1,0 +1,63 @@
+# KerfCraft (`io.appfactory.kerfcraft`)
+
+[![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-blue?logo=google-play)](https://play.google.com/store/apps/details?id=io.appfactory.kerfcraft)
+[![F-Droid](https://img.shields.io/badge/F-Droid-Ready-success?logo=f-droid)](https://f-droid.org)
+[![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-Available-orange?logo=android)](https://apt.izzysoft.de/packages/io.appfactory.kerfcraft)
+[![GitHub Releases](https://img.shields.io/github/v/release/app-factory/kerfcraft?include_prereleases&logo=github)](https://github.com/app-factory/kerfcraft/releases)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+**KerfCraft** is a high-precision, offline 2D plywood and sheet-goods cut list optimizer designed for woodworkers, cabinet makers, and DIY carpenters. It calculates optimal panel layouts while accounting for saw blade kerf width, grain direction lock, and edge-trim margins.
+
+---
+
+## 🎨 Visual Identity & Design Archetype
+- **Archetype**: **Japanese Joinery & Blueprint Workshop** (warm Baltic birch-ply cream `#F7F2E8` / charred Shou-Sugi-Ban `#161412` surfaces, carpenter-pencil vermilion `#D94826`, and blueprint Prussian blue `#1D4ED8`).
+- **Typography**: Space Grotesk headings, Plus Jakarta Sans body, and JetBrains Mono technical numerals for fractional dimensions (`24 3/8"`) and millimetric cut lists.
+
+---
+
+## 📱 Features: Free vs. Pro
+
+| Feature | Free Tier | Pro Workshop Tier |
+| :--- | :---: | :---: |
+| **2D Cut List Optimization** | Unlimited projects | Multi-sheet mixed stock & offcut reuse |
+| **Saw Blade Kerf & Grain Lock** | ✅ Fully Configurable | ✅ Advanced Multi-Blade Profiles |
+| **Interactive Sheet Cut-Map** | Pan, zoom & part inspect | Step-by-step cut sequence check-off |
+| **Units & Calculators** | Fractional inches & mm | Board-Foot lumber & edge-banding calculator |
+| **Exports & Blueprints** | Plain-text & CSV export | Scaled Shop Blueprint PDF & high-res PNG |
+| **AI Shop Advisor** | Offline heuristic advice | Gemini AI via Firebase AI Logic (Play) |
+| **Ads & Trackers** | **100% Ad-Free & Offline** | **100% Ad-Free & Offline** |
+
+---
+
+## 🔒 Privacy & FOSS Purity Guarantee
+
+| Guarantee | FOSS Build (`foss`) | Play Build (`play`) |
+| :--- | :--- | :--- |
+| **Trackers & Analytics** | 0 Trackers | Optional Crashlytics |
+| **Required Permissions** | Zero Network Permissions | Internet (Optional Sync) |
+| **Local Storage** | Encrypted Room DB | Encrypted Room DB |
+
+---
+
+## 🛠️ Tech Stack
+- **Language**: 100% Kotlin
+- **UI Toolkit**: Jetpack Compose & Material 3 (Edge-to-Edge)
+- **Architecture**: Clean Architecture, Coroutines & Flow, Room Database, DataStore
+- **Native Android Superpowers**: Jetpack Glance Home Screen Widget, App Shortcuts, PDF Blueprint Export
+
+---
+
+## 🚀 Build from Source
+
+```bash
+git clone https://github.com/app-factory/kerf-craft.git
+cd kerf-craft
+./gradlew assembleFossDebug
+```
+
+---
+
+## 📄 License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.

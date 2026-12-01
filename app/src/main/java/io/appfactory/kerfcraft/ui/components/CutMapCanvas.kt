@@ -1,0 +1,478 @@
+package io.appfactory.kerfcraft.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.ZoomOut
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
+import io.appfactory.kerfcraft.domain.model.GrainDirection
+import io.appfactory.kerfcraft.domain.model.PlacedPart
+import io.appfactory.kerfcraft.domain.model.SheetLayout
+import io.appfactory.kerfcraft.domain.model.UnitSystem
+import io.appfactory.kerfcraft.ui.theme.BlueprintPartPaletteDark
+import io.appfactory.kerfcraft.ui.theme.BlueprintPartPaletteLight
+import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
+
+/**
+ * Interactive 2D Sheet Cut-Map Blueprint Canvas.
+ * Supports pan, pinch-zoom, button zoom, tap-to-inspect part highlight,
+ * carpenter-vermilion kerf cut lines, directional wood-grain arrows, and reusable offcut zones.
+ */
+@Composable
+fun CutMapCanvasCard(
+    sheet: SheetLayout,
+    unitSystem: UnitSystem,
+    edgeTrimMm: Double,
+    selectedPart: PlacedPart?,
+    onSelectPart: (PlacedPart?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    val darkTheme = isSystemInDarkTheme()
+    val colors = MaterialTheme.colorScheme
+    val partPalette = if (darkTheme) BlueprintPartPaletteDark else BlueprintPartPaletteLight
+
+    var zoom by remember(sheet.sheetIndex) { mutableFloatStateOf(1f) }
+    var pan by remember(sheet.sheetIndex) { mutableStateOf(Offset.Zero) }
+    val currentSheet by rememberUpdatedState(sheet)
+    val currentZoom by rememberUpdatedState(zoom)
+    val currentPan by rememberUpdatedState(pan)
+    val currentOnSelect by rememberUpdatedState(onSelectPart)
+
+    Surface(
+        modifier = modifier.fillMaxWidth().testTag("cutmap_canvas_card"),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CanvasToolbarRow(
+                sheet = sheet,
+                unitSystem = unitSystem,
+                zoom = zoom,
+                onZoomIn = { zoom = (zoom * 1.25f).coerceIn(0.8f, 3.5f) },
+                onZoomOut = { zoom = (zoom / 1.25f).coerceIn(0.8f, 3.5f) },
+                onReset = {
+                    zoom = 1f
+                    pan = Offset.Zero
+                },
+            )
+
+            Box(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface)
+                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
+                    .testTag("cutmap_canvas_viewport")
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, panChange, zoomChange, _ ->
+                            val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
+                            zoom = nextZoom
+                            pan = Offset(
+                                x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
+                                y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
+                            )
+                        }
+                    }.pointerInput(Unit) {
+                        detectTapGestures { tapOffset ->
+                            val hit =
+                                findTappedPart(
+                                    tap = tapOffset,
+                                    canvasSize = Size(size.width.toFloat(), size.height.toFloat()),
+                                    sheet = currentSheet,
+                                    zoom = currentZoom,
+                                    pan = currentPan,
+                                )
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentOnSelect(hit)
+                        }
+                    },
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawBlueprintGrid(colors.outlineVariant.copy(alpha = 0.32f))
+                    withTransform({
+                        translate(left = pan.x, top = pan.y)
+                        scale(scaleX = zoom, scaleY = zoom, pivot = center)
+                    }) {
+                        drawSheetBlueprint(
+                            sheet = sheet,
+                            unitSystem = unitSystem,
+                            edgeTrimMm = edgeTrimMm,
+                            selectedPart = selectedPart,
+                            partPalette = partPalette,
+                            frameColor = colors.secondary,
+                            kerfColor = colors.primary,
+                            offcutColor = colors.tertiary,
+                            inkColor = colors.onSurface,
+                            sheetFill = colors.surfaceContainerLow,
+                        )
+                    }
+                }
+            }
+
+            CanvasLegendRow(
+                kerfColor = colors.primary,
+                grainColor = colors.secondary,
+                offcutColor = colors.tertiary,
+            )
+
+            if (selectedPart != null) {
+                SelectedPartInspector(part = selectedPart, unitSystem = unitSystem)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CanvasToolbarRow(
+    sheet: SheetLayout,
+    unitSystem: UnitSystem,
+    zoom: Float,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onReset: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Sheet #${sheet.sheetIndex} · ${sheet.stockName}",
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = DimensionFormatter.formatPair(sheet.stockLengthMm, sheet.stockWidthMm, unitSystem),
+                style = MonoDimensionStyle,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onZoomOut, modifier = Modifier.testTag("canvas_zoom_out")) {
+                Icon(Icons.Outlined.ZoomOut, contentDescription = "Zoom out cut map")
+            }
+            Text(
+                text = "${(zoom * 100).toInt()}%",
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+            )
+            IconButton(onClick = onZoomIn, modifier = Modifier.testTag("canvas_zoom_in")) {
+                Icon(Icons.Outlined.ZoomIn, contentDescription = "Zoom in cut map")
+            }
+            IconButton(onClick = onReset, modifier = Modifier.testTag("canvas_zoom_reset")) {
+                Icon(Icons.Outlined.CenterFocusStrong, contentDescription = "Reset cut map zoom")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CanvasLegendRow(kerfColor: Color, grainColor: Color, offcutColor: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LegendDot(color = kerfColor, label = "Saw Kerf")
+        LegendDot(color = grainColor, label = "Grain Lock")
+        LegendDot(color = offcutColor, label = "Reusable Offcut")
+    }
+}
+
+@Composable
+private fun LegendDot(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(
+            modifier =
+            Modifier
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color)
+                .padding(horizontal = 4.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SelectedPartInspector(part: PlacedPart, unitSystem: UnitSystem) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth().testTag("selected_part_inspector"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${part.label} (#${part.instanceIndex})",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "Grain: ${part.grainLock.label} · Banding: ${part.edgeBanding.summaryCode()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem),
+                style = MonoDimensionStyle,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawBlueprintGrid(gridColor: Color) {
+    val step = 28.dp.toPx()
+    var x = step
+    while (x < size.width) {
+        drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
+        x += step
+    }
+    var y = step
+    while (y < size.height) {
+        drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+        y += step
+    }
+}
+
+private data class SheetProjection(val originX: Float, val originY: Float, val scale: Float)
+
+private fun computeProjection(canvasSize: Size, sheet: SheetLayout): SheetProjection {
+    val pad = 28f
+    val availW = (canvasSize.width - pad * 2f).coerceAtLeast(10f)
+    val availH = (canvasSize.height - pad * 2f).coerceAtLeast(10f)
+    val scale =
+        minOf(
+            availW / sheet.stockLengthMm.coerceAtLeast(1.0).toFloat(),
+            availH / sheet.stockWidthMm.coerceAtLeast(1.0).toFloat(),
+        )
+    val drawnW = sheet.stockLengthMm.toFloat() * scale
+    val drawnH = sheet.stockWidthMm.toFloat() * scale
+    return SheetProjection(
+        originX = (canvasSize.width - drawnW) / 2f,
+        originY = (canvasSize.height - drawnH) / 2f,
+        scale = scale,
+    )
+}
+
+private fun findTappedPart(
+    tap: Offset,
+    canvasSize: Size,
+    sheet: SheetLayout,
+    zoom: Float,
+    pan: Offset,
+): PlacedPart? {
+    val cx = canvasSize.width / 2f
+    val cy = canvasSize.height / 2f
+    val unshiftedX = (tap.x - pan.x - cx) / zoom + cx
+    val unshiftedY = (tap.y - pan.y - cy) / zoom + cy
+    val proj = computeProjection(canvasSize, sheet)
+    val mmX = (unshiftedX - proj.originX) / proj.scale
+    val mmY = (unshiftedY - proj.originY) / proj.scale
+    return sheet.placedParts.firstOrNull { part ->
+        mmX >= part.xMm && mmX <= part.xMm + part.lengthMm &&
+            mmY >= part.yMm && mmY <= part.yMm + part.widthMm
+    }
+}
+
+@Suppress("LongParameterList")
+private fun DrawScope.drawSheetBlueprint(
+    sheet: SheetLayout,
+    unitSystem: UnitSystem,
+    edgeTrimMm: Double,
+    selectedPart: PlacedPart?,
+    partPalette: List<Color>,
+    frameColor: Color,
+    kerfColor: Color,
+    offcutColor: Color,
+    inkColor: Color,
+    sheetFill: Color,
+) {
+    val proj = computeProjection(size, sheet)
+    val sheetW = sheet.stockLengthMm.toFloat() * proj.scale
+    val sheetH = sheet.stockWidthMm.toFloat() * proj.scale
+
+    drawRect(color = sheetFill, topLeft = Offset(proj.originX, proj.originY), size = Size(sheetW, sheetH))
+    drawRect(
+        color = frameColor,
+        topLeft = Offset(proj.originX, proj.originY),
+        size = Size(sheetW, sheetH),
+        style = Stroke(width = 2.5f),
+    )
+
+    if (!sheet.isOffcutStock && edgeTrimMm > 0.0) {
+        val trimPx = edgeTrimMm.toFloat() * proj.scale
+        drawRect(
+            color = frameColor.copy(alpha = 0.45f),
+            topLeft = Offset(proj.originX + trimPx, proj.originY + trimPx),
+            size = Size((sheetW - trimPx * 2f).coerceAtLeast(1f), (sheetH - trimPx * 2f).coerceAtLeast(1f)),
+            style = Stroke(width = 1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))),
+        )
+    }
+
+    drawPlacedParts(sheet, proj, unitSystem, selectedPart, partPalette, frameColor, inkColor)
+    drawReusableOffcuts(sheet, proj, offcutColor)
+    drawKerfCuts(sheet, proj, kerfColor)
+}
+
+@Suppress("LongParameterList")
+private fun DrawScope.drawPlacedParts(
+    sheet: SheetLayout,
+    proj: SheetProjection,
+    unitSystem: UnitSystem,
+    selectedPart: PlacedPart?,
+    partPalette: List<Color>,
+    grainColor: Color,
+    inkColor: Color,
+) {
+    val labelPaint =
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = inkColor.toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = 24f
+            isFakeBoldText = true
+        }
+    val dimPaint =
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = inkColor.copy(alpha = 0.85f).toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = 20f
+        }
+
+    sheet.placedParts.forEach { part ->
+        val left = proj.originX + part.xMm.toFloat() * proj.scale
+        val top = proj.originY + part.yMm.toFloat() * proj.scale
+        val w = part.lengthMm.toFloat() * proj.scale
+        val h = part.widthMm.toFloat() * proj.scale
+        val isSelected =
+            selectedPart != null &&
+                selectedPart.partId == part.partId &&
+                selectedPart.instanceIndex == part.instanceIndex
+
+        drawRect(
+            color = partPalette[part.colorIndex % partPalette.size],
+            topLeft = Offset(left, top),
+            size = Size(w, h),
+        )
+        drawRect(
+            color = if (isSelected) grainColor else inkColor.copy(alpha = 0.7f),
+            topLeft = Offset(left, top),
+            size = Size(w, h),
+            style = Stroke(width = if (isSelected) 4f else 1.5f),
+        )
+
+        if (part.grainLock != GrainDirection.NONE && w > 28f && h > 16f) {
+            val midY = top + h * 0.22f
+            drawLine(
+                color = grainColor.copy(alpha = 0.65f),
+                start = Offset(left + 8f, midY),
+                end = Offset(left + w - 8f, midY),
+                strokeWidth = 1.6f,
+            )
+        }
+
+        if (w > 64f && h > 34f) {
+            drawContext.canvas.nativeCanvas.drawText(part.label.take(12), left + w / 2f, top + h / 2f - 2f, labelPaint)
+            val dim = DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem)
+            drawContext.canvas.nativeCanvas.drawText(dim, left + w / 2f, top + h / 2f + 18f, dimPaint)
+        }
+    }
+}
+
+private fun DrawScope.drawReusableOffcuts(sheet: SheetLayout, proj: SheetProjection, offcutColor: Color) {
+    val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+    sheet.reusableOffcuts.forEach { offcut ->
+        val left = proj.originX + offcut.xMm.toFloat() * proj.scale
+        val top = proj.originY + offcut.yMm.toFloat() * proj.scale
+        val w = offcut.lengthMm.toFloat() * proj.scale
+        val h = offcut.widthMm.toFloat() * proj.scale
+        drawRect(color = offcutColor.copy(alpha = 0.14f), topLeft = Offset(left, top), size = Size(w, h))
+        drawRect(
+            color = offcutColor,
+            topLeft = Offset(left, top),
+            size = Size(w, h),
+            style = Stroke(width = 2f, pathEffect = dash),
+        )
+    }
+}
+
+private fun DrawScope.drawKerfCuts(sheet: SheetLayout, proj: SheetProjection, kerfColor: Color) {
+    sheet.cutSteps.forEach { cut ->
+        drawLine(
+            color = kerfColor,
+            start = Offset(proj.originX + cut.x1Mm.toFloat() * proj.scale, proj.originY + cut.y1Mm.toFloat() * proj.scale),
+            end = Offset(proj.originX + cut.x2Mm.toFloat() * proj.scale, proj.originY + cut.y2Mm.toFloat() * proj.scale),
+            strokeWidth = 2.6f,
+        )
+    }
+}

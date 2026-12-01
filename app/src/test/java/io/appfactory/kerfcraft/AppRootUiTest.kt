@@ -1,27 +1,154 @@
 package io.appfactory.kerfcraft
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room.Room
+import io.appfactory.kerfcraft.data.export.CutListExporter
+import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
+import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
+import io.appfactory.kerfcraft.data.repository.WorkshopRepository
+import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
+import io.appfactory.kerfcraft.platform.LocalPreviewEntitlementRepository
+import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
+import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
 import io.appfactory.kerfcraft.ui.AppRoot
-import io.appfactory.kerfcraft.ui.theme.AppFactoryTheme
+import io.appfactory.kerfcraft.ui.WorkshopViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class AppRootUiTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun appRoot_displaysAppName() {
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
+    private lateinit var database: KerfCraftDatabase
+    private lateinit var dataStoreScope: CoroutineScope
+    private lateinit var viewModel: WorkshopViewModel
+
+    @Before
+    fun setUp() {
+        val context = RuntimeEnvironment.getApplication()
+        database =
+            Room
+                .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+        dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val prefsDataStore =
+            PreferenceDataStoreFactory.create(
+                scope = dataStoreScope,
+                produceFile = { File(tempFolder.newFolder(), "workshop_prefs.preferences_pb") },
+            )
+        val entitlementDataStore =
+            PreferenceDataStoreFactory.create(
+                scope = dataStoreScope,
+                produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
+            )
+        val optimizer = GuillotineCutOptimizer()
+        viewModel =
+            WorkshopViewModel(
+                repository = WorkshopRepository(dao = database.kerfCraftDao(), optimizer = optimizer),
+                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+                accountAuthRepository = PlatformAccountAuthRepository(context),
+                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+                optimizer = optimizer,
+                exporter = CutListExporter(),
+                appContext = null,
+            )
+    }
+
+    @After
+    fun tearDown() {
+        dataStoreScope.cancel()
+        database.close()
+    }
+
+    private fun launchAndAwaitSeed() {
         composeRule.setContent {
-            AppFactoryTheme {
-                AppRoot()
-            }
+            AppRoot(viewModel = viewModel)
         }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun appLaunch_rendersTitleKpiTilesAndBottomNav() {
+        launchAndAwaitSeed()
+
         composeRule.onNodeWithText("KerfCraft").assertIsDisplayed()
+        composeRule.onNodeWithTag("kpi_sheets").assertIsDisplayed()
+        composeRule.onNodeWithTag("kpi_yield").assertIsDisplayed()
+        composeRule.onNodeWithTag("kpi_waste").assertIsDisplayed()
+        composeRule.onNodeWithTag("kpi_kerf").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_cutmap").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_lumber").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_shop").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_settings").assertIsDisplayed()
+    }
+
+    @Test
+    fun navigateToLumber_rendersBoardFootCalculator() {
+        launchAndAwaitSeed()
+
+        composeRule.onNodeWithTag("nav_lumber").performClick()
+        composeRule.onNodeWithTag("lumber_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("board_foot_totals_card").assertIsDisplayed()
+        composeRule.onNodeWithText("Board-Foot Calculator").assertIsDisplayed()
+    }
+
+    @Test
+    fun toggleProPreviewInSettings_unlocksShopCutStepsAndAiAdvisor() {
+        launchAndAwaitSeed()
+
+        composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("settings_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("tier_pro_switch").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("PRO").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("tier_pro_switch").assertIsOn()
+
+        composeRule.onNodeWithTag("nav_shop").performClick()
+        composeRule.onNodeWithTag("shop_pro_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("pro_gate_card").assertDoesNotExist()
+        composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
+        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
+        composeRule.onNodeWithTag("ai_advisor_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("run_ai_advisor_button").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule
+                .onAllNodesWithText("Offline", substring = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithTag("shop_pro_screen").performScrollToIndex(2)
+        composeRule.onAllNodesWithTag("advisor_rec_card").onFirst().assertIsDisplayed()
     }
 }
