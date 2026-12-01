@@ -22,6 +22,20 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
 
+private data class BlueprintPageSpec(
+    val width: Float,
+    val height: Float,
+    val project: CutProject,
+    val sheet: SheetLayout,
+    val unitSystem: UnitSystem,
+)
+
+private data class BlueprintOrigin(
+    val originX: Float,
+    val originY: Float,
+    val scale: Float,
+)
+
 class CutListExporter {
     fun buildPlainTextSummary(
         project: CutProject,
@@ -30,9 +44,10 @@ class CutListExporter {
         unitSystem: UnitSystem,
     ): String =
         buildString {
+            val stockSize = DimensionFormatter.formatPair(project.stockLengthMm, project.stockWidthMm, unitSystem)
             appendLine("KERFCRAFT SHOP CUT LIST")
             appendLine("Project: ${project.name}")
-            appendLine("Stock: ${project.materialName} (${DimensionFormatter.formatPair(project.stockLengthMm, project.stockWidthMm, unitSystem)})")
+            appendLine("Stock: ${project.materialName} ($stockSize)")
             appendLine(
                 String.format(
                     Locale.US,
@@ -71,10 +86,10 @@ class CutListExporter {
         buildString {
             appendLine("Project,PartLabel,Quantity,Length,Width,LengthMm,WidthMm,GrainLock,EdgeBanding")
             parts.forEach { part ->
-                val safeProject = escapeCsv(project.name)
-                val safeLabel = escapeCsv(part.label)
-                val lenText = escapeCsv(DimensionFormatter.formatDimension(part.lengthMm, unitSystem))
-                val widText = escapeCsv(DimensionFormatter.formatDimension(part.widthMm, unitSystem))
+                val safeProject = escapeCsvField(project.name)
+                val safeLabel = escapeCsvField(part.label)
+                val lenText = escapeCsvField(DimensionFormatter.formatDimension(part.lengthMm, unitSystem))
+                val widText = escapeCsvField(DimensionFormatter.formatDimension(part.widthMm, unitSystem))
                 appendLine(
                     "$safeProject,$safeLabel,${part.quantity},$lenText,$widText," +
                         "${String.format(Locale.US, "%.2f", part.lengthMm)}," +
@@ -92,7 +107,7 @@ class CutListExporter {
         unitSystem: UnitSystem,
     ): File =
         withContext(Dispatchers.IO) {
-            val file = File(exportsDir(context), "${slug(project.name)}_cutlist.txt")
+            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.txt")
             file.writeText(buildPlainTextSummary(project, parts, plan, unitSystem))
             file
         }
@@ -104,7 +119,7 @@ class CutListExporter {
         unitSystem: UnitSystem,
     ): File =
         withContext(Dispatchers.IO) {
-            val file = File(exportsDir(context), "${slug(project.name)}_cutlist.csv")
+            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_cutlist.csv")
             file.writeText(buildCsv(project, parts, unitSystem))
             file
         }
@@ -120,8 +135,9 @@ class CutListExporter {
             val heightPx = 1080
             val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            drawBlueprintPage(canvas, widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
-            val file = File(exportsDir(context), "${slug(project.name)}_sheet${sheet.sheetIndex}.png")
+            val spec = BlueprintPageSpec(widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
+            drawBlueprintPage(canvas, spec)
+            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_sheet${sheet.sheetIndex}.png")
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
             }
@@ -142,10 +158,10 @@ class CutListExporter {
                 sheetsToDraw.forEachIndexed { idx, sheet ->
                     val pageInfo = PdfDocument.PageInfo.Builder(842, 595, idx + 1).create()
                     val page = pdf.startPage(pageInfo)
-                    drawBlueprintPage(page.canvas, 842f, 595f, project, sheet, unitSystem)
+                    drawBlueprintPage(page.canvas, BlueprintPageSpec(842f, 595f, project, sheet, unitSystem))
                     pdf.finishPage(page)
                 }
-                val file = File(exportsDir(context), "${slug(project.name)}_blueprint.pdf")
+                val file = File(exportsDir(context), "${slugifyFileName(project.name)}_blueprint.pdf")
                 FileOutputStream(file).use { out -> pdf.writeTo(out) }
                 file
             } finally {
@@ -165,76 +181,70 @@ class CutListExporter {
         context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun drawBlueprintPage(
-        canvas: Canvas,
-        width: Float,
-        height: Float,
-        project: CutProject,
-        sheet: SheetLayout,
-        unitSystem: UnitSystem,
-    ) {
+    private fun drawBlueprintPage(canvas: Canvas, spec: BlueprintPageSpec) {
         canvas.drawColor(Color.parseColor("#F7F2E8"))
         val titlePaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#1C1915")
-                textSize = width * 0.024f
+                textSize = spec.width * 0.024f
                 isFakeBoldText = true
             }
         val subPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#575046")
-                textSize = width * 0.015f
+                textSize = spec.width * 0.015f
             }
-        val margin = width * 0.05f
-        canvas.drawText("${project.name} — Sheet #${sheet.sheetIndex} (${sheet.stockName})", margin, margin * 0.9f, titlePaint)
+        val margin = spec.width * 0.05f
+        val heading = "${spec.project.name} — Sheet #${spec.sheet.sheetIndex} (${spec.sheet.stockName})"
+        canvas.drawText(heading, margin, margin * 0.9f, titlePaint)
         val meta =
             String.format(
                 Locale.US,
                 "Stock: %s | Yield: %.1f%% | Waste: %.1f%% | Kerf: %s | Cuts: %d",
-                DimensionFormatter.formatPair(sheet.stockLengthMm, sheet.stockWidthMm, unitSystem),
-                sheet.yieldPercent,
-                sheet.wastePercent,
-                DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
-                sheet.cutSteps.size,
+                DimensionFormatter.formatPair(spec.sheet.stockLengthMm, spec.sheet.stockWidthMm, spec.unitSystem),
+                spec.sheet.yieldPercent,
+                spec.sheet.wastePercent,
+                DimensionFormatter.formatKerf(spec.project.kerfMm, spec.unitSystem),
+                spec.sheet.cutSteps.size,
             )
         canvas.drawText(meta, margin, margin * 1.45f, subPaint)
 
         val drawTop = margin * 1.9f
-        val availW = width - margin * 2f
-        val availH = height - drawTop - margin
+        val availW = spec.width - margin * 2f
+        val availH = spec.height - drawTop - margin
         val scale =
             minOf(
-                availW / sheet.stockLengthMm.coerceAtLeast(1.0).toFloat(),
-                availH / sheet.stockWidthMm.coerceAtLeast(1.0).toFloat(),
+                availW / spec.sheet.stockLengthMm.coerceAtLeast(1.0).toFloat(),
+                availH / spec.sheet.stockWidthMm.coerceAtLeast(1.0).toFloat(),
             )
-        val originX = margin + (availW - sheet.stockLengthMm.toFloat() * scale) / 2f
-        val originY = drawTop + (availH - sheet.stockWidthMm.toFloat() * scale) / 2f
-
+        val origin =
+            BlueprintOrigin(
+                originX = margin + (availW - spec.sheet.stockLengthMm.toFloat() * scale) / 2f,
+                originY = drawTop + (availH - spec.sheet.stockWidthMm.toFloat() * scale) / 2f,
+                scale = scale,
+            )
         val sheetRect =
             RectF(
-                originX,
-                originY,
-                originX + sheet.stockLengthMm.toFloat() * scale,
-                originY + sheet.stockWidthMm.toFloat() * scale,
+                origin.originX,
+                origin.originY,
+                origin.originX + spec.sheet.stockLengthMm.toFloat() * scale,
+                origin.originY + spec.sheet.stockWidthMm.toFloat() * scale,
             )
-        val sheetBg = Paint().apply { color = Color.parseColor("#EFE8DA") }
-        val sheetBorder =
+        canvas.drawRect(sheetRect, Paint().apply { color = Color.parseColor("#EFE8DA") })
+        canvas.drawRect(
+            sheetRect,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#1D4ED8")
                 style = Paint.Style.STROKE
                 strokeWidth = 3f
-            }
-        canvas.drawRect(sheetRect, sheetBg)
-        canvas.drawRect(sheetRect, sheetBorder)
-
-        drawPartsAndCuts(canvas, originX, originY, scale, sheet, unitSystem)
+            },
+        )
+        drawPartsAndCuts(canvas, origin, spec.sheet, spec.unitSystem)
     }
 
     private fun drawPartsAndCuts(
         canvas: Canvas,
-        originX: Float,
-        originY: Float,
-        scale: Float,
+        origin: BlueprintOrigin,
         sheet: SheetLayout,
         unitSystem: UnitSystem,
     ) {
@@ -254,10 +264,10 @@ class CutListExporter {
         sheet.placedParts.forEach { part ->
             val rect =
                 RectF(
-                    originX + part.xMm.toFloat() * scale,
-                    originY + part.yMm.toFloat() * scale,
-                    originX + (part.xMm + part.lengthMm).toFloat() * scale,
-                    originY + (part.yMm + part.widthMm).toFloat() * scale,
+                    origin.originX + part.xMm.toFloat() * origin.scale,
+                    origin.originY + part.yMm.toFloat() * origin.scale,
+                    origin.originX + (part.xMm + part.lengthMm).toFloat() * origin.scale,
+                    origin.originY + (part.yMm + part.widthMm).toFloat() * origin.scale,
                 )
             val fill = Paint().apply { color = Color.parseColor(fills[part.colorIndex % fills.size]) }
             canvas.drawRect(rect, fill)
@@ -279,10 +289,10 @@ class CutListExporter {
         sheet.reusableOffcuts.forEach { offcut ->
             val rect =
                 RectF(
-                    originX + offcut.xMm.toFloat() * scale,
-                    originY + offcut.yMm.toFloat() * scale,
-                    originX + (offcut.xMm + offcut.lengthMm).toFloat() * scale,
-                    originY + (offcut.yMm + offcut.widthMm).toFloat() * scale,
+                    origin.originX + offcut.xMm.toFloat() * origin.scale,
+                    origin.originY + offcut.yMm.toFloat() * origin.scale,
+                    origin.originX + (offcut.xMm + offcut.lengthMm).toFloat() * origin.scale,
+                    origin.originY + (offcut.yMm + offcut.widthMm).toFloat() * origin.scale,
                 )
             canvas.drawRect(rect, offcutPaint)
         }
@@ -294,10 +304,10 @@ class CutListExporter {
             }
         sheet.cutSteps.forEach { cut ->
             canvas.drawLine(
-                originX + cut.x1Mm.toFloat() * scale,
-                originY + cut.y1Mm.toFloat() * scale,
-                originX + cut.x2Mm.toFloat() * scale,
-                originY + cut.y2Mm.toFloat() * scale,
+                origin.originX + cut.x1Mm.toFloat() * origin.scale,
+                origin.originY + cut.y1Mm.toFloat() * origin.scale,
+                origin.originX + cut.x2Mm.toFloat() * origin.scale,
+                origin.originY + cut.y2Mm.toFloat() * origin.scale,
                 kerfPaint,
             )
         }
@@ -305,14 +315,14 @@ class CutListExporter {
 
     private fun exportsDir(context: Context): File =
         File(context.filesDir, "exports").apply { mkdirs() }
-
-    private fun slug(name: String): String =
-        name.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "kerfcraft" }
-
-    private fun escapeCsv(value: String): String =
-        if (value.contains(',') || value.contains('"') || value.contains('\n')) {
-            "\"${value.replace("\"", "\"\"")}\""
-        } else {
-            value
-        }
 }
+
+private fun slugifyFileName(name: String): String =
+    name.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "kerfcraft" }
+
+private fun escapeCsvField(value: String): String =
+    if (value.contains(',') || value.contains('"') || value.contains('\n')) {
+        "\"${value.replace("\"", "\"\"")}\""
+    } else {
+        value
+    }

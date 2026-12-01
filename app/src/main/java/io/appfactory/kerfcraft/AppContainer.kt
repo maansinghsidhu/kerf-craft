@@ -19,7 +19,11 @@ class AppContainer(context: Context) {
     val database: KerfCraftDatabase by lazy { KerfCraftDatabase.create(appContext) }
     val optimizer: GuillotineCutOptimizer by lazy { GuillotineCutOptimizer() }
     val repository: WorkshopRepository by lazy {
-        WorkshopRepository(dao = database.kerfCraftDao(), optimizer = optimizer)
+        WorkshopRepository(
+            projectDao = database.cutProjectDao(),
+            inventoryDao = database.workshopInventoryDao(),
+            optimizer = optimizer,
+        )
     }
     val preferencesRepository: WorkshopPreferencesRepository by lazy {
         WorkshopPreferencesRepository(appContext)

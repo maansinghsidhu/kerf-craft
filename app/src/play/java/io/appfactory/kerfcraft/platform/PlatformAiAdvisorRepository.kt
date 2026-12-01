@@ -71,8 +71,8 @@ class PlatformAiAdvisorRepository(
     ): String {
         val partLines =
             parts.take(12).joinToString("; ") { p ->
-                "${p.label} x${p.quantity} (" +
-                    "${DimensionFormatter.formatPair(p.lengthMm, p.widthMm, unitSystem)}, grain=${p.grainLock.shortCode})"
+                val dims = DimensionFormatter.formatPair(p.lengthMm, p.widthMm, unitSystem)
+                "${p.label} x${p.quantity} ($dims, grain=${p.grainLock.shortCode})"
             }
         return buildString {
             appendLine("You are a master cabinetmaker reviewing a 2D sheet-goods cut list.")

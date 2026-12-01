@@ -1,34 +1,20 @@
 package io.appfactory.kerfcraft.ui
 
-import android.app.Activity
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.kerfcraft.AppContainer
-import io.appfactory.kerfcraft.data.export.CutListExporter
-import io.appfactory.kerfcraft.data.preferences.ThemeMode
-import io.appfactory.kerfcraft.data.preferences.WorkshopPreferences
-import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
-import io.appfactory.kerfcraft.data.repository.WorkshopRepository
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
-import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
 import io.appfactory.kerfcraft.domain.model.AdvisorReport
 import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.CutProject
-import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
-import io.appfactory.kerfcraft.domain.model.OffcutRect
 import io.appfactory.kerfcraft.domain.model.PlacedPart
-import io.appfactory.kerfcraft.domain.model.StockSheetPreset
-import io.appfactory.kerfcraft.domain.model.UnitSystem
-import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.ActiveCutListWidget
-import io.appfactory.kerfcraft.platform.AiAdvisorRepository
 import io.appfactory.kerfcraft.platform.AppTier
-import io.appfactory.kerfcraft.platform.EntitlementRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,30 +35,31 @@ private data class LocalUiOverrides(
     val statusMessage: String? = null,
 )
 
+private data class CoreSnapshot(
+    val projects: List<CutProject>,
+    val activeProject: CutProject?,
+    val parts: List<CutPart>,
+    val offcuts: List<OffcutItem>,
+    val lumber: List<LumberLineItem>,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkshopViewModel(
-    private val repository: WorkshopRepository,
-    private val preferencesRepository: WorkshopPreferencesRepository,
-    private val entitlementRepository: EntitlementRepository,
-    private val accountAuthRepository: AccountAuthRepository,
-    private val aiAdvisorRepository: AiAdvisorRepository,
-    private val optimizer: GuillotineCutOptimizer,
-    private val exporter: CutListExporter,
-    private val appContext: Context? = null,
+    private val deps: WorkshopViewModelDeps,
 ) : ViewModel() {
     private val overrides = MutableStateFlow(LocalUiOverrides())
 
     init {
         viewModelScope.launch {
-            repository.ensureSeeded()
+            deps.repository.ensureSeeded()
             refreshWidgetSafe()
         }
     }
 
-    private val projectsFlow = repository.observeProjects()
-    private val offcutsFlow = repository.observeOffcuts()
-    private val lumberFlow = repository.observeLumberItems()
-    private val prefsFlow = preferencesRepository.preferences
+    private val projectsFlow = deps.repository.observeProjects()
+    private val offcutsFlow = deps.repository.inventory.observeOffcuts()
+    private val lumberFlow = deps.repository.inventory.observeLumberItems()
+    private val prefsFlow = deps.preferencesRepository.preferences
 
     private val activeProjectFlow =
         combine(projectsFlow, prefsFlow) { projects, prefs ->
@@ -81,7 +68,7 @@ class WorkshopViewModel(
 
     private val activePartsFlow =
         activeProjectFlow.flatMapLatest { project ->
-            if (project == null) flowOf(emptyList()) else repository.observeParts(project.id)
+            if (project == null) flowOf(emptyList()) else deps.repository.observeParts(project.id)
         }
 
     private val coreDataFlow =
@@ -99,14 +86,14 @@ class WorkshopViewModel(
         combine(
             coreDataFlow,
             prefsFlow,
-            entitlementRepository.tier,
-            entitlementRepository.source,
-            combine(accountAuthRepository.accountState, overrides) { acc, ov -> acc to ov },
+            deps.entitlementRepository.tier,
+            deps.entitlementRepository.source,
+            combine(deps.accountAuthRepository.accountState, overrides) { acc, ov -> acc to ov },
         ) { core, prefs, tier, source, (account, ov) ->
             val effectiveUseOffcuts = tier == AppTier.PRO && prefs.useOffcutsFirst
             val plan =
                 core.activeProject?.let { project ->
-                    optimizer.optimize(
+                    deps.optimizer.optimize(
                         project = project,
                         parts = core.parts,
                         offcuts = core.offcuts,
@@ -135,7 +122,7 @@ class WorkshopViewModel(
                 tier = tier,
                 entitlementSource = source,
                 accountState = account,
-                isFirebaseConfigured = accountAuthRepository.isFirebaseConfigured,
+                isFirebaseConfigured = deps.accountAuthRepository.isFirebaseConfigured,
                 advisorReport = if (tier == AppTier.PRO) ov.advisorReport else null,
                 isAnalyzingAdvisor = ov.isAnalyzingAdvisor,
                 statusMessage = ov.statusMessage,
@@ -146,323 +133,291 @@ class WorkshopViewModel(
             initialValue = WorkshopUiState(),
         )
 
-    private data class CoreSnapshot(
-        val projects: List<CutProject>,
-        val activeProject: CutProject?,
-        val parts: List<CutPart>,
-        val offcuts: List<OffcutItem>,
-        val lumber: List<LumberLineItem>,
-    )
+    fun onAction(action: WorkshopAction) {
+        when (action) {
+            is WorkshopAction.SelectProject,
+            is WorkshopAction.CreateProject,
+            is WorkshopAction.ApplyStockPreset,
+            is WorkshopAction.SavePart,
+            is WorkshopAction.DeletePart,
+            is WorkshopAction.SelectSheet,
+            is WorkshopAction.SelectPlacedPart,
+            is WorkshopAction.ToggleCutStep,
+            -> handleCutPlanAction(action)
 
-    fun selectProject(projectId: Long) {
-        viewModelScope.launch {
-            preferencesRepository.setActiveProjectId(projectId)
-            overrides.update {
-                it.copy(
-                    selectedSheetIndex = 0,
-                    selectedPlacedPart = null,
-                    completedCutStepIds = emptySet(),
-                    advisorReport = null,
-                )
+            is WorkshopAction.AddOffcut,
+            is WorkshopAction.SaveReusableDrop,
+            is WorkshopAction.DeleteOffcut,
+            is WorkshopAction.AddLumberItem,
+            is WorkshopAction.DeleteLumberItem,
+            -> handleInventoryAction(action)
+
+            is WorkshopAction.SetUnitSystem,
+            is WorkshopAction.SetThemeMode,
+            is WorkshopAction.SetDynamicColor,
+            is WorkshopAction.SetKerfMm,
+            is WorkshopAction.SetEdgeTrimMm,
+            is WorkshopAction.SetDefaultGrain,
+            is WorkshopAction.SetUseOffcutsFirst,
+            WorkshopAction.DismissOnboarding,
+            is WorkshopAction.SetPreviewTier,
+            -> handleSettingsAction(action)
+
+            WorkshopAction.RunAiAdvisor -> runAiAdvisor()
+            is WorkshopAction.ExportText,
+            is WorkshopAction.ExportCsv,
+            is WorkshopAction.ExportPdf,
+            is WorkshopAction.ExportPng,
+            -> handleExportAction(action)
+
+            is WorkshopAction.SignIn -> handleSignIn(action)
+            WorkshopAction.SignOut -> viewModelScope.launch {
+                deps.accountAuthRepository.signOut()
+                postMessage("Signed out")
             }
-            refreshWidgetSafe()
+            WorkshopAction.ClearStatusMessage -> overrides.update { it.copy(statusMessage = null) }
         }
     }
 
-    fun createProject(name: String, preset: StockSheetPreset) {
-        val prefs = uiState.value.preferences
-        viewModelScope.launch {
-            val newId =
-                repository.createProject(
-                    CutProject(
-                        name = name.trim().ifBlank { "Untitled Cut Project" },
-                        materialName = preset.name,
-                        stockLengthMm = preset.lengthMm,
-                        stockWidthMm = preset.widthMm,
-                        sheetCost = preset.costPerSheet,
-                        kerfMm = prefs.defaultKerfMm,
-                        edgeTrimMm = prefs.defaultEdgeTrimMm,
-                    ),
-                )
-            preferencesRepository.setActiveProjectId(newId)
-            overrides.update {
-                it.copy(
-                    selectedSheetIndex = 0,
-                    selectedPlacedPart = null,
-                    completedCutStepIds = emptySet(),
-                    advisorReport = null,
-                    statusMessage = "Created project \"$name\"",
-                )
-            }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun applyStockPreset(preset: StockSheetPreset) {
-        val project = uiState.value.activeProject ?: return
-        viewModelScope.launch {
-            repository.updateProject(
-                project.copy(
-                    materialName = preset.name,
-                    stockLengthMm = preset.lengthMm,
-                    stockWidthMm = preset.widthMm,
-                    sheetCost = preset.costPerSheet,
-                ),
-            )
-            overrides.update { it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null) }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun updateProjectCosts(sheetCost: Double, hardwareCost: Double, edgeBandingCostPerMeter: Double) {
-        val project = uiState.value.activeProject ?: return
-        viewModelScope.launch {
-            repository.updateProject(
-                project.copy(
-                    sheetCost = sheetCost.coerceAtLeast(0.0),
-                    hardwareCost = hardwareCost.coerceAtLeast(0.0),
-                    edgeBandingCostPerMeter = edgeBandingCostPerMeter.coerceAtLeast(0.0),
-                ),
-            )
-            postMessage("Updated material & hardware pricing")
-        }
-    }
-
-    fun savePart(part: CutPart) {
-        val projectId = uiState.value.activeProject?.id ?: return
-        viewModelScope.launch {
-            repository.savePart(part.copy(projectId = projectId))
-            overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun deletePart(partId: Long) {
-        viewModelScope.launch {
-            repository.deletePart(partId)
-            overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun selectSheet(index: Int) {
-        overrides.update { it.copy(selectedSheetIndex = index.coerceAtLeast(0), selectedPlacedPart = null) }
-    }
-
-    fun selectPlacedPart(part: PlacedPart?) {
-        overrides.update { it.copy(selectedPlacedPart = part) }
-    }
-
-    fun toggleCutStepCompleted(stepId: String) {
-        overrides.update { current ->
-            val updated =
-                if (stepId in current.completedCutStepIds) {
-                    current.completedCutStepIds - stepId
-                } else {
-                    current.completedCutStepIds + stepId
+    private fun handleCutPlanAction(action: WorkshopAction) {
+        when (action) {
+            is WorkshopAction.SelectProject -> viewModelScope.launch {
+                deps.preferencesRepository.setActiveProjectId(action.projectId)
+                overrides.update {
+                    it.copy(
+                        selectedSheetIndex = 0,
+                        selectedPlacedPart = null,
+                        completedCutStepIds = emptySet(),
+                        advisorReport = null,
+                    )
                 }
-            current.copy(completedCutStepIds = updated)
-        }
-    }
-
-    fun addOffcut(offcut: OffcutItem) {
-        viewModelScope.launch {
-            repository.addOffcut(offcut)
-            postMessage("Saved offcut \"${offcut.label}\"")
-        }
-    }
-
-    fun saveReusableDropAsOffcut(rect: OffcutRect, sheetIndex: Int) {
-        val project = uiState.value.activeProject ?: return
-        viewModelScope.launch {
-            repository.addOffcut(
-                OffcutItem(
-                    label = "${project.name.take(12)} S$sheetIndex Drop",
-                    materialName = project.materialName,
-                    lengthMm = rect.lengthMm,
-                    widthMm = rect.widthMm,
-                    thicknessMm = 18.0,
-                    quantity = 1,
-                    estimatedValue = (rect.areaMm2 / (project.stockLengthMm * project.stockWidthMm)) * project.sheetCost,
-                ),
-            )
-            postMessage("Banked drop panel to Shop Offcuts")
-        }
-    }
-
-    fun deleteOffcut(offcutId: Long) {
-        viewModelScope.launch { repository.deleteOffcut(offcutId) }
-    }
-
-    fun addLumberItem(item: LumberLineItem) {
-        viewModelScope.launch {
-            repository.addLumberItem(item)
-            postMessage("Added ${item.label} to lumber tally")
-        }
-    }
-
-    fun deleteLumberItem(itemId: Long) {
-        viewModelScope.launch { repository.deleteLumberItem(itemId) }
-    }
-
-    fun setUnitSystem(unitSystem: UnitSystem) {
-        viewModelScope.launch { preferencesRepository.setUnitSystem(unitSystem) }
-    }
-
-    fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
-    }
-
-    fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
-    }
-
-    fun setDefaultKerfMm(kerfMm: Double) {
-        viewModelScope.launch {
-            preferencesRepository.setDefaultKerfMm(kerfMm)
-            uiState.value.activeProject?.let { project ->
-                repository.updateProject(project.copy(kerfMm = kerfMm))
+                refreshWidgetSafe()
             }
-            overrides.update { it.copy(advisorReport = null) }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun setDefaultEdgeTrimMm(trimMm: Double) {
-        viewModelScope.launch {
-            preferencesRepository.setDefaultEdgeTrimMm(trimMm)
-            uiState.value.activeProject?.let { project ->
-                repository.updateProject(project.copy(edgeTrimMm = trimMm))
+            is WorkshopAction.CreateProject -> viewModelScope.launch {
+                val prefs = uiState.value.preferences
+                val newId =
+                    deps.repository.createProject(
+                        CutProject(
+                            name = action.name.trim().ifBlank { "Untitled Cut Project" },
+                            materialName = action.preset.name,
+                            stockLengthMm = action.preset.lengthMm,
+                            stockWidthMm = action.preset.widthMm,
+                            sheetCost = action.preset.costPerSheet,
+                            kerfMm = prefs.defaultKerfMm,
+                            edgeTrimMm = prefs.defaultEdgeTrimMm,
+                        ),
+                    )
+                deps.preferencesRepository.setActiveProjectId(newId)
+                overrides.update {
+                    it.copy(
+                        selectedSheetIndex = 0,
+                        selectedPlacedPart = null,
+                        completedCutStepIds = emptySet(),
+                        advisorReport = null,
+                        statusMessage = "Created project \"${action.name}\"",
+                    )
+                }
+                refreshWidgetSafe()
             }
-            overrides.update { it.copy(advisorReport = null) }
-            refreshWidgetSafe()
-        }
-    }
-
-    fun setDefaultGrainLock(grain: GrainDirection) {
-        viewModelScope.launch { preferencesRepository.setDefaultGrainLock(grain) }
-    }
-
-    fun setUseOffcutsFirst(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setUseOffcutsFirst(enabled)
-            overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
-        }
-    }
-
-    fun dismissOnboarding() {
-        viewModelScope.launch { preferencesRepository.dismissOnboarding() }
-    }
-
-    fun setPreviewTier(tier: AppTier) {
-        viewModelScope.launch {
-            entitlementRepository.setPreviewTier(tier)
-            if (tier == AppTier.FREE) {
-                overrides.update { it.copy(advisorReport = null, selectedSheetIndex = 0) }
+            is WorkshopAction.ApplyStockPreset -> uiState.value.activeProject?.let { project ->
+                viewModelScope.launch {
+                    deps.repository.updateProject(
+                        project.copy(
+                            materialName = action.preset.name,
+                            stockLengthMm = action.preset.lengthMm,
+                            stockWidthMm = action.preset.widthMm,
+                            sheetCost = action.preset.costPerSheet,
+                        ),
+                    )
+                    overrides.update {
+                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                    }
+                    refreshWidgetSafe()
+                }
             }
-            postMessage(if (tier == AppTier.PRO) "Pro Preview unlocked" else "Switched to Free tier")
+            is WorkshopAction.SavePart -> uiState.value.activeProject?.id?.let { projectId ->
+                viewModelScope.launch {
+                    deps.repository.savePart(action.part.copy(projectId = projectId))
+                    overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
+                    refreshWidgetSafe()
+                }
+            }
+            is WorkshopAction.DeletePart -> viewModelScope.launch {
+                deps.repository.deletePart(action.partId)
+                overrides.update { it.copy(selectedPlacedPart = null, advisorReport = null) }
+                refreshWidgetSafe()
+            }
+            is WorkshopAction.SelectSheet -> overrides.update {
+                it.copy(selectedSheetIndex = action.index.coerceAtLeast(0), selectedPlacedPart = null)
+            }
+            is WorkshopAction.SelectPlacedPart -> overrides.update { it.copy(selectedPlacedPart = action.part) }
+            is WorkshopAction.ToggleCutStep -> overrides.update { cur ->
+                val updated =
+                    if (action.stepId in cur.completedCutStepIds) {
+                        cur.completedCutStepIds - action.stepId
+                    } else {
+                        cur.completedCutStepIds + action.stepId
+                    }
+                cur.copy(completedCutStepIds = updated)
+            }
+            else -> Unit
         }
     }
 
-    fun runAiAdvisor() {
+    private fun handleInventoryAction(action: WorkshopAction) {
+        when (action) {
+            is WorkshopAction.AddOffcut -> viewModelScope.launch {
+                deps.repository.inventory.addOffcut(action.offcut)
+                postMessage("Saved offcut \"${action.offcut.label}\"")
+            }
+            is WorkshopAction.SaveReusableDrop -> uiState.value.activeProject?.let { project ->
+                viewModelScope.launch {
+                    val sheetArea = (project.stockLengthMm * project.stockWidthMm).coerceAtLeast(1.0)
+                    val value = (action.rect.areaMm2 / sheetArea) * project.sheetCost
+                    deps.repository.inventory.addOffcut(
+                        OffcutItem(
+                            label = "${project.name.take(12)} S${action.sheetIndex} Drop",
+                            materialName = project.materialName,
+                            lengthMm = action.rect.lengthMm,
+                            widthMm = action.rect.widthMm,
+                            thicknessMm = 18.0,
+                            quantity = 1,
+                            estimatedValue = value,
+                        ),
+                    )
+                    postMessage("Banked drop panel to Shop Offcuts")
+                }
+            }
+            is WorkshopAction.DeleteOffcut -> viewModelScope.launch {
+                deps.repository.inventory.deleteOffcut(action.offcutId)
+            }
+            is WorkshopAction.AddLumberItem -> viewModelScope.launch {
+                deps.repository.inventory.addLumberItem(action.item)
+                postMessage("Added ${action.item.label} to lumber tally")
+            }
+            is WorkshopAction.DeleteLumberItem -> viewModelScope.launch {
+                deps.repository.inventory.deleteLumberItem(action.itemId)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun handleSettingsAction(action: WorkshopAction) {
+        when (action) {
+            is WorkshopAction.SetUnitSystem -> viewModelScope.launch {
+                deps.preferencesRepository.setUnitSystem(action.unitSystem)
+            }
+            is WorkshopAction.SetThemeMode -> viewModelScope.launch {
+                deps.preferencesRepository.setThemeMode(action.mode)
+            }
+            is WorkshopAction.SetDynamicColor -> viewModelScope.launch {
+                deps.preferencesRepository.setDynamicColor(action.enabled)
+            }
+            is WorkshopAction.SetKerfMm -> viewModelScope.launch {
+                deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
+                uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(kerfMm = action.kerfMm)) }
+                overrides.update { it.copy(advisorReport = null) }
+                refreshWidgetSafe()
+            }
+            is WorkshopAction.SetEdgeTrimMm -> viewModelScope.launch {
+                deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
+                uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm)) }
+                overrides.update { it.copy(advisorReport = null) }
+                refreshWidgetSafe()
+            }
+            is WorkshopAction.SetDefaultGrain -> viewModelScope.launch {
+                deps.preferencesRepository.setDefaultGrainLock(action.grain)
+            }
+            is WorkshopAction.SetUseOffcutsFirst -> viewModelScope.launch {
+                deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
+                overrides.update { it.copy(selectedSheetIndex = 0, advisorReport = null) }
+            }
+            WorkshopAction.DismissOnboarding -> viewModelScope.launch {
+                deps.preferencesRepository.dismissOnboarding()
+            }
+            is WorkshopAction.SetPreviewTier -> viewModelScope.launch {
+                deps.entitlementRepository.setPreviewTier(action.tier)
+                if (action.tier == AppTier.FREE) {
+                    overrides.update { it.copy(advisorReport = null, selectedSheetIndex = 0) }
+                }
+                postMessage(if (action.tier == AppTier.PRO) "Pro Preview unlocked" else "Switched to Free tier")
+            }
+            else -> Unit
+        }
+    }
+
+    private fun runAiAdvisor() {
         val state = uiState.value
+        val project = state.activeProject
+        val plan = state.plan
         if (!state.isPro) {
             postMessage("Enable Pro Preview in Settings to run the AI Shop Advisor")
-            return
-        }
-        val project = state.activeProject ?: return
-        val plan = state.plan ?: return
-        viewModelScope.launch {
-            overrides.update { it.copy(isAnalyzingAdvisor = true) }
-            val report =
-                aiAdvisorRepository.analyzeCutPlan(
-                    project = project,
-                    parts = state.parts,
-                    plan = plan,
-                    offcuts = state.offcuts,
-                    unitSystem = state.preferences.unitSystem,
-                )
-            overrides.update { it.copy(isAnalyzingAdvisor = false, advisorReport = report) }
+        } else if (project != null && plan != null) {
+            viewModelScope.launch {
+                overrides.update { it.copy(isAnalyzingAdvisor = true) }
+                val report =
+                    deps.aiAdvisorRepository.analyzeCutPlan(
+                        project = project,
+                        parts = state.parts,
+                        plan = plan,
+                        offcuts = state.offcuts,
+                        unitSystem = state.preferences.unitSystem,
+                    )
+                overrides.update { it.copy(isAnalyzingAdvisor = false, advisorReport = report) }
+            }
         }
     }
 
-    fun exportCutListText(context: Context) {
+    private fun handleExportAction(action: WorkshopAction) {
         val state = uiState.value
         val project = state.activeProject ?: return
         val plan = state.plan ?: return
+        val unit = state.preferences.unitSystem
         viewModelScope.launch {
             runCatching {
-                val file = exporter.exportTextFile(context, project, state.parts, plan, state.preferences.unitSystem)
-                exporter.shareFile(context, file, "text/plain", "Share Cut List (TXT)")
-                postMessage("Exported ${file.name}")
+                when (action) {
+                    is WorkshopAction.ExportText -> {
+                        val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
+                        deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
+                        postMessage("Exported ${file.name}")
+                    }
+                    is WorkshopAction.ExportCsv -> {
+                        val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
+                        deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
+                        postMessage("Exported ${file.name}")
+                    }
+                    is WorkshopAction.ExportPdf -> {
+                        if (!state.isPro) {
+                            postMessage("Blueprint PDF export is a Pro feature — toggle Pro Preview in Settings")
+                        } else {
+                            val file = deps.exporter.exportBlueprintPdf(action.context, project, plan, unit)
+                            deps.exporter.shareFile(action.context, file, "application/pdf", "Share Blueprint PDF")
+                            postMessage("Exported ${file.name}")
+                        }
+                    }
+                    is WorkshopAction.ExportPng -> {
+                        val sheet = plan.sheets.getOrNull(state.selectedSheetIndex)
+                        if (!state.isPro) {
+                            postMessage("High-Res PNG export is a Pro feature — toggle Pro Preview in Settings")
+                        } else if (sheet != null) {
+                            val file = deps.exporter.exportCutMapPng(action.context, project, sheet, unit)
+                            deps.exporter.shareFile(action.context, file, "image/png", "Share Sheet PNG")
+                            postMessage("Exported ${file.name}")
+                        }
+                    }
+                    else -> Unit
+                }
             }.onFailure { postMessage("Export failed: ${it.message}") }
         }
     }
 
-    fun exportCutListCsv(context: Context) {
-        val state = uiState.value
-        val project = state.activeProject ?: return
+    private fun handleSignIn(action: WorkshopAction.SignIn) {
         viewModelScope.launch {
-            runCatching {
-                val file = exporter.exportCsvFile(context, project, state.parts, state.preferences.unitSystem)
-                exporter.shareFile(context, file, "text/csv", "Share Cut List (CSV)")
-                postMessage("Exported ${file.name}")
-            }.onFailure { postMessage("CSV export failed: ${it.message}") }
-        }
-    }
-
-    fun exportBlueprintPdf(context: Context) {
-        val state = uiState.value
-        if (!state.isPro) {
-            postMessage("Blueprint PDF export is a Pro feature — toggle Pro Preview in Settings")
-            return
-        }
-        val project = state.activeProject ?: return
-        val plan = state.plan ?: return
-        viewModelScope.launch {
-            runCatching {
-                val file = exporter.exportBlueprintPdf(context, project, plan, state.preferences.unitSystem)
-                exporter.shareFile(context, file, "application/pdf", "Share Shop Blueprint PDF")
-                postMessage("Exported ${file.name}")
-            }.onFailure { postMessage("PDF export failed: ${it.message}") }
-        }
-    }
-
-    fun exportSheetPng(context: Context) {
-        val state = uiState.value
-        if (!state.isPro) {
-            postMessage("High-Res PNG export is a Pro feature — toggle Pro Preview in Settings")
-            return
-        }
-        val project = state.activeProject ?: return
-        val sheet = state.plan?.sheets?.getOrNull(state.selectedSheetIndex) ?: return
-        viewModelScope.launch {
-            runCatching {
-                val file = exporter.exportCutMapPng(context, project, sheet, state.preferences.unitSystem)
-                exporter.shareFile(context, file, "image/png", "Share Sheet Cut-Map PNG")
-                postMessage("Exported ${file.name}")
-            }.onFailure { postMessage("PNG export failed: ${it.message}") }
-        }
-    }
-
-    fun signIn(activity: Activity?) {
-        viewModelScope.launch {
-            accountAuthRepository
-                .signIn(activity)
+            deps.accountAuthRepository
+                .signIn(action.activity)
                 .onSuccess { postMessage("Signed in as ${it.displayName}") }
                 .onFailure { postMessage("Sign-in cancelled or unavailable") }
         }
-    }
-
-    fun signOut() {
-        viewModelScope.launch {
-            accountAuthRepository.signOut()
-            postMessage("Signed out")
-        }
-    }
-
-    fun clearStatusMessage() {
-        overrides.update { it.copy(statusMessage = null) }
     }
 
     private fun postMessage(message: String) {
@@ -470,7 +425,7 @@ class WorkshopViewModel(
     }
 
     private suspend fun refreshWidgetSafe() {
-        val ctx = appContext ?: return
+        val ctx = deps.appContext ?: return
         runCatching { ActiveCutListWidget().updateAll(ctx) }
     }
 
@@ -480,14 +435,16 @@ class WorkshopViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
                     WorkshopViewModel(
-                        repository = container.repository,
-                        preferencesRepository = container.preferencesRepository,
-                        entitlementRepository = container.entitlementRepository,
-                        accountAuthRepository = container.accountAuthRepository,
-                        aiAdvisorRepository = container.aiAdvisorRepository,
-                        optimizer = container.optimizer,
-                        exporter = container.exporter,
-                        appContext = appContext.applicationContext,
+                        WorkshopViewModelDeps(
+                            repository = container.repository,
+                            preferencesRepository = container.preferencesRepository,
+                            entitlementRepository = container.entitlementRepository,
+                            accountAuthRepository = container.accountAuthRepository,
+                            aiAdvisorRepository = container.aiAdvisorRepository,
+                            optimizer = container.optimizer,
+                            exporter = container.exporter,
+                            appContext = appContext.applicationContext,
+                        ),
                     ) as T
             }
     }

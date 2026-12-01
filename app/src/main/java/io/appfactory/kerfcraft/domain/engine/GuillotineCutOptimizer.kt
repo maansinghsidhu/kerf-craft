@@ -12,62 +12,61 @@ import io.appfactory.kerfcraft.domain.model.SheetLayout
 import kotlin.math.max
 import kotlin.math.min
 
+private const val OPTIMIZER_EPSILON = 0.01
+
+private data class FreeRect(
+    val x: Double,
+    val y: Double,
+    val length: Double,
+    val width: Double,
+)
+
+private data class PartInstance(
+    val part: CutPart,
+    val instanceIndex: Int,
+)
+
+private data class FitCandidate(
+    val rectIndex: Int,
+    val rect: FreeRect,
+    val placedLength: Double,
+    val placedWidth: Double,
+    val rotated: Boolean,
+    val shortSideFit: Double,
+    val longSideFit: Double,
+)
+
+private data class StockSpec(
+    val name: String,
+    val lengthMm: Double,
+    val widthMm: Double,
+    val isOffcutStock: Boolean,
+    val trimMm: Double,
+    val sheetCost: Double,
+)
+
+private class WorkingSheet(
+    val sheetIndex: Int,
+    val spec: StockSpec,
+) {
+    val freeRects =
+        mutableListOf(
+            FreeRect(
+                x = spec.trimMm,
+                y = spec.trimMm,
+                length = (spec.lengthMm - spec.trimMm * 2.0).coerceAtLeast(0.0),
+                width = (spec.widthMm - spec.trimMm * 2.0).coerceAtLeast(0.0),
+            ),
+        )
+    val placedParts = mutableListOf<PlacedPart>()
+    val cutSteps = mutableListOf<CutStep>()
+    var linearCutMm: Double = 0.0
+}
+
 /**
  * Pure-Kotlin 2D Guillotine Bin-Packing Cut Optimizer (Best Short Side Fit).
- *
- * Features:
- * - Saw blade kerf deduction on every guillotine split
- * - Configurable perimeter edge-trim margin on full stock sheets
- * - Grain-direction lock enforcement (LENGTH / WIDTH / NONE)
- * - Mixed-stock & reusable shop offcut inventory packing (packs scraps first when enabled)
- * - Deterministic table-saw / track-saw Rip & Crosscut step-by-step sequence generation
  */
 class GuillotineCutOptimizer {
-    private data class FreeRect(
-        val x: Double,
-        val y: Double,
-        val length: Double,
-        val width: Double,
-    )
-
-    private data class PartInstance(
-        val part: CutPart,
-        val instanceIndex: Int,
-    )
-
-    private data class FitCandidate(
-        val rectIndex: Int,
-        val rect: FreeRect,
-        val placedLength: Double,
-        val placedWidth: Double,
-        val rotated: Boolean,
-        val shortSideFit: Double,
-        val longSideFit: Double,
-    )
-
-    private class WorkingSheet(
-        val sheetIndex: Int,
-        val stockName: String,
-        val stockLengthMm: Double,
-        val stockWidthMm: Double,
-        val isOffcutStock: Boolean,
-        val trimMm: Double,
-        val sheetCost: Double,
-    ) {
-        val freeRects =
-            mutableListOf(
-                FreeRect(
-                    x = trimMm,
-                    y = trimMm,
-                    length = (stockLengthMm - trimMm * 2.0).coerceAtLeast(0.0),
-                    width = (stockWidthMm - trimMm * 2.0).coerceAtLeast(0.0),
-                ),
-            )
-        val placedParts = mutableListOf<PlacedPart>()
-        val cutSteps = mutableListOf<CutStep>()
-        var linearCutMm: Double = 0.0
-    }
-
     fun optimize(
         project: CutProject,
         parts: List<CutPart>,
@@ -95,24 +94,6 @@ class GuillotineCutOptimizer {
         val layouts = workingSheets.map { finalizeSheet(it, kerf) }
         return buildPlanResult(project, layouts, unplaced, parts)
     }
-
-    private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> =
-        parts
-            .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
-            .flatMap { part ->
-                (1..part.quantity).map { idx -> PartInstance(part, idx) }
-            }.sortedWith(
-                compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
-                    .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
-                    .thenBy { it.part.label },
-            )
-
-    private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> =
-        offcuts
-            .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
-            .flatMap { item -> List(item.quantity) { item.copy(quantity = 1) } }
-            .sortedBy { it.lengthMm * it.widthMm }
-            .toMutableList()
 
     private fun placeInExistingSheets(
         sheets: List<WorkingSheet>,
@@ -149,12 +130,15 @@ class GuillotineCutOptimizer {
             val candidateSheet =
                 WorkingSheet(
                     sheetIndex = sheets.size + 1,
-                    stockName = "Offcut: ${offcut.label}",
-                    stockLengthMm = offcut.lengthMm,
-                    stockWidthMm = offcut.widthMm,
-                    isOffcutStock = true,
-                    trimMm = 0.0,
-                    sheetCost = offcut.estimatedValue,
+                    spec =
+                    StockSpec(
+                        name = "Offcut: ${offcut.label}",
+                        lengthMm = offcut.lengthMm,
+                        widthMm = offcut.widthMm,
+                        isOffcutStock = true,
+                        trimMm = 0.0,
+                        sheetCost = offcut.estimatedValue,
+                    ),
                 )
             val fit = findBestFit(candidateSheet.freeRects, instance.part)
             if (fit != null) {
@@ -177,12 +161,15 @@ class GuillotineCutOptimizer {
         val sheet =
             WorkingSheet(
                 sheetIndex = sheets.size + 1,
-                stockName = project.materialName.ifBlank { "Standard Sheet" },
-                stockLengthMm = project.stockLengthMm,
-                stockWidthMm = project.stockWidthMm,
-                isOffcutStock = false,
-                trimMm = trim,
-                sheetCost = project.sheetCost,
+                spec =
+                StockSpec(
+                    name = project.materialName.ifBlank { "Standard Sheet" },
+                    lengthMm = project.stockLengthMm,
+                    widthMm = project.stockWidthMm,
+                    isOffcutStock = false,
+                    trimMm = trim,
+                    sheetCost = project.sheetCost,
+                ),
             )
         val fit = findBestFit(sheet.freeRects, instance.part) ?: return false
         commitPlacement(sheet, instance, fit, kerf)
@@ -196,7 +183,7 @@ class GuillotineCutOptimizer {
 
         freeRects.forEachIndexed { index, rect ->
             for ((len, wid, rotated) in orientations) {
-                if (len <= rect.length + EPSILON && wid <= rect.width + EPSILON) {
+                if (len <= rect.length + OPTIMIZER_EPSILON && wid <= rect.width + OPTIMIZER_EPSILON) {
                     val leftoverX = (rect.length - len).coerceAtLeast(0.0)
                     val leftoverY = (rect.width - wid).coerceAtLeast(0.0)
                     val candidate =
@@ -217,28 +204,6 @@ class GuillotineCutOptimizer {
         }
         return best
     }
-
-    private fun allowedOrientations(part: CutPart): List<Triple<Double, Double, Boolean>> =
-        when (part.grainLock) {
-            GrainDirection.LENGTH -> listOf(Triple(part.lengthMm, part.widthMm, false))
-            GrainDirection.WIDTH -> listOf(Triple(part.widthMm, part.lengthMm, true))
-            GrainDirection.NONE ->
-                if (part.lengthMm == part.widthMm) {
-                    listOf(Triple(part.lengthMm, part.widthMm, false))
-                } else {
-                    listOf(
-                        Triple(part.lengthMm, part.widthMm, false),
-                        Triple(part.widthMm, part.lengthMm, true),
-                    )
-                }
-        }
-
-    private fun isBetterCandidate(a: FitCandidate, b: FitCandidate): Boolean =
-        when {
-            a.shortSideFit < b.shortSideFit - EPSILON -> true
-            a.shortSideFit > b.shortSideFit + EPSILON -> false
-            else -> a.longSideFit < b.longSideFit - EPSILON
-        }
 
     private fun commitPlacement(
         sheet: WorkingSheet,
@@ -262,50 +227,44 @@ class GuillotineCutOptimizer {
                 colorIndex = instance.part.colorIndex,
             )
         sheet.placedParts.add(placed)
-        splitGuillotine(sheet, rect, fit.placedLength, fit.placedWidth, kerf, instance.part.label)
+        splitGuillotine(sheet, rect, placed, kerf)
     }
 
     private fun splitGuillotine(
         sheet: WorkingSheet,
         rect: FreeRect,
-        placedLength: Double,
-        placedWidth: Double,
+        placed: PlacedPart,
         kerf: Double,
-        label: String,
     ) {
-        val remainRight = rect.length - placedLength - kerf
-        val remainBottom = rect.width - placedWidth - kerf
+        val remainRight = rect.length - placed.lengthMm - kerf
+        val remainBottom = rect.width - placed.widthMm - kerf
         val splitHorizontalFirst = remainBottom >= remainRight
 
         if (splitHorizontalFirst) {
-            if (remainBottom > EPSILON) {
-                val cutY = rect.y + placedWidth + kerf / 2.0
-                recordCut(sheet, isRip = true, fenceMm = placedWidth, lengthMm = rect.length,
-                    x1 = rect.x, y1 = cutY, x2 = rect.x + rect.length, y2 = cutY,
-                    desc = "Rip strip for $label")
-                sheet.freeRects.add(FreeRect(rect.x, rect.y + placedWidth + kerf, rect.length, remainBottom))
+            if (remainBottom > OPTIMIZER_EPSILON) {
+                val cutY = rect.y + placed.widthMm + kerf / 2.0
+                recordCut(sheet, true, placed.widthMm, rect.length, rect.x, cutY, rect.x + rect.length, cutY,
+                    "Rip strip for ${placed.label}")
+                sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, rect.length, remainBottom))
             }
-            if (remainRight > EPSILON) {
-                val cutX = rect.x + placedLength + kerf / 2.0
-                recordCut(sheet, isRip = false, fenceMm = placedLength, lengthMm = placedWidth,
-                    x1 = cutX, y1 = rect.y, x2 = cutX, y2 = rect.y + placedWidth,
-                    desc = "Crosscut $label to length")
-                sheet.freeRects.add(FreeRect(rect.x + placedLength + kerf, rect.y, remainRight, placedWidth))
+            if (remainRight > OPTIMIZER_EPSILON) {
+                val cutX = rect.x + placed.lengthMm + kerf / 2.0
+                recordCut(sheet, false, placed.lengthMm, placed.widthMm, cutX, rect.y, cutX, rect.y + placed.widthMm,
+                    "Crosscut ${placed.label} to length")
+                sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, placed.widthMm))
             }
         } else {
-            if (remainRight > EPSILON) {
-                val cutX = rect.x + placedLength + kerf / 2.0
-                recordCut(sheet, isRip = false, fenceMm = placedLength, lengthMm = rect.width,
-                    x1 = cutX, y1 = rect.y, x2 = cutX, y2 = rect.y + rect.width,
-                    desc = "Crosscut bay for $label")
-                sheet.freeRects.add(FreeRect(rect.x + placedLength + kerf, rect.y, remainRight, rect.width))
+            if (remainRight > OPTIMIZER_EPSILON) {
+                val cutX = rect.x + placed.lengthMm + kerf / 2.0
+                recordCut(sheet, false, placed.lengthMm, rect.width, cutX, rect.y, cutX, rect.y + rect.width,
+                    "Crosscut bay for ${placed.label}")
+                sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, rect.width))
             }
-            if (remainBottom > EPSILON) {
-                val cutY = rect.y + placedWidth + kerf / 2.0
-                recordCut(sheet, isRip = true, fenceMm = placedWidth, lengthMm = placedLength,
-                    x1 = rect.x, y1 = cutY, x2 = rect.x + placedLength, y2 = cutY,
-                    desc = "Rip $label to width")
-                sheet.freeRects.add(FreeRect(rect.x, rect.y + placedWidth + kerf, placedLength, remainBottom))
+            if (remainBottom > OPTIMIZER_EPSILON) {
+                val cutY = rect.y + placed.widthMm + kerf / 2.0
+                recordCut(sheet, true, placed.widthMm, placed.lengthMm, rect.x, cutY, rect.x + placed.lengthMm, cutY,
+                    "Rip ${placed.label} to width")
+                sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, placed.lengthMm, remainBottom))
             }
         }
     }
@@ -343,31 +302,31 @@ class GuillotineCutOptimizer {
 
     private fun finalizeSheet(sheet: WorkingSheet, kerf: Double): SheetLayout {
         val usedArea = sheet.placedParts.sumOf { it.lengthMm * it.widthMm }
-        val totalArea = sheet.stockLengthMm * sheet.stockWidthMm
+        val totalArea = sheet.spec.lengthMm * sheet.spec.widthMm
         val reusableOffcuts =
             sheet.freeRects
                 .filter { it.length >= MIN_REUSABLE_OFFCUT_MM && it.width >= MIN_REUSABLE_OFFCUT_MM }
                 .map { OffcutRect(it.x, it.y, it.length, it.width) }
                 .sortedByDescending { it.areaMm2 }
         val trimCutLength =
-            if (!sheet.isOffcutStock && sheet.trimMm > 0.0) {
-                (sheet.stockLengthMm + sheet.stockWidthMm) * 2.0
+            if (!sheet.spec.isOffcutStock && sheet.spec.trimMm > 0.0) {
+                (sheet.spec.lengthMm + sheet.spec.widthMm) * 2.0
             } else {
                 0.0
             }
         return SheetLayout(
             sheetIndex = sheet.sheetIndex,
-            stockName = sheet.stockName,
-            stockLengthMm = sheet.stockLengthMm,
-            stockWidthMm = sheet.stockWidthMm,
-            isOffcutStock = sheet.isOffcutStock,
+            stockName = sheet.spec.name,
+            stockLengthMm = sheet.spec.lengthMm,
+            stockWidthMm = sheet.spec.widthMm,
+            isOffcutStock = sheet.spec.isOffcutStock,
             placedParts = sheet.placedParts.toList(),
             reusableOffcuts = reusableOffcuts,
             cutSteps = sheet.cutSteps.toList(),
             usedAreaMm2 = usedArea,
             totalAreaMm2 = totalArea,
             linearCutLengthMm = sheet.linearCutMm + trimCutLength + (sheet.placedParts.size * kerf),
-            sheetCost = sheet.sheetCost,
+            sheetCost = sheet.spec.sheetCost,
         )
     }
 
@@ -407,7 +366,45 @@ class GuillotineCutOptimizer {
     }
 
     companion object {
-        private const val EPSILON = 0.01
         const val MIN_REUSABLE_OFFCUT_MM = 150.0
     }
 }
+
+private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> =
+    parts
+        .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
+        .flatMap { part -> (1..part.quantity).map { idx -> PartInstance(part, idx) } }
+        .sortedWith(
+            compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
+                .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
+                .thenBy { it.part.label },
+        )
+
+private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> =
+    offcuts
+        .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
+        .flatMap { item -> List(item.quantity) { item.copy(quantity = 1) } }
+        .sortedBy { it.lengthMm * it.widthMm }
+        .toMutableList()
+
+private fun allowedOrientations(part: CutPart): List<Triple<Double, Double, Boolean>> =
+    when (part.grainLock) {
+        GrainDirection.LENGTH -> listOf(Triple(part.lengthMm, part.widthMm, false))
+        GrainDirection.WIDTH -> listOf(Triple(part.widthMm, part.lengthMm, true))
+        GrainDirection.NONE ->
+            if (part.lengthMm == part.widthMm) {
+                listOf(Triple(part.lengthMm, part.widthMm, false))
+            } else {
+                listOf(
+                    Triple(part.lengthMm, part.widthMm, false),
+                    Triple(part.widthMm, part.lengthMm, true),
+                )
+            }
+    }
+
+private fun isBetterCandidate(a: FitCandidate, b: FitCandidate): Boolean =
+    when {
+        a.shortSideFit < b.shortSideFit - OPTIMIZER_EPSILON -> true
+        a.shortSideFit > b.shortSideFit + OPTIMIZER_EPSILON -> false
+        else -> a.longSideFit < b.longSideFit - OPTIMIZER_EPSILON
+    }

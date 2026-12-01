@@ -8,8 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import io.appfactory.kerfcraft.ui.AppRoot
 import io.appfactory.kerfcraft.ui.KerfDestination
+import io.appfactory.kerfcraft.ui.LumberSubTab
 import io.appfactory.kerfcraft.ui.WorkshopViewModel
-import io.appfactory.kerfcraft.ui.screens.LumberSubTab
 
 class MainActivity : ComponentActivity() {
     private val viewModel: WorkshopViewModel by viewModels {
@@ -40,7 +40,8 @@ class MainActivity : ComponentActivity() {
     private fun parseLaunchRoute(intent: Intent?): LaunchRoute =
         when (intent?.action) {
             ACTION_NEW_PROJECT -> LaunchRoute(destination = KerfDestination.CUT_MAP, openNewProject = true)
-            ACTION_BOARD_FOOT -> LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.BOARD_FOOT)
+            ACTION_BOARD_FOOT ->
+                LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.BOARD_FOOT)
             ACTION_FRACTION_CONVERTER ->
                 LaunchRoute(destination = KerfDestination.LUMBER, lumberSubTab = LumberSubTab.FRACTIONS)
             else -> LaunchRoute()

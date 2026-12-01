@@ -40,33 +40,34 @@ object DimensionFormatter {
 
     fun parseInchesValue(raw: String): Double? {
         val normalized = raw.trim().replace('-', ' ').replace(Regex("\\s+"), " ")
-        if (normalized.isEmpty()) return null
-
-        val tokens = normalized.split(" ")
+        val tokens = if (normalized.isEmpty()) emptyList() else normalized.split(" ")
         return when (tokens.size) {
             1 -> parseSingleInchToken(tokens[0])
             2 -> {
-                val whole = tokens[0].toDoubleOrNull() ?: return null
-                val frac = parseFractionToken(tokens[1]) ?: return null
-                if (whole < 0.0 || frac < 0.0) null else whole + frac
+                val whole = tokens[0].toDoubleOrNull()
+                val frac = parseFractionToken(tokens[1])
+                if (whole != null && frac != null && whole >= 0.0 && frac >= 0.0) whole + frac else null
             }
             else -> null
         }
     }
 
-    private fun parseSingleInchToken(token: String): Double? {
-        if (token.contains('/')) return parseFractionToken(token)
-        val value = token.toDoubleOrNull() ?: return null
-        return if (value >= 0.0) value else null
-    }
+    private fun parseSingleInchToken(token: String): Double? =
+        if (token.contains('/')) {
+            parseFractionToken(token)
+        } else {
+            token.toDoubleOrNull()?.takeIf { it >= 0.0 }
+        }
 
     private fun parseFractionToken(token: String): Double? {
         val parts = token.split('/')
-        if (parts.size != 2) return null
-        val num = parts[0].toDoubleOrNull() ?: return null
-        val den = parts[1].toDoubleOrNull() ?: return null
-        if (den <= 0.0 || num < 0.0) return null
-        return num / den
+        val num = parts.getOrNull(0)?.toDoubleOrNull()
+        val den = parts.getOrNull(1)?.toDoubleOrNull()
+        return if (parts.size == 2 && num != null && den != null && den > 0.0 && num >= 0.0) {
+            num / den
+        } else {
+            null
+        }
     }
 
     private fun parsePositiveNumber(text: String): Double? {

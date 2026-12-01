@@ -79,10 +79,6 @@ fun CutMapCanvasCard(
 
     var zoom by remember(sheet.sheetIndex) { mutableFloatStateOf(1f) }
     var pan by remember(sheet.sheetIndex) { mutableStateOf(Offset.Zero) }
-    val currentSheet by rememberUpdatedState(sheet)
-    val currentZoom by rememberUpdatedState(zoom)
-    val currentPan by rememberUpdatedState(pan)
-    val currentOnSelect by rememberUpdatedState(onSelectPart)
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("cutmap_canvas_card"),
@@ -102,70 +98,105 @@ fun CutMapCanvasCard(
                     pan = Offset.Zero
                 },
             )
-
-            Box(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surface)
-                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
-                    .testTag("cutmap_canvas_viewport")
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, panChange, zoomChange, _ ->
-                            val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
-                            zoom = nextZoom
-                            pan = Offset(
-                                x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
-                                y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
-                            )
-                        }
-                    }.pointerInput(Unit) {
-                        detectTapGestures { tapOffset ->
-                            val hit =
-                                findTappedPart(
-                                    tap = tapOffset,
-                                    canvasSize = Size(size.width.toFloat(), size.height.toFloat()),
-                                    sheet = currentSheet,
-                                    zoom = currentZoom,
-                                    pan = currentPan,
-                                )
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            currentOnSelect(hit)
-                        }
-                    },
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawBlueprintGrid(colors.outlineVariant.copy(alpha = 0.32f))
-                    withTransform({
-                        translate(left = pan.x, top = pan.y)
-                        scale(scaleX = zoom, scaleY = zoom, pivot = center)
-                    }) {
-                        drawSheetBlueprint(
-                            sheet = sheet,
-                            unitSystem = unitSystem,
-                            edgeTrimMm = edgeTrimMm,
-                            selectedPart = selectedPart,
-                            partPalette = partPalette,
-                            frameColor = colors.secondary,
-                            kerfColor = colors.primary,
-                            offcutColor = colors.tertiary,
-                            inkColor = colors.onSurface,
-                            sheetFill = colors.surfaceContainerLow,
-                        )
-                    }
-                }
-            }
-
+            CutMapViewport(
+                sheet = sheet,
+                unitSystem = unitSystem,
+                edgeTrimMm = edgeTrimMm,
+                selectedPart = selectedPart,
+                partPalette = partPalette,
+                zoom = zoom,
+                pan = pan,
+                onTransform = { nextZoom, nextPan ->
+                    zoom = nextZoom
+                    pan = nextPan
+                },
+                onSelectPart = { hit ->
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelectPart(hit)
+                },
+            )
             CanvasLegendRow(
                 kerfColor = colors.primary,
                 grainColor = colors.secondary,
                 offcutColor = colors.tertiary,
             )
-
             if (selectedPart != null) {
                 SelectedPartInspector(part = selectedPart, unitSystem = unitSystem)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CutMapViewport(
+    sheet: SheetLayout,
+    unitSystem: UnitSystem,
+    edgeTrimMm: Double,
+    selectedPart: PlacedPart?,
+    partPalette: List<Color>,
+    zoom: Float,
+    pan: Offset,
+    onTransform: (Float, Offset) -> Unit,
+    onSelectPart: (PlacedPart?) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val currentSheet by rememberUpdatedState(sheet)
+    val currentZoom by rememberUpdatedState(zoom)
+    val currentPan by rememberUpdatedState(pan)
+    val currentOnTransform by rememberUpdatedState(onTransform)
+    val currentOnSelect by rememberUpdatedState(onSelectPart)
+
+    Box(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .height(260.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(colors.surface)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
+            .testTag("cutmap_canvas_viewport")
+            .pointerInput(Unit) {
+                detectTransformGestures { _, panChange, zoomChange, _ ->
+                    val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
+                    val nextPan =
+                        Offset(
+                            x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
+                            y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
+                        )
+                    currentOnTransform(nextZoom, nextPan)
+                }
+            }.pointerInput(Unit) {
+                detectTapGestures { tapOffset ->
+                    val hit =
+                        findTappedPart(
+                            tap = tapOffset,
+                            canvasSize = Size(size.width.toFloat(), size.height.toFloat()),
+                            sheet = currentSheet,
+                            zoom = currentZoom,
+                            pan = currentPan,
+                        )
+                    currentOnSelect(hit)
+                }
+            },
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawBlueprintGrid(colors.outlineVariant.copy(alpha = 0.32f))
+            withTransform({
+                translate(left = pan.x, top = pan.y)
+                scale(scaleX = zoom, scaleY = zoom, pivot = center)
+            }) {
+                drawSheetBlueprint(
+                    sheet = sheet,
+                    unitSystem = unitSystem,
+                    edgeTrimMm = edgeTrimMm,
+                    selectedPart = selectedPart,
+                    partPalette = partPalette,
+                    frameColor = colors.secondary,
+                    kerfColor = colors.primary,
+                    offcutColor = colors.tertiary,
+                    inkColor = colors.onSurface,
+                    sheetFill = colors.surfaceContainerLow,
+                )
             }
         }
     }
@@ -468,11 +499,10 @@ private fun DrawScope.drawReusableOffcuts(sheet: SheetLayout, proj: SheetProject
 
 private fun DrawScope.drawKerfCuts(sheet: SheetLayout, proj: SheetProjection, kerfColor: Color) {
     sheet.cutSteps.forEach { cut ->
-        drawLine(
-            color = kerfColor,
-            start = Offset(proj.originX + cut.x1Mm.toFloat() * proj.scale, proj.originY + cut.y1Mm.toFloat() * proj.scale),
-            end = Offset(proj.originX + cut.x2Mm.toFloat() * proj.scale, proj.originY + cut.y2Mm.toFloat() * proj.scale),
-            strokeWidth = 2.6f,
-        )
+        val x1 = proj.originX + cut.x1Mm.toFloat() * proj.scale
+        val y1 = proj.originY + cut.y1Mm.toFloat() * proj.scale
+        val x2 = proj.originX + cut.x2Mm.toFloat() * proj.scale
+        val y2 = proj.originY + cut.y2Mm.toFloat() * proj.scale
+        drawLine(color = kerfColor, start = Offset(x1, y1), end = Offset(x2, y2), strokeWidth = 2.6f)
     }
 }

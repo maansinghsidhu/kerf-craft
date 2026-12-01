@@ -137,8 +137,8 @@ class HeuristicShopAdvisor(
                     impactSummary = "Save ${plan.sheets.size - simulated.sheets.size} sheet",
                     detail =
                     "Dropping kerf from ${DimensionFormatter.formatKerf(project.kerfMm, unitSystem)} to " +
-                        "${DimensionFormatter.formatKerf(2.38125, unitSystem)} recovers enough clearance to eliminate " +
-                        "a full stock sheet.",
+                        "${DimensionFormatter.formatKerf(2.38125, unitSystem)} recovers enough clearance to " +
+                        "eliminate a full stock sheet.",
                 ),
             )
         }
@@ -164,7 +164,9 @@ class HeuristicShopAdvisor(
                         impactSummary = "Save ${fullSheetsBefore - fullSheetsAfter} full sheet",
                         detail =
                         "Your saved shop scraps can absorb smaller panels, saving " +
-                            DimensionFormatter.formatCurrency((fullSheetsBefore - fullSheetsAfter) * project.sheetCost) +
+                            DimensionFormatter.formatCurrency(
+                                (fullSheetsBefore - fullSheetsAfter) * project.sheetCost,
+                            ) +
                             " in fresh plywood.",
                     ),
                 )
@@ -182,8 +184,9 @@ class HeuristicShopAdvisor(
                         unitSystem,
                     ),
                     detail =
-                    "Save this ${DimensionFormatter.formatPair(biggestOffcut.lengthMm, biggestOffcut.widthMm, unitSystem)} " +
-                        "offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
+                    "Save this " +
+                        DimensionFormatter.formatPair(biggestOffcut.lengthMm, biggestOffcut.widthMm, unitSystem) +
+                        " offcut to your Shop Inventory for jigs, drawer dividers, or French cleats.",
                 ),
             )
         }

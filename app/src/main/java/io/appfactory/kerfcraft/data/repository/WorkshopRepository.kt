@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft.data.repository
 
-import io.appfactory.kerfcraft.data.local.KerfCraftDao
+import io.appfactory.kerfcraft.data.local.CutProjectDao
+import io.appfactory.kerfcraft.data.local.WorkshopInventoryDao
 import io.appfactory.kerfcraft.data.local.toEntity
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
 import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
@@ -20,89 +21,85 @@ data class WidgetCutSnapshot(
     val wastePercent: Double,
 )
 
-class WorkshopRepository(
-    private val dao: KerfCraftDao,
-    private val optimizer: GuillotineCutOptimizer = GuillotineCutOptimizer(),
+class WorkshopInventoryRepository(
+    private val inventoryDao: WorkshopInventoryDao,
 ) {
-    fun observeProjects(): Flow<List<CutProject>> =
-        dao.observeProjects().map { list -> list.map { it.toDomain() } }
-
-    fun observeParts(projectId: Long): Flow<List<CutPart>> =
-        dao.observePartsForProject(projectId).map { list -> list.map { it.toDomain() } }
-
     fun observeOffcuts(): Flow<List<OffcutItem>> =
-        dao.observeOffcuts().map { list -> list.map { it.toDomain() } }
+        inventoryDao.observeOffcuts().map { list -> list.map { it.toDomain() } }
 
     fun observeLumberItems(): Flow<List<LumberLineItem>> =
-        dao.observeLumberItems().map { list -> list.map { it.toDomain() } }
+        inventoryDao.observeLumberItems().map { list -> list.map { it.toDomain() } }
+
+    suspend fun addOffcut(offcut: OffcutItem): Long =
+        inventoryDao.insertOffcut(offcut.copy(id = 0L).toEntity())
+
+    suspend fun deleteOffcut(offcutId: Long) {
+        inventoryDao.deleteOffcut(offcutId)
+    }
+
+    suspend fun addLumberItem(item: LumberLineItem): Long =
+        inventoryDao.insertLumberItem(item.copy(id = 0L).toEntity())
+
+    suspend fun deleteLumberItem(itemId: Long) {
+        inventoryDao.deleteLumberItem(itemId)
+    }
+}
+
+class WorkshopRepository(
+    private val projectDao: CutProjectDao,
+    private val inventoryDao: WorkshopInventoryDao,
+    private val optimizer: GuillotineCutOptimizer = GuillotineCutOptimizer(),
+) {
+    val inventory: WorkshopInventoryRepository = WorkshopInventoryRepository(inventoryDao)
+
+    fun observeProjects(): Flow<List<CutProject>> =
+        projectDao.observeProjects().map { list -> list.map { it.toDomain() } }
+
+    fun observeParts(projectId: Long): Flow<List<CutPart>> =
+        projectDao.observePartsForProject(projectId).map { list -> list.map { it.toDomain() } }
 
     suspend fun ensureSeeded() {
-        if (dao.countProjects() > 0) return
+        if (projectDao.countProjects() > 0) return
         val now = System.currentTimeMillis()
         val (bookshelf, bookshelfParts) = WorkshopTemplates.starterBookshelfProject(now)
-        val bookshelfId = dao.insertProject(bookshelf.copy(id = 0L).toEntity())
-        dao.insertParts(bookshelfParts.map { it.copy(id = 0L, projectId = bookshelfId).toEntity() })
+        val bookshelfId = projectDao.insertProject(bookshelf.copy(id = 0L).toEntity())
+        projectDao.insertParts(bookshelfParts.map { it.copy(id = 0L, projectId = bookshelfId).toEntity() })
 
         val (cabinet, cabinetParts) = WorkshopTemplates.starterWallCabinetProject(now)
-        val cabinetId = dao.insertProject(cabinet.copy(id = 0L).toEntity())
-        dao.insertParts(cabinetParts.map { it.copy(id = 0L, projectId = cabinetId).toEntity() })
+        val cabinetId = projectDao.insertProject(cabinet.copy(id = 0L).toEntity())
+        projectDao.insertParts(cabinetParts.map { it.copy(id = 0L, projectId = cabinetId).toEntity() })
 
-        WorkshopTemplates.starterOffcuts().forEach { dao.insertOffcut(it.toEntity()) }
-        WorkshopTemplates.starterLumberItems().forEach { dao.insertLumberItem(it.toEntity()) }
+        WorkshopTemplates.starterOffcuts().forEach { inventoryDao.insertOffcut(it.toEntity()) }
+        WorkshopTemplates.starterLumberItems().forEach { inventoryDao.insertLumberItem(it.toEntity()) }
     }
 
     suspend fun createProject(project: CutProject): Long =
-        dao.insertProject(project.copy(id = 0L, updatedAtMillis = System.currentTimeMillis()).toEntity())
+        projectDao.insertProject(project.copy(id = 0L, updatedAtMillis = System.currentTimeMillis()).toEntity())
 
     suspend fun updateProject(project: CutProject) {
-        dao.updateProject(project.copy(updatedAtMillis = System.currentTimeMillis()).toEntity())
-    }
-
-    suspend fun deleteProject(projectId: Long) {
-        dao.deleteProject(projectId)
+        projectDao.updateProject(project.copy(updatedAtMillis = System.currentTimeMillis()).toEntity())
     }
 
     suspend fun savePart(part: CutPart): Long =
         if (part.id == 0L) {
-            dao.insertPart(part.toEntity())
+            projectDao.insertPart(part.toEntity())
         } else {
-            dao.updatePart(part.toEntity())
+            projectDao.updatePart(part.toEntity())
             part.id
         }
 
     suspend fun deletePart(partId: Long) {
-        dao.deletePart(partId)
-    }
-
-    suspend fun addOffcut(offcut: OffcutItem): Long =
-        dao.insertOffcut(offcut.copy(id = 0L).toEntity())
-
-    suspend fun deleteOffcut(offcutId: Long) {
-        dao.deleteOffcut(offcutId)
-    }
-
-    suspend fun addLumberItem(item: LumberLineItem): Long =
-        dao.insertLumberItem(item.copy(id = 0L).toEntity())
-
-    suspend fun deleteLumberItem(itemId: Long) {
-        dao.deleteLumberItem(itemId)
+        projectDao.deletePart(partId)
     }
 
     suspend fun snapshotForWidget(activeProjectId: Long? = null): WidgetCutSnapshot {
         ensureSeeded()
-        val projects = dao.getProjectsOnce().map { it.toDomain() }
+        val projects = projectDao.getProjectsOnce().map { it.toDomain() }
         val target =
             projects.firstOrNull { it.id == activeProjectId }
                 ?: projects.firstOrNull()
-                ?: return WidgetCutSnapshot(
-                    projectName = "KerfCraft",
-                    materialName = "No active project",
-                    sheetCount = 0,
-                    partCount = 0,
-                    yieldPercent = 0.0,
-                    wastePercent = 0.0,
-                )
-        val parts = dao.getPartsForProjectOnce(target.id).map { it.toDomain() }
+                ?: return WidgetCutSnapshot("KerfCraft", "No active project", 0, 0, 0.0, 0.0)
+        val parts = projectDao.getPartsForProjectOnce(target.id).map { it.toDomain() }
         val plan = optimizer.optimize(target, parts)
         return WidgetCutSnapshot(
             projectName = target.name,

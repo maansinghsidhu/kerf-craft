@@ -139,7 +139,12 @@ private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
                 ) {
                     Text(
                         text = "Board-Ft",
-                        style = TextStyle(color = GlanceTheme.colors.onSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp),
+                        style =
+                        TextStyle(
+                            color = GlanceTheme.colors.onSecondary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                        ),
                     )
                 }
             }

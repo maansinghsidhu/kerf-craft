@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -53,17 +54,12 @@ import io.appfactory.kerfcraft.domain.model.CutStep
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.OffcutRect
 import io.appfactory.kerfcraft.domain.model.UnitSystem
+import io.appfactory.kerfcraft.ui.ShopSubTab
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.AddOffcutDialog
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import io.appfactory.kerfcraft.ui.theme.MonoMetricStyle
 import java.util.Locale
-
-enum class ShopSubTab(val label: String) {
-    SEQUENCE("Cut Steps"),
-    OFFCUTS("Offcuts & Cost"),
-    ADVISOR("AI Advisor"),
-}
 
 @Composable
 fun ShopProScreen(
@@ -86,93 +82,22 @@ fun ShopProScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!state.isPro) {
-            item(key = "pro_upsell_banner") {
-                ProWorkshopGateCard(onUnlockProPreview = onUnlockProPreview)
-            }
+            item(key = "pro_upsell_banner") { ProWorkshopGateCard(onUnlockProPreview) }
         }
-
-        item(key = "shop_subtabs") {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                ShopSubTab.entries.forEachIndexed { idx, tab ->
-                    SegmentedButton(
-                        selected = activeTab == tab,
-                        onClick = { activeTab = tab },
-                        shape = SegmentedButtonDefaults.itemShape(idx, ShopSubTab.entries.size),
-                        modifier = Modifier.testTag("shop_subtab_${tab.name.lowercase(Locale.US)}"),
-                        label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    )
-                }
-            }
-        }
+        item(key = "shop_subtabs") { ShopSubTabRow(activeTab = activeTab, onSelect = { activeTab = it }) }
 
         when (activeTab) {
-            ShopSubTab.SEQUENCE -> {
-                val steps = state.plan?.totalCutSteps.orEmpty()
-                item(key = "sequence_progress") {
-                    CutSequenceHeaderCard(
-                        totalSteps = steps.size,
-                        doneCount = steps.count { it.id in state.completedCutStepIds },
-                        isPro = state.isPro,
-                    )
-                }
-                if (state.isPro) {
-                    items(steps, key = { it.id }) { step ->
-                        CutStepCheckRow(
-                            step = step,
-                            unitSystem = state.preferences.unitSystem,
-                            checked = step.id in state.completedCutStepIds,
-                            onToggle = { onToggleStepDone(step.id) },
-                        )
-                    }
-                }
-            }
-            ShopSubTab.OFFCUTS -> {
-                item(key = "cost_breakdown") {
-                    state.plan?.let { plan ->
-                        CostAndEdgeBandingCard(plan = plan, unitSystem = state.preferences.unitSystem)
-                    }
-                }
-                item(key = "offcut_toggle") {
-                    OffcutPackingControlCard(
-                        isPro = state.isPro,
-                        useOffcutsFirst = state.preferences.useOffcutsFirst,
-                        onToggleUseOffcutsFirst = onToggleUseOffcutsFirst,
-                        onAddOffcut = { showAddOffcutDialog = true },
-                    )
-                }
-                val topDrop = state.plan?.sheets?.firstOrNull()?.reusableOffcuts?.firstOrNull()
-                if (state.isPro && topDrop != null) {
-                    item(key = "bank_drop_banner") {
-                        BankSheetDropCard(
-                            drop = topDrop,
-                            unitSystem = state.preferences.unitSystem,
-                            onBank = { onSaveReusableDrop(topDrop, state.plan.sheets.first().sheetIndex) },
-                        )
-                    }
-                }
-                items(state.offcuts, key = { it.id }) { offcut ->
-                    OffcutInventoryRow(
-                        offcut = offcut,
-                        unitSystem = state.preferences.unitSystem,
-                        onDelete = { onDeleteOffcut(offcut.id) },
-                    )
-                }
-            }
-            ShopSubTab.ADVISOR -> {
-                item(key = "advisor_panel") {
-                    AiAdvisorControlCard(
-                        state = state,
-                        onRunAdvisor = onRunAiAdvisor,
-                        onUnlockPro = onUnlockProPreview,
-                    )
-                }
-                val recs = state.advisorReport?.recommendations.orEmpty()
-                items(recs, key = { "${it.category}_${it.title}" }) { rec ->
-                    AdvisorRecommendationCard(rec = rec)
-                }
-            }
+            ShopSubTab.SEQUENCE -> shopSequenceItems(state, onToggleStepDone)
+            ShopSubTab.OFFCUTS ->
+                shopOffcutsItems(
+                    state = state,
+                    onToggleUseOffcutsFirst = onToggleUseOffcutsFirst,
+                    onOpenAddOffcut = { showAddOffcutDialog = true },
+                    onSaveReusableDrop = onSaveReusableDrop,
+                    onDeleteOffcut = onDeleteOffcut,
+                )
+            ShopSubTab.ADVISOR -> shopAdvisorItems(state, onRunAiAdvisor, onUnlockProPreview)
         }
-
         item(key = "shop_spacer") { Spacer(Modifier.height(16.dp)) }
     }
 
@@ -185,6 +110,89 @@ fun ShopProScreen(
                 onAddOffcut(item)
             },
         )
+    }
+}
+
+@Composable
+private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        ShopSubTab.entries.forEachIndexed { idx, tab ->
+            SegmentedButton(
+                selected = activeTab == tab,
+                onClick = { onSelect(tab) },
+                shape = SegmentedButtonDefaults.itemShape(idx, ShopSubTab.entries.size),
+                modifier = Modifier.testTag("shop_subtab_${tab.name.lowercase(Locale.US)}"),
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+    }
+}
+
+private fun LazyListScope.shopSequenceItems(state: WorkshopUiState, onToggleStepDone: (String) -> Unit) {
+    val steps = state.plan?.totalCutSteps.orEmpty()
+    item(key = "sequence_progress") {
+        CutSequenceHeaderCard(
+            totalSteps = steps.size,
+            doneCount = steps.count { it.id in state.completedCutStepIds },
+            isPro = state.isPro,
+        )
+    }
+    if (state.isPro) {
+        items(steps, key = { it.id }) { step ->
+            CutStepCheckRow(
+                step = step,
+                unitSystem = state.preferences.unitSystem,
+                checked = step.id in state.completedCutStepIds,
+                onToggle = { onToggleStepDone(step.id) },
+            )
+        }
+    }
+}
+
+private fun LazyListScope.shopOffcutsItems(
+    state: WorkshopUiState,
+    onToggleUseOffcutsFirst: (Boolean) -> Unit,
+    onOpenAddOffcut: () -> Unit,
+    onSaveReusableDrop: (OffcutRect, Int) -> Unit,
+    onDeleteOffcut: (Long) -> Unit,
+) {
+    item(key = "cost_breakdown") {
+        state.plan?.let { plan -> CostAndEdgeBandingCard(plan, state.preferences.unitSystem) }
+    }
+    item(key = "offcut_toggle") {
+        OffcutPackingControlCard(
+            isPro = state.isPro,
+            useOffcutsFirst = state.preferences.useOffcutsFirst,
+            onToggleUseOffcutsFirst = onToggleUseOffcutsFirst,
+            onAddOffcut = onOpenAddOffcut,
+        )
+    }
+    val topDrop = state.plan?.sheets?.firstOrNull()?.reusableOffcuts?.firstOrNull()
+    if (state.isPro && topDrop != null) {
+        item(key = "bank_drop_banner") {
+            BankSheetDropCard(
+                drop = topDrop,
+                unitSystem = state.preferences.unitSystem,
+                onBank = { onSaveReusableDrop(topDrop, state.plan.sheets.first().sheetIndex) },
+            )
+        }
+    }
+    items(state.offcuts, key = { it.id }) { offcut ->
+        OffcutInventoryRow(offcut, state.preferences.unitSystem, onDelete = { onDeleteOffcut(offcut.id) })
+    }
+}
+
+private fun LazyListScope.shopAdvisorItems(
+    state: WorkshopUiState,
+    onRunAiAdvisor: () -> Unit,
+    onUnlockProPreview: () -> Unit,
+) {
+    item(key = "advisor_panel") {
+        AiAdvisorControlCard(state = state, onRunAdvisor = onRunAiAdvisor, onUnlockPro = onUnlockProPreview)
+    }
+    val recs = state.advisorReport?.recommendations.orEmpty()
+    items(recs, key = { "${it.category}_${it.title}" }) { rec ->
+        AdvisorRecommendationCard(rec = rec)
     }
 }
 
@@ -207,10 +215,7 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
-            Button(
-                onClick = onUnlockProPreview,
-                modifier = Modifier.testTag("unlock_pro_preview_button"),
-            ) {
+            Button(onClick = onUnlockProPreview, modifier = Modifier.testTag("unlock_pro_preview_button")) {
                 Icon(Icons.Outlined.LockOpen, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("Enable Pro Preview (Free Local Toggle)", maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -256,9 +261,15 @@ private fun CutStepCheckRow(
     onToggle: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val bgColor =
+        if (checked) {
+            MaterialTheme.colorScheme.tertiaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        }
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (checked) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        color = bgColor,
         modifier = Modifier.fillMaxWidth().testTag("cut_step_${step.id}"),
     ) {
         Row(
@@ -418,6 +429,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
 
 @Composable
 private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
+    val sizeText = DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -428,9 +440,14 @@ private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, onDel
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(offcut.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    text = "${DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)} · ${offcut.materialName}",
+                    text = offcut.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "$sizeText · ${offcut.materialName}",
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -460,20 +477,20 @@ private fun AiAdvisorControlCard(
                 Text("AI Shop Cut & Joinery Advisor", style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
             Text(
-                text = "Reviews sheet waste %, grain-lock savings, thin-kerf blade gains, scrap reuse, and joinery steps.",
+                text = "Reviews sheet waste %, grain-lock savings, thin-kerf gains, scrap reuse, and joinery tips.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (state.isAnalyzingAdvisor) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
                     Text("Analyzing cut plan...", style = MaterialTheme.typography.bodyMedium)
                 }
             } else if (state.isPro) {
-                Button(
-                    onClick = onRunAdvisor,
-                    modifier = Modifier.testTag("run_ai_advisor_button"),
-                ) {
+                Button(onClick = onRunAdvisor, modifier = Modifier.testTag("run_ai_advisor_button")) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("Analyze Active Cut List", maxLines = 1)
@@ -485,7 +502,10 @@ private fun AiAdvisorControlCard(
             }
             state.advisorReport?.let { report ->
                 Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         Text(
                             text = report.engineLabel,
                             style = MaterialTheme.typography.labelMedium,

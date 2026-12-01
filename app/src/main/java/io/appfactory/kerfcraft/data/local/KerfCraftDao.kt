@@ -8,7 +8,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface KerfCraftDao {
+interface CutProjectDao {
     @Query("SELECT * FROM cut_projects ORDER BY updatedAtMillis DESC")
     fun observeProjects(): Flow<List<CutProjectEntity>>
 
@@ -23,9 +23,6 @@ interface KerfCraftDao {
 
     @Update
     suspend fun updateProject(entity: CutProjectEntity)
-
-    @Query("DELETE FROM cut_projects WHERE id = :projectId")
-    suspend fun deleteProject(projectId: Long)
 
     @Query("SELECT * FROM cut_parts WHERE projectId = :projectId ORDER BY id ASC")
     fun observePartsForProject(projectId: Long): Flow<List<CutPartEntity>>
@@ -44,12 +41,12 @@ interface KerfCraftDao {
 
     @Query("DELETE FROM cut_parts WHERE id = :partId")
     suspend fun deletePart(partId: Long)
+}
 
+@Dao
+interface WorkshopInventoryDao {
     @Query("SELECT * FROM offcut_items ORDER BY id DESC")
     fun observeOffcuts(): Flow<List<OffcutItemEntity>>
-
-    @Query("SELECT * FROM offcut_items ORDER BY id DESC")
-    suspend fun getOffcutsOnce(): List<OffcutItemEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOffcut(entity: OffcutItemEntity): Long

@@ -34,7 +34,59 @@ import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.StockSheetPreset
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 
-@OptIn(ExperimentalLayoutApi::class)
+private data class PartDraft(
+    val label: String,
+    val lengthText: String,
+    val widthText: String,
+    val qtyText: String,
+    val grain: GrainDirection,
+    val banding: EdgeBandingSpec,
+)
+
+private fun initialDraft(
+    initialPart: CutPart?,
+    unitSystem: UnitSystem,
+    defaultGrain: GrainDirection,
+): PartDraft {
+    val defaultLen = if (unitSystem == UnitSystem.IMPERIAL) "24 3/8" else "620"
+    val defaultWid = if (unitSystem == UnitSystem.IMPERIAL) "12" else "305"
+    return PartDraft(
+        label = initialPart?.label.orEmpty(),
+        lengthText = initialPart?.let { DimensionFormatter.formatInputSeed(it.lengthMm, unitSystem) } ?: defaultLen,
+        widthText = initialPart?.let { DimensionFormatter.formatInputSeed(it.widthMm, unitSystem) } ?: defaultWid,
+        qtyText = (initialPart?.quantity ?: 1).toString(),
+        grain = initialPart?.grainLock ?: defaultGrain,
+        banding = initialPart?.edgeBanding ?: EdgeBandingSpec(top = true),
+    )
+}
+
+private fun buildValidatedPart(
+    draft: PartDraft,
+    initialPart: CutPart?,
+    unitSystem: UnitSystem,
+    nextColorIndex: Int,
+): CutPart? {
+    val lenMm = DimensionFormatter.parseToMm(draft.lengthText, unitSystem)
+    val widMm = DimensionFormatter.parseToMm(draft.widthText, unitSystem)
+    val qty = draft.qtyText.toIntOrNull() ?: 0
+    val isValid = (lenMm ?: 0.0) > 0.0 && (widMm ?: 0.0) > 0.0 && qty > 0
+    return if (isValid && lenMm != null && widMm != null) {
+        CutPart(
+            id = initialPart?.id ?: 0L,
+            projectId = initialPart?.projectId ?: 0L,
+            label = draft.label.trim().ifBlank { "Panel" },
+            lengthMm = lenMm,
+            widthMm = widMm,
+            quantity = qty.coerceAtMost(99),
+            grainLock = draft.grain,
+            edgeBanding = draft.banding,
+            colorIndex = initialPart?.colorIndex ?: nextColorIndex,
+        )
+    } else {
+        null
+    }
+}
+
 @Composable
 fun PartEditorDialog(
     initialPart: CutPart?,
@@ -44,28 +96,8 @@ fun PartEditorDialog(
     onDismiss: () -> Unit,
     onSave: (CutPart) -> Unit,
 ) {
-    var label by remember { mutableStateOf(initialPart?.label ?: "") }
-    var lengthText by remember {
-        mutableStateOf(
-            initialPart?.let { DimensionFormatter.formatInputSeed(it.lengthMm, unitSystem) }
-                ?: if (unitSystem == UnitSystem.IMPERIAL) "24 3/8" else "620",
-        )
-    }
-    var widthText by remember {
-        mutableStateOf(
-            initialPart?.let { DimensionFormatter.formatInputSeed(it.widthMm, unitSystem) }
-                ?: if (unitSystem == UnitSystem.IMPERIAL) "12" else "305",
-        )
-    }
-    var qtyText by remember { mutableStateOf((initialPart?.quantity ?: 1).toString()) }
-    var grain by remember { mutableStateOf(initialPart?.grainLock ?: defaultGrainLock) }
-    var bandTop by remember { mutableStateOf(initialPart?.edgeBanding?.top ?: true) }
-    var bandBottom by remember { mutableStateOf(initialPart?.edgeBanding?.bottom ?: false) }
-    var bandLeft by remember { mutableStateOf(initialPart?.edgeBanding?.left ?: false) }
-    var bandRight by remember { mutableStateOf(initialPart?.edgeBanding?.right ?: false) }
+    var draft by remember { mutableStateOf(initialDraft(initialPart, unitSystem, defaultGrainLock)) }
     var errorText by remember { mutableStateOf<String?>(null) }
-
-    val unitHint = if (unitSystem == UnitSystem.IMPERIAL) "e.g. 24 3/8" else "e.g. 620"
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -77,99 +109,123 @@ fun PartEditorDialog(
             )
         },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text("Part Label") },
-                    placeholder = { Text("Drawer Front, Shelf...") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("part_label_input"),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = lengthText,
-                        onValueChange = { lengthText = it },
-                        label = { Text("Length (${unitSystem.shortLabel})") },
-                        placeholder = { Text(unitHint) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("part_length_input"),
-                    )
-                    OutlinedTextField(
-                        value = widthText,
-                        onValueChange = { widthText = it },
-                        label = { Text("Width (${unitSystem.shortLabel})") },
-                        placeholder = { Text(unitHint) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("part_width_input"),
-                    )
-                }
-                OutlinedTextField(
-                    value = qtyText,
-                    onValueChange = { qtyText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Quantity") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("part_qty_input"),
-                )
-                Text("Grain Lock", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    GrainDirection.entries.forEach { option ->
-                        FilterChip(
-                            selected = grain == option,
-                            onClick = { grain = option },
-                            label = { Text(option.label, maxLines = 1) },
-                        )
-                    }
-                }
-                Text("Edge Banding", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = bandTop, onClick = { bandTop = !bandTop }, label = { Text("Top") })
-                    FilterChip(selected = bandBottom, onClick = { bandBottom = !bandBottom }, label = { Text("Bottom") })
-                    FilterChip(selected = bandLeft, onClick = { bandLeft = !bandLeft }, label = { Text("Left") })
-                    FilterChip(selected = bandRight, onClick = { bandRight = !bandRight }, label = { Text("Right") })
-                }
-                if (errorText != null) {
-                    Text(
-                        text = errorText.orEmpty(),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
+            PartEditorForm(
+                draft = draft,
+                unitSystem = unitSystem,
+                errorText = errorText,
+                onChange = { draft = it },
+            )
         },
         confirmButton = {
             TextButton(
                 modifier = Modifier.testTag("part_save_button"),
                 onClick = {
-                    val lenMm = DimensionFormatter.parseToMm(lengthText, unitSystem)
-                    val widMm = DimensionFormatter.parseToMm(widthText, unitSystem)
-                    val qty = qtyText.toIntOrNull() ?: 0
-                    if (lenMm == null || lenMm <= 0.0 || widMm == null || widMm <= 0.0 || qty <= 0) {
+                    val part = buildValidatedPart(draft, initialPart, unitSystem, nextColorIndex)
+                    if (part == null) {
                         errorText = "Enter valid positive dimensions and quantity."
                     } else {
-                        onSave(
-                            CutPart(
-                                id = initialPart?.id ?: 0L,
-                                projectId = initialPart?.projectId ?: 0L,
-                                label = label.trim().ifBlank { "Panel" },
-                                lengthMm = lenMm,
-                                widthMm = widMm,
-                                quantity = qty.coerceAtMost(99),
-                                grainLock = grain,
-                                edgeBanding = EdgeBandingSpec(bandTop, bandBottom, bandLeft, bandRight),
-                                colorIndex = initialPart?.colorIndex ?: nextColorIndex,
-                            ),
-                        )
+                        onSave(part)
                     }
                 },
             ) { Text("Save Part") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PartEditorForm(
+    draft: PartDraft,
+    unitSystem: UnitSystem,
+    errorText: String?,
+    onChange: (PartDraft) -> Unit,
+) {
+    val unitHint = if (unitSystem == UnitSystem.IMPERIAL) "e.g. 24 3/8" else "e.g. 620"
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = draft.label,
+            onValueChange = { onChange(draft.copy(label = it)) },
+            label = { Text("Part Label") },
+            placeholder = { Text("Drawer Front, Shelf...") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("part_label_input"),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = draft.lengthText,
+                onValueChange = { onChange(draft.copy(lengthText = it)) },
+                label = { Text("Length (${unitSystem.shortLabel})") },
+                placeholder = { Text(unitHint) },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("part_length_input"),
+            )
+            OutlinedTextField(
+                value = draft.widthText,
+                onValueChange = { onChange(draft.copy(widthText = it)) },
+                label = { Text("Width (${unitSystem.shortLabel})") },
+                placeholder = { Text(unitHint) },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("part_width_input"),
+            )
+        }
+        OutlinedTextField(
+            value = draft.qtyText,
+            onValueChange = { onChange(draft.copy(qtyText = it.filter(Char::isDigit))) },
+            label = { Text("Quantity") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("part_qty_input"),
+        )
+        Text("Grain Lock", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            GrainDirection.entries.forEach { option ->
+                FilterChip(
+                    selected = draft.grain == option,
+                    onClick = { onChange(draft.copy(grain = option)) },
+                    label = { Text(option.label, maxLines = 1) },
+                )
+            }
+        }
+        Text("Edge Banding", style = MaterialTheme.typography.labelLarge)
+        EdgeBandingChips(
+            banding = draft.banding,
+            onChange = { onChange(draft.copy(banding = it)) },
+        )
+        if (errorText != null) {
+            Text(text = errorText, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpec) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(
+            selected = banding.top,
+            onClick = { onChange(banding.copy(top = !banding.top)) },
+            label = { Text("Top") },
+        )
+        FilterChip(
+            selected = banding.bottom,
+            onClick = { onChange(banding.copy(bottom = !banding.bottom)) },
+            label = { Text("Bottom") },
+        )
+        FilterChip(
+            selected = banding.left,
+            onClick = { onChange(banding.copy(left = !banding.left)) },
+            label = { Text("Left") },
+        )
+        FilterChip(
+            selected = banding.right,
+            onClick = { onChange(banding.copy(right = !banding.right)) },
+            label = { Text("Right") },
+        )
+    }
 }
 
 @Composable
@@ -257,7 +313,11 @@ fun AddOffcutDialog(
                     )
                 }
                 if (error != null) {
-                    Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = error.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         },
@@ -266,7 +326,8 @@ fun AddOffcutDialog(
                 onClick = {
                     val len = DimensionFormatter.parseToMm(lengthText, unitSystem)
                     val wid = DimensionFormatter.parseToMm(widthText, unitSystem)
-                    if (len == null || len <= 0.0 || wid == null || wid <= 0.0) {
+                    val valid = (len ?: 0.0) > 0.0 && (wid ?: 0.0) > 0.0
+                    if (!valid || len == null || wid == null) {
                         error = "Enter valid dimensions."
                     } else {
                         onAdd(

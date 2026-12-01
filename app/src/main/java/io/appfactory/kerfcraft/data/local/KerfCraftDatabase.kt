@@ -16,7 +16,9 @@ import androidx.room.RoomDatabase
     exportSchema = true,
 )
 abstract class KerfCraftDatabase : RoomDatabase() {
-    abstract fun kerfCraftDao(): KerfCraftDao
+    abstract fun cutProjectDao(): CutProjectDao
+
+    abstract fun workshopInventoryDao(): WorkshopInventoryDao
 
     companion object {
         private const val DB_NAME = "kerf_craft.db"

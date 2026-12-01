@@ -88,113 +88,23 @@ fun CutMapScreen(
         onConsumedNewProjectTrigger()
     }
 
-    val unitSystem = state.preferences.unitSystem
-    val activeProject = state.activeProject
-    val plan = state.plan
-    val activeSheet = plan?.sheets?.getOrNull(state.selectedSheetIndex)
-
-    LazyColumn(
-        modifier = modifier.fillMaxSize().testTag("cutmap_screen"),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (!state.preferences.onboardingDismissed) {
-            item(key = "onboarding_banner") {
-                WorkshopWelcomeBanner(onDismiss = onDismissOnboarding)
-            }
-        }
-
-        item(key = "project_selector") {
-            ProjectSelectorBar(
-                projects = state.projects,
-                activeProjectId = activeProject?.id,
-                onSelectProject = onSelectProject,
-                onNewProjectClick = { showNewProjectDialog = true },
-            )
-        }
-
-        if (activeProject != null && plan != null) {
-            item(key = "kpi_strip") {
-                CutPlanKpiRow(plan = plan, project = activeProject, unitSystem = unitSystem)
-            }
-        }
-
-        item(key = "stock_presets") {
-            StockPresetStrip(
-                activeMaterial = activeProject?.materialName,
-                onApplyPreset = onApplyPreset,
-            )
-        }
-
-        if (plan != null && plan.sheets.isNotEmpty() && activeSheet != null) {
-            if (plan.sheets.size > 1) {
-                item(key = "sheet_tabs") {
-                    SheetPaginationStrip(
-                        sheetCount = plan.sheets.size,
-                        selectedIndex = state.selectedSheetIndex,
-                        onSelectSheet = onSelectSheet,
-                    )
-                }
-            }
-            item(key = "canvas_blueprint") {
-                CutMapCanvasCard(
-                    sheet = activeSheet,
-                    unitSystem = unitSystem,
-                    edgeTrimMm = activeProject?.edgeTrimMm ?: 0.0,
-                    selectedPart = state.selectedPlacedPart,
-                    onSelectPart = onSelectPlacedPart,
-                )
-            }
-            item(key = "export_bar") {
-                ExportActionStrip(
-                    isPro = state.isPro,
-                    onExportText = onExportText,
-                    onExportCsv = onExportCsv,
-                    onExportPdf = onExportPdf,
-                    onExportPng = onExportPng,
-                )
-            }
-        } else {
-            item(key = "empty_blueprint") {
-                EmptyCutListCard(onAddPart = { showAddPartDialog = true })
-            }
-        }
-
-        item(key = "parts_header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = "Cut Parts (${state.parts.sumOf { it.quantity }} pcs)",
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Button(
-                    onClick = { showAddPartDialog = true },
-                    modifier = Modifier.testTag("add_part_button"),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add Part", maxLines = 1)
-                }
-            }
-        }
-
-        items(items = state.parts, key = { it.id }) { part ->
-            PartListItemCard(
-                part = part,
-                unitSystem = unitSystem,
-                onEdit = { editingPart = part },
-                onDelete = { onDeletePart(part.id) },
-            )
-        }
-
-        item(key = "bottom_spacer") { Spacer(Modifier.height(16.dp)) }
-    }
+    CutMapListBody(
+        state = state,
+        onSelectProject = onSelectProject,
+        onNewProjectClick = { showNewProjectDialog = true },
+        onApplyPreset = onApplyPreset,
+        onAddPartClick = { showAddPartDialog = true },
+        onEditPart = { editingPart = it },
+        onDeletePart = onDeletePart,
+        onSelectSheet = onSelectSheet,
+        onSelectPlacedPart = onSelectPlacedPart,
+        onDismissOnboarding = onDismissOnboarding,
+        onExportText = onExportText,
+        onExportCsv = onExportCsv,
+        onExportPdf = onExportPdf,
+        onExportPng = onExportPng,
+        modifier = modifier,
+    )
 
     if (showNewProjectDialog) {
         NewProjectDialog(
@@ -209,7 +119,7 @@ fun CutMapScreen(
     if (showAddPartDialog || editingPart != null) {
         PartEditorDialog(
             initialPart = editingPart,
-            unitSystem = unitSystem,
+            unitSystem = state.preferences.unitSystem,
             defaultGrainLock = state.preferences.defaultGrainLock,
             nextColorIndex = state.parts.size % 6,
             onDismiss = {
@@ -222,6 +132,104 @@ fun CutMapScreen(
                 onSavePart(saved)
             },
         )
+    }
+}
+
+@Composable
+private fun CutMapListBody(
+    state: WorkshopUiState,
+    onSelectProject: (Long) -> Unit,
+    onNewProjectClick: () -> Unit,
+    onApplyPreset: (StockSheetPreset) -> Unit,
+    onAddPartClick: () -> Unit,
+    onEditPart: (CutPart) -> Unit,
+    onDeletePart: (Long) -> Unit,
+    onSelectSheet: (Int) -> Unit,
+    onSelectPlacedPart: (PlacedPart?) -> Unit,
+    onDismissOnboarding: () -> Unit,
+    onExportText: () -> Unit,
+    onExportCsv: () -> Unit,
+    onExportPdf: () -> Unit,
+    onExportPng: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val unitSystem = state.preferences.unitSystem
+    val activeProject = state.activeProject
+    val plan = state.plan
+    val activeSheet = plan?.sheets?.getOrNull(state.selectedSheetIndex)
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().testTag("cutmap_screen"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!state.preferences.onboardingDismissed) {
+            item(key = "onboarding_banner") { WorkshopWelcomeBanner(onDismiss = onDismissOnboarding) }
+        }
+        item(key = "project_selector") {
+            ProjectSelectorBar(
+                projects = state.projects,
+                activeProjectId = activeProject?.id,
+                onSelectProject = onSelectProject,
+                onNewProjectClick = onNewProjectClick,
+            )
+        }
+        if (activeProject != null && plan != null) {
+            item(key = "kpi_strip") { CutPlanKpiRow(plan = plan, project = activeProject, unitSystem = unitSystem) }
+        }
+        item(key = "stock_presets") {
+            StockPresetStrip(activeMaterial = activeProject?.materialName, onApplyPreset = onApplyPreset)
+        }
+        if (plan != null && plan.sheets.isNotEmpty() && activeSheet != null) {
+            if (plan.sheets.size > 1) {
+                item(key = "sheet_tabs") {
+                    SheetPaginationStrip(plan.sheets.size, state.selectedSheetIndex, onSelectSheet)
+                }
+            }
+            item(key = "canvas_blueprint") {
+                CutMapCanvasCard(
+                    sheet = activeSheet,
+                    unitSystem = unitSystem,
+                    edgeTrimMm = activeProject?.edgeTrimMm ?: 0.0,
+                    selectedPart = state.selectedPlacedPart,
+                    onSelectPart = onSelectPlacedPart,
+                )
+            }
+            item(key = "export_bar") {
+                ExportActionStrip(state.isPro, onExportText, onExportCsv, onExportPdf, onExportPng)
+            }
+        } else {
+            item(key = "empty_blueprint") { EmptyCutListCard(onAddPart = onAddPartClick) }
+        }
+        item(key = "parts_header") {
+            PartsSectionHeader(totalCount = state.parts.sumOf { it.quantity }, onAddPart = onAddPartClick)
+        }
+        items(items = state.parts, key = { it.id }) { part ->
+            PartListItemCard(part, unitSystem, onEdit = { onEditPart(part) }, onDelete = { onDeletePart(part.id) })
+        }
+        item(key = "bottom_spacer") { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = "Cut Parts ($totalCount pcs)",
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Button(onClick = onAddPart, modifier = Modifier.testTag("add_part_button")) {
+            Icon(Icons.Outlined.Add, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Add Part", maxLines = 1)
+        }
     }
 }
 
@@ -431,7 +439,8 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
         ) {
             Text("No Parts on This Sheet Yet", style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(
-                text = "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware cut layout.",
+                text =
+                "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware layout.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -22,6 +22,7 @@ import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
 import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
 import io.appfactory.kerfcraft.ui.AppRoot
 import io.appfactory.kerfcraft.ui.WorkshopViewModel
+import io.appfactory.kerfcraft.ui.WorkshopViewModelDeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,14 +71,21 @@ class AppRootUiTest {
         val optimizer = GuillotineCutOptimizer()
         viewModel =
             WorkshopViewModel(
-                repository = WorkshopRepository(dao = database.kerfCraftDao(), optimizer = optimizer),
-                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
-                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
-                accountAuthRepository = PlatformAccountAuthRepository(context),
-                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
-                optimizer = optimizer,
-                exporter = CutListExporter(),
-                appContext = null,
+                WorkshopViewModelDeps(
+                    repository =
+                    WorkshopRepository(
+                        projectDao = database.cutProjectDao(),
+                        inventoryDao = database.workshopInventoryDao(),
+                        optimizer = optimizer,
+                    ),
+                    preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+                    entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+                    accountAuthRepository = PlatformAccountAuthRepository(context),
+                    aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+                    optimizer = optimizer,
+                    exporter = CutListExporter(),
+                    appContext = null,
+                ),
             )
     }
 
