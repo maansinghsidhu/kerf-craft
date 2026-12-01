@@ -112,12 +112,14 @@ fun ShopProScreen(
 
 @Composable
 private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit) {
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        ShopSubTab.entries.forEachIndexed { idx, tab ->
-            SegmentedButton(
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(ShopSubTab.entries, key = { it.name }) { tab ->
+            FilterChip(
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
-                shape = SegmentedButtonDefaults.itemShape(idx, ShopSubTab.entries.size),
                 modifier = Modifier.testTag("shop_subtab_${tab.name.lowercase(Locale.US)}"),
                 label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
