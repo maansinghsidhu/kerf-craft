@@ -323,13 +323,14 @@ class AuthSubscriptionAndBackupTest {
         composeRule.waitUntil(timeoutMillis = 5_000) { viewModel.uiState.value.isPro }
         assertTrue(viewModel.uiState.value.isPro)
 
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("subscription_downgrade_button"))
         if (!DistributionInfo.IS_FOSS) {
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("restore_purchases_button"))
             composeRule.onNodeWithTag("restore_purchases_button").assertIsDisplayed().performClick()
             composeRule.waitForIdle()
             assertTrue(viewModel.uiState.value.isPro)
         }
 
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("subscription_downgrade_button"))
         composeRule.onNodeWithTag("subscription_downgrade_button").assertIsDisplayed().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) { !viewModel.uiState.value.isPro }
         assertFalse(viewModel.uiState.value.isPro)
