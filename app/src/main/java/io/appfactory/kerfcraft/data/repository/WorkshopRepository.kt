@@ -60,17 +60,21 @@ class WorkshopRepository(
 
     suspend fun ensureSeeded() {
         if (projectDao.countProjects() > 0) return
-        val now = System.currentTimeMillis()
-        val (bookshelf, bookshelfParts) = WorkshopTemplates.starterBookshelfProject(now)
-        val bookshelfId = projectDao.insertProject(bookshelf.copy(id = 0L).toEntity())
-        projectDao.insertParts(bookshelfParts.map { it.copy(id = 0L, projectId = bookshelfId).toEntity() })
+        runInTransaction {
+            if (projectDao.countProjects() == 0) {
+                val now = System.currentTimeMillis()
+                val (bookshelf, bookshelfParts) = WorkshopTemplates.starterBookshelfProject(now)
+                val bookshelfId = projectDao.insertProject(bookshelf.copy(id = 0L).toEntity())
+                projectDao.insertParts(bookshelfParts.map { it.copy(id = 0L, projectId = bookshelfId).toEntity() })
 
-        val (cabinet, cabinetParts) = WorkshopTemplates.starterWallCabinetProject(now)
-        val cabinetId = projectDao.insertProject(cabinet.copy(id = 0L).toEntity())
-        projectDao.insertParts(cabinetParts.map { it.copy(id = 0L, projectId = cabinetId).toEntity() })
+                val (cabinet, cabinetParts) = WorkshopTemplates.starterWallCabinetProject(now)
+                val cabinetId = projectDao.insertProject(cabinet.copy(id = 0L).toEntity())
+                projectDao.insertParts(cabinetParts.map { it.copy(id = 0L, projectId = cabinetId).toEntity() })
 
-        WorkshopTemplates.starterOffcuts().forEach { inventoryDao.insertOffcut(it.toEntity()) }
-        WorkshopTemplates.starterLumberItems().forEach { inventoryDao.insertLumberItem(it.toEntity()) }
+                WorkshopTemplates.starterOffcuts().forEach { inventoryDao.insertOffcut(it.toEntity()) }
+                WorkshopTemplates.starterLumberItems().forEach { inventoryDao.insertLumberItem(it.toEntity()) }
+            }
+        }
     }
 
     suspend fun createProject(project: CutProject): Long =

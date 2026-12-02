@@ -205,7 +205,8 @@ class AuthSubscriptionAndBackupTest {
             AppRoot(viewModel = viewModel)
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty() &&
+                viewModel.uiState.value.projects.size >= 2
         }
     }
 
