@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
+import io.appfactory.kerfcraft.data.export.decodeBackupJson
+import io.appfactory.kerfcraft.data.export.encodeBackupJson
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
 import io.appfactory.kerfcraft.data.repository.WorkshopRepository
