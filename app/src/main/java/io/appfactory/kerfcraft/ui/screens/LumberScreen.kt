@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -66,7 +67,7 @@ fun LumberScreen(
     var activeTab by rememberSaveable(initialSubTab) { mutableStateOf(initialSubTab) }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize().testTag("lumber_screen"),
+        modifier = modifier.fillMaxSize().imePadding().testTag("lumber_screen"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -123,6 +124,7 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
                     style = MonoMetricStyle,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -136,6 +138,7 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
                     style = MonoMetricStyle,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = String.format(Locale.US, "≈ %.0f lbs", totals.estimatedWeightLbs),
@@ -153,14 +156,20 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
     var speciesIndex by rememberSaveable { mutableIntStateOf(0) }
     val species = BoardFootEngine.speciesPresets[speciesIndex.coerceIn(0, BoardFootEngine.speciesPresets.lastIndex)]
     var quarters by rememberSaveable { mutableIntStateOf(4) }
-    var widthText by rememberSaveable { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "6" else "152") }
-    var lengthText by rememberSaveable { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "96" else "2440") }
+    var widthText by rememberSaveable(unitSystem) {
+        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "6" else "152")
+    }
+    var lengthText by rememberSaveable(unitSystem) {
+        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "96" else "2440")
+    }
     var qtyText by rememberSaveable { mutableStateOf("4") }
     var priceText by rememberSaveable { mutableStateOf(String.format(Locale.US, "%.2f", species.defaultPricePerBf)) }
+    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
 
     val widthMm = DimensionFormatter.parseToMm(widthText, unitSystem) ?: 0.0
     val lengthMm = DimensionFormatter.parseToMm(lengthText, unitSystem) ?: 0.0
-    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: species.defaultPricePerBf
+    val parsedQty = qtyText.toIntOrNull()
+    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
     val previewItem =
         LumberLineItem(
             label = label.ifBlank { "${species.name} Board" },
@@ -168,12 +177,84 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
             thicknessQuarters = quarters,
             widthMm = widthMm,
             lengthMm = lengthMm,
-            quantity = qtyText.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-            pricePerBoardFoot = parsedPrice,
+            quantity = (parsedQty ?: 1).coerceAtLeast(1),
+            pricePerBoardFoot = parsedPrice ?: species.defaultPricePerBf,
             wastePercent = 15.0,
         )
-    val preview = BoardFootEngine.calculateItem(previewItem)
 
+    BoardFootCalculatorBody(
+        unitSystem = unitSystem,
+        speciesName = species.name,
+        quarters = quarters,
+        label = label,
+        widthText = widthText,
+        lengthText = lengthText,
+        qtyText = qtyText,
+        priceText = priceText,
+        validationError = validationError,
+        preview = BoardFootEngine.calculateItem(previewItem),
+        onSelectSpecies = { preset ->
+            speciesIndex = BoardFootEngine.speciesPresets.indexOfFirst { it.name == preset.name }.coerceAtLeast(0)
+            priceText = String.format(Locale.US, "%.2f", preset.defaultPricePerBf)
+        },
+        onSelectQuarters = { quarters = it },
+        onLabelChange = { label = it },
+        onWidthChange = {
+            widthText = it
+            validationError = null
+        },
+        onLengthChange = {
+            lengthText = it
+            validationError = null
+        },
+        onQtyChange = {
+            qtyText = it.filter(Char::isDigit)
+            validationError = null
+        },
+        onPriceChange = {
+            priceText = it
+            validationError = null
+        },
+        onAdd = {
+            validationError = validateBoardFootInputs(widthMm, lengthMm, parsedQty, parsedPrice)
+            if (validationError == null) onAddItem(previewItem)
+        },
+    )
+}
+
+private fun validateBoardFootInputs(
+    widthMm: Double,
+    lengthMm: Double,
+    parsedQty: Int?,
+    parsedPrice: Double?,
+): String? = when {
+    widthMm <= 0.0 || lengthMm <= 0.0 -> "Enter positive board width and length."
+    parsedQty == null || parsedQty <= 0 -> "Enter a quantity of 1 or more."
+    parsedPrice == null -> "Enter a valid price per board-foot."
+    else -> null
+}
+
+@Composable
+private fun BoardFootCalculatorBody(
+    unitSystem: UnitSystem,
+    speciesName: String,
+    quarters: Int,
+    label: String,
+    widthText: String,
+    lengthText: String,
+    qtyText: String,
+    priceText: String,
+    validationError: String?,
+    preview: BoardFootSummary,
+    onSelectSpecies: (io.appfactory.kerfcraft.domain.engine.LumberSpeciesPreset) -> Unit,
+    onSelectQuarters: (Int) -> Unit,
+    onLabelChange: (String) -> Unit,
+    onWidthChange: (String) -> Unit,
+    onLengthChange: (String) -> Unit,
+    onQtyChange: (String) -> Unit,
+    onPriceChange: (String) -> Unit,
+    onAdd: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -187,14 +268,10 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
                 overflow = TextOverflow.Ellipsis,
             )
             SpeciesAndQuarterSelectors(
-                selectedSpecies = species.name,
+                selectedSpecies = speciesName,
                 selectedQuarters = quarters,
-                onSelectSpecies = { preset ->
-                    speciesIndex =
-                        BoardFootEngine.speciesPresets.indexOfFirst { it.name == preset.name }.coerceAtLeast(0)
-                    priceText = String.format(Locale.US, "%.2f", preset.defaultPricePerBf)
-                },
-                onSelectQuarters = { quarters = it },
+                onSelectSpecies = onSelectSpecies,
+                onSelectQuarters = onSelectQuarters,
             )
             BoardFootInputFields(
                 unitSystem = unitSystem,
@@ -203,16 +280,20 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
                 lengthText = lengthText,
                 qtyText = qtyText,
                 priceText = priceText,
-                onLabelChange = { label = it },
-                onWidthChange = { widthText = it },
-                onLengthChange = { lengthText = it },
-                onQtyChange = { qtyText = it.filter(Char::isDigit) },
-                onPriceChange = { priceText = it },
+                onLabelChange = onLabelChange,
+                onWidthChange = onWidthChange,
+                onLengthChange = onLengthChange,
+                onQtyChange = onQtyChange,
+                onPriceChange = onPriceChange,
             )
-            BoardFootPreviewFooter(
-                preview = preview,
-                onAdd = { if (widthMm > 0.0 && lengthMm > 0.0) onAddItem(previewItem) },
-            )
+            if (validationError != null) {
+                Text(
+                    text = validationError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            BoardFootPreviewFooter(preview = preview, onAdd = onAdd)
         }
     }
 }
@@ -394,7 +475,6 @@ private fun FractionConverterCard() {
         ) ?: 0.0
     val (_, remNum, remDen) = DimensionFormatter.splitImperialSixteenths(parsedMm)
     val fractionRatio = if (remDen > 0) remNum.toFloat() / remDen.toFloat() else 0f
-    val quickChips = listOf("1/8", "3/16", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8")
     val fieldLabel =
         if (parseAsMetric) "Millimeters (e.g. 619)" else "Fractional Inches (e.g. 24 3/8)"
 
@@ -404,17 +484,22 @@ private fun FractionConverterCard() {
         modifier = Modifier.fillMaxWidth().testTag("fraction_converter_card"),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("1/16\" Fraction ↔ Metric mm", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(
+                text = "1/16\" Fraction ↔ Metric mm",
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = !parseAsMetric,
                     onClick = { parseAsMetric = false },
-                    label = { Text("Input Inches") },
+                    label = { Text("Input Inches", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
                 FilterChip(
                     selected = parseAsMetric,
                     onClick = { parseAsMetric = true },
-                    label = { Text("Input mm") },
+                    label = { Text("Input mm", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
             OutlinedTextField(
@@ -424,41 +509,56 @@ private fun FractionConverterCard() {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("fraction_input"),
             )
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = "Snap 1/16\": ${DimensionFormatter.formatDimension(parsedMm, UnitSystem.IMPERIAL)}",
-                        style = MonoMetricStyle,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text =
-                        "Decimal: ${formatDecimalInches(parsedMm)} · " +
-                            "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
-                        style = MonoDimensionStyle,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
+            FractionResultBox(parsedMm = parsedMm)
             RulerSixteenthGauge(fractionRatio = fractionRatio)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                quickChips.forEach { chip ->
-                    FilterChip(
-                        selected = inputText.trim() == chip,
-                        onClick = {
-                            parseAsMetric = false
-                            inputText = chip
-                        },
-                        label = { Text("$chip\"") },
-                    )
-                }
-            }
+            FractionQuickChips(
+                selectedInput = inputText.trim(),
+                onSelect = { chip ->
+                    parseAsMetric = false
+                    inputText = chip
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun FractionResultBox(parsedMm: Double) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "Snap 1/16\": ${DimensionFormatter.formatDimension(parsedMm, UnitSystem.IMPERIAL)}",
+                style = MonoMetricStyle,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text =
+                "Decimal: ${formatDecimalInches(parsedMm)} · " +
+                    "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
+                style = MonoDimensionStyle,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FractionQuickChips(selectedInput: String, onSelect: (String) -> Unit) {
+    val quickChips = listOf("1/8", "3/16", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8")
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        quickChips.forEach { chip ->
+            FilterChip(
+                selected = selectedInput == chip,
+                onClick = { onSelect(chip) },
+                label = { Text("$chip\"") },
+            )
         }
     }
 }

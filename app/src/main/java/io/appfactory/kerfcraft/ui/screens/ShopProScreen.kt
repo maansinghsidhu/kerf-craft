@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -63,7 +64,7 @@ import java.util.Locale
 @Composable
 fun ShopProScreen(
     state: WorkshopUiState,
-    onUnlockProPreview: () -> Unit,
+    onOpenSubscription: () -> Unit,
     onToggleStepDone: (String) -> Unit,
     onToggleUseOffcutsFirst: (Boolean) -> Unit,
     onAddOffcut: (OffcutItem) -> Unit,
@@ -81,7 +82,7 @@ fun ShopProScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!state.isPro) {
-            item(key = "pro_upsell_banner") { ProWorkshopGateCard(onUnlockProPreview) }
+            item(key = "pro_upsell_banner") { ProWorkshopGateCard(onOpenSubscription) }
         }
         item(key = "shop_subtabs") { ShopSubTabRow(activeTab = activeTab, onSelect = { activeTab = it }) }
 
@@ -95,7 +96,7 @@ fun ShopProScreen(
                     onSaveReusableDrop = onSaveReusableDrop,
                     onDeleteOffcut = onDeleteOffcut,
                 )
-            ShopSubTab.ADVISOR -> shopAdvisorItems(state, onRunAiAdvisor, onUnlockProPreview)
+            ShopSubTab.ADVISOR -> shopAdvisorItems(state, onRunAiAdvisor, onOpenSubscription)
         }
         item(key = "shop_spacer") { Spacer(Modifier.height(16.dp)) }
     }
@@ -144,6 +145,7 @@ private fun LazyListScope.shopSequenceItems(state: WorkshopUiState, onToggleStep
                 step = step,
                 unitSystem = state.preferences.unitSystem,
                 checked = step.id in state.completedCutStepIds,
+                hapticsEnabled = state.preferences.hapticsEnabled,
                 onToggle = { onToggleStepDone(step.id) },
             )
         }
@@ -211,13 +213,13 @@ private fun LazyListScope.shopAdvisorItems(
         AiAdvisorControlCard(state = state, onRunAdvisor = onRunAiAdvisor, onUnlockPro = onUnlockProPreview)
     }
     val recs = state.advisorReport?.recommendations.orEmpty()
-    items(recs, key = { "${it.category}_${it.title}" }) { rec ->
+    itemsIndexed(recs, key = { idx, it -> "${idx}_${it.category}_${it.title}" }) { _, rec ->
         AdvisorRecommendationCard(rec = rec)
     }
 }
 
 @Composable
-private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
+private fun ProWorkshopGateCard(onOpenSubscription: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -236,10 +238,10 @@ private fun ProWorkshopGateCard(onUnlockProPreview: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
-            Button(onClick = onUnlockProPreview, modifier = Modifier.testTag("unlock_pro_preview_button")) {
+            Button(onClick = onOpenSubscription, modifier = Modifier.testTag("unlock_pro_preview_button")) {
                 Icon(Icons.Outlined.LockOpen, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Enable Pro Preview (Free Local Toggle)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Explore Pro Workshop Plans", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -273,7 +275,7 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             if (!isPro) {
                 Text(
-                    text = "$totalSteps rip & crosscut steps generated. Enable Pro Preview above to check off cuts.",
+                    text = "$totalSteps rip & crosscut steps generated. Unlock Pro Workshop to check off cuts.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -283,7 +285,13 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
 }
 
 @Composable
-private fun CutStepCheckRow(step: CutStep, unitSystem: UnitSystem, checked: Boolean, onToggle: () -> Unit) {
+private fun CutStepCheckRow(
+    step: CutStep,
+    unitSystem: UnitSystem,
+    checked: Boolean,
+    hapticsEnabled: Boolean,
+    onToggle: () -> Unit,
+) {
     val haptic = LocalHapticFeedback.current
     val bgColor =
         if (checked) {
@@ -303,7 +311,9 @@ private fun CutStepCheckRow(step: CutStep, unitSystem: UnitSystem, checked: Bool
             Checkbox(
                 checked = checked,
                 onCheckedChange = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (hapticsEnabled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    }
                     onToggle()
                 },
             )
@@ -338,7 +348,12 @@ private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) 
         modifier = Modifier.fillMaxWidth().testTag("cost_estimator_card"),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Material, Edge-Banding & Hardware Cost", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(
+                text = "Material, Edge-Banding & Hardware Cost",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             CostLine("Sheet Goods (${plan.sheets.size})", DimensionFormatter.formatCurrency(plan.estimatedSheetCost))
             CostLine(
                 "Edge Banding (${DimensionFormatter.formatLinearLength(plan.totalEdgeBandingMm, unitSystem)})",
@@ -505,7 +520,12 @@ private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Uni
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("AI Shop Cut & Joinery Advisor", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    text = "AI Shop Cut & Joinery Advisor",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             Text(
                 text = "Reviews sheet waste %, grain-lock savings, thin-kerf gains, scrap reuse, and joinery tips.",
@@ -528,7 +548,7 @@ private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Uni
                 }
             } else {
                 OutlinedButton(onClick = onUnlockPro) {
-                    Text("Enable Pro Preview to Run Advisor", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("View Pro Plans to Run Advisor", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             state.advisorReport?.let { report ->

@@ -1,7 +1,16 @@
 package io.appfactory.kerfcraft.ui.screens
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,17 +21,45 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,89 +72,468 @@ import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import io.appfactory.kerfcraft.platform.AccountState
 import io.appfactory.kerfcraft.platform.AppTier
+import io.appfactory.kerfcraft.platform.CloudSyncState
+import io.appfactory.kerfcraft.platform.CloudSyncStatus
 import io.appfactory.kerfcraft.platform.DistributionInfo
+import io.appfactory.kerfcraft.ui.WorkshopAction
 import io.appfactory.kerfcraft.ui.WorkshopUiState
+import io.appfactory.kerfcraft.ui.components.ClearCacheConfirmationDialog
+import io.appfactory.kerfcraft.ui.components.DeleteAccountStepOneDialog
+import io.appfactory.kerfcraft.ui.components.DeleteAccountStepTwoDialog
+import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
+import io.appfactory.kerfcraft.ui.components.LegalDocumentType
+import io.appfactory.kerfcraft.ui.components.LogoutConfirmationDialog
+import io.appfactory.kerfcraft.ui.components.ReauthenticateForDeleteDialog
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
 private val KerfPresetsMm = listOf(1.5875, 2.38125, 3.175, 4.0)
 private val TrimPresetsMm = listOf(0.0, 6.35, 12.7)
+private const val MAX_IMPORT_BYTES = 2 * 1024 * 1024
 
 @Composable
 fun SettingsScreen(
     state: WorkshopUiState,
-    onSetUnitSystem: (UnitSystem) -> Unit,
-    onSetKerfMm: (Double) -> Unit,
-    onSetEdgeTrimMm: (Double) -> Unit,
-    onSetDefaultGrain: (GrainDirection) -> Unit,
-    onSetPreviewTier: (AppTier) -> Unit,
-    onSetThemeMode: (ThemeMode) -> Unit,
-    onSetDynamicColor: (Boolean) -> Unit,
-    onSignIn: (Activity?) -> Unit,
-    onSignOut: () -> Unit,
+    onAction: (WorkshopAction) -> Unit,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activity = LocalContext.current as? Activity
+    val context = LocalContext.current
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
+    var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var legalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
+
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) handleBackupImportUri(context, uri, onAction)
+        }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("settings_screen"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "tier_card") {
-            EntitlementSettingsCard(state = state, onSetPreviewTier = onSetPreviewTier)
+        item(key = "account_card") {
+            AccountOrOfflineCard(
+                state = state,
+                onOpenAuth = onOpenAuth,
+                onSyncNow = { onAction(WorkshopAction.SyncNow) },
+                onRestoreCloud = { onAction(WorkshopAction.RestoreFromCloud) },
+                onRequestLogout = { showLogoutDialog = true },
+                onRequestDelete = { deleteStep = 1 },
+                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
+                onImportJson = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+            )
+        }
+        item(key = "subscription_card") {
+            SubscriptionSummaryCard(state = state, onOpenSubscription = onOpenSubscription)
         }
         item(key = "units_kerf_card") {
             UnitsAndKerfCard(
                 prefs = state.preferences,
-                onSetUnitSystem = onSetUnitSystem,
-                onSetKerfMm = onSetKerfMm,
-                onSetEdgeTrimMm = onSetEdgeTrimMm,
-                onSetDefaultGrain = onSetDefaultGrain,
+                onSetUnitSystem = { onAction(WorkshopAction.SetUnitSystem(it)) },
+                onSetKerfMm = { onAction(WorkshopAction.SetKerfMm(it)) },
+                onSetEdgeTrimMm = { onAction(WorkshopAction.SetEdgeTrimMm(it)) },
+                onSetDefaultGrain = { onAction(WorkshopAction.SetDefaultGrain(it)) },
             )
         }
         item(key = "appearance_card") {
             AppearanceSettingsCard(
                 prefs = state.preferences,
-                onSetThemeMode = onSetThemeMode,
-                onSetDynamicColor = onSetDynamicColor,
+                onSetThemeMode = { onAction(WorkshopAction.SetThemeMode(it)) },
+                onSetDynamicColor = { onAction(WorkshopAction.SetDynamicColor(it)) },
+                onSetHaptics = { onAction(WorkshopAction.SetHapticsEnabled(it)) },
             )
         }
-        item(key = "account_card") {
-            AccountSettingsCard(
-                accountState = state.accountState,
-                onSignIn = { onSignIn(activity) },
-                onSignOut = onSignOut,
+        item(key = "data_privacy_card") {
+            DataPrivacyCard(
+                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
+                onImportJson = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                onClearCache = { showClearCacheDialog = true },
+                onOpenPrivacy = { legalDoc = LegalDocumentType.PRIVACY },
+                onOpenTerms = { legalDoc = LegalDocumentType.TERMS },
+            )
+        }
+        item(key = "about_growth_card") {
+            AboutAndGrowthCard(context = context, onOpenLicenses = { legalDoc = LegalDocumentType.LICENSES })
+        }
+        item(key = "developer_preview_card") {
+            DeveloperPreviewSection(
+                isPro = state.isPro,
+                onSetPreviewTier = { onAction(WorkshopAction.SetPreviewTier(it)) },
             )
         }
         item(key = "settings_spacer") { Spacer(Modifier.height(16.dp)) }
     }
+
+    SettingsDialogsHost(
+        state = state,
+        context = context,
+        showLogoutDialog = showLogoutDialog,
+        deleteStep = deleteStep,
+        showClearCacheDialog = showClearCacheDialog,
+        legalDoc = legalDoc,
+        onDismissLogout = { showLogoutDialog = false },
+        onSetDeleteStep = { deleteStep = it },
+        onDismissClearCache = { showClearCacheDialog = false },
+        onDismissLegal = { legalDoc = null },
+        onAction = onAction,
+    )
+}
+
+private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (WorkshopAction) -> Unit) {
+    val result =
+        runCatching {
+            val bytes =
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    val buffer = stream.readNBytes(MAX_IMPORT_BYTES + 1)
+                    if (buffer.size > MAX_IMPORT_BYTES) {
+                        error("Backup file is larger than 2 MB.")
+                    }
+                    buffer
+                } ?: error("Unable to open selected file.")
+            bytes.toString(Charsets.UTF_8)
+        }
+    result
+        .onSuccess { raw -> onAction(WorkshopAction.ImportBackupJson(raw)) }
+        .onFailure { err ->
+            onAction(WorkshopAction.ShowMessage(err.message ?: "Could not read backup file."))
+        }
 }
 
 @Composable
-private fun EntitlementSettingsCard(state: WorkshopUiState, onSetPreviewTier: (AppTier) -> Unit) {
-    SettingsCard(title = "Entitlement & Pro Preview") {
+private fun SettingsDialogsHost(
+    state: WorkshopUiState,
+    context: Context,
+    showLogoutDialog: Boolean,
+    deleteStep: Int,
+    showClearCacheDialog: Boolean,
+    legalDoc: LegalDocumentType?,
+    onDismissLogout: () -> Unit,
+    onSetDeleteStep: (Int) -> Unit,
+    onDismissClearCache: () -> Unit,
+    onDismissLegal: () -> Unit,
+    onAction: (WorkshopAction) -> Unit,
+) {
+    val activity = context as? Activity
+    if (showLogoutDialog) {
+        LogoutConfirmationDialog(
+            onDismiss = onDismissLogout,
+            onConfirm = {
+                onDismissLogout()
+                onAction(WorkshopAction.SignOut)
+            },
+        )
+    }
+
+    val signedIn = state.accountState as? AccountState.SignedIn
+    if (deleteStep == 1 && signedIn != null) {
+        DeleteAccountStepOneDialog(
+            email = signedIn.email.ifBlank { signedIn.displayName },
+            onDismiss = { onSetDeleteStep(0) },
+            onContinue = { onSetDeleteStep(2) },
+        )
+    } else if (deleteStep == 2) {
+        DeleteAccountStepTwoDialog(
+            onDismiss = { onSetDeleteStep(0) },
+            onConfirmPermanentDelete = {
+                onSetDeleteStep(0)
+                onAction(WorkshopAction.DeleteAccount())
+            },
+        )
+    }
+
+    state.pendingReauthForDelete?.let { reauthReq ->
+        ReauthenticateForDeleteDialog(
+            request = reauthReq,
+            activity = activity,
+            onDismiss = { onAction(WorkshopAction.DismissReauthPrompt) },
+            onReauthWithPassword = { pwd -> onAction(WorkshopAction.DeleteAccount(reauthPassword = pwd)) },
+            onReauthWithGoogle = { act -> onAction(WorkshopAction.DeleteAccount(activity = act)) },
+        )
+    }
+
+    if (showClearCacheDialog) {
+        ClearCacheConfirmationDialog(
+            onDismiss = onDismissClearCache,
+            onConfirm = {
+                onDismissClearCache()
+                onAction(WorkshopAction.ClearExportCache(context))
+            },
+        )
+    }
+
+    legalDoc?.let { doc -> LegalDocumentDialog(docType = doc, onDismiss = onDismissLegal) }
+}
+
+@Composable
+private fun AccountOrOfflineCard(
+    state: WorkshopUiState,
+    onOpenAuth: () -> Unit,
+    onSyncNow: () -> Unit,
+    onRestoreCloud: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
+) {
+    if (!state.supportsCloudAuth) {
+        SettingsCard(title = "Offline Workshop Storage") {
+            Text(
+                text = "Channel: ${DistributionInfo.CHANNEL} · Zero Cloud or Trackers",
+                style = MonoDimensionStyle,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+            Text(
+                text = "Your projects stay strictly on-device. Use portable JSON backups to transfer data.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+                    Text("Export Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                OutlinedButton(onClick = onImportJson, modifier = Modifier.weight(1f)) {
+                    Text("Import", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        return
+    }
+
+    SettingsCard(title = "Account & Cloud Sync") {
+        when (val acc = state.accountState) {
+            AccountState.SignedOut -> {
+                Text(
+                    text =
+                    "Back up your cut projects, shop offcuts, and lumber tallies across devices. " +
+                        "100% optional — KerfCraft works offline anytime.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = onOpenAuth,
+                    modifier = Modifier.fillMaxWidth().testTag("open_auth_button"),
+                ) {
+                    Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            is AccountState.SignedIn -> SignedInAccountSection(
+                account = acc,
+                syncState = state.syncState,
+                isBusy = state.isAuthBusy,
+                onSyncNow = onSyncNow,
+                onRestoreCloud = onRestoreCloud,
+                onRequestLogout = onRequestLogout,
+                onRequestDelete = onRequestDelete,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignedInAccountSection(
+    account: AccountState.SignedIn,
+    syncState: CloudSyncState,
+    isBusy: Boolean,
+    onSyncNow: () -> Unit,
+    onRestoreCloud: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+) {
+    val initials =
+        account.displayName
+            .split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercaseChar().toString() }
+            .ifBlank { "KC" }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier =
+            Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = initials,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = account.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "${account.email} · ${account.provider}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    CloudSyncStatusBanner(syncState = syncState)
+    AccountSyncActionButtons(
+        isBusy = isBusy,
+        onSyncNow = onSyncNow,
+        onRestoreCloud = onRestoreCloud,
+        onRequestLogout = onRequestLogout,
+        onRequestDelete = onRequestDelete,
+    )
+}
+
+@Composable
+private fun CloudSyncStatusBanner(syncState: CloudSyncState) {
+    val syncLabel =
+        when (syncState.status) {
+            CloudSyncStatus.IDLE -> "Ready to sync"
+            CloudSyncStatus.SYNCING -> "Syncing..."
+            CloudSyncStatus.SYNCED -> {
+                val timeStr = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(syncState.lastSyncedAtMillis))
+                "Last synced $timeStr"
+            }
+            CloudSyncStatus.ERROR -> syncState.statusDetail.ifBlank { "Sync paused" }
+        }
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Outlined.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+            Text(syncLabel, style = MonoDimensionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun AccountSyncActionButtons(
+    isBusy: Boolean,
+    onSyncNow: () -> Unit,
+    onRestoreCloud: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onSyncNow,
+            enabled = !isBusy,
+            modifier = Modifier.weight(1f).testTag("sync_now_button"),
+        ) {
+            Icon(Icons.Outlined.CloudSync, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(
+            onClick = onRestoreCloud,
+            enabled = !isBusy,
+            modifier = Modifier.weight(1f).testTag("restore_cloud_button"),
+        ) {
+            Icon(Icons.Outlined.CloudDownload, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        OutlinedButton(
+            onClick = onRequestLogout,
+            enabled = !isBusy,
+            modifier = Modifier.testTag("logout_button"),
+        ) {
+            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        TextButton(
+            onClick = onRequestDelete,
+            enabled = !isBusy,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.testTag("delete_account_button"),
+        ) {
+            Icon(Icons.Outlined.DeleteForever, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("Delete Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionSummaryCard(
+    state: WorkshopUiState,
+    onOpenSubscription: () -> Unit,
+) {
+    SettingsCard(title = "Subscription & Plan") {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Pro Preview Mode", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Current: ${state.tier.name} · Billing Live: ${BuildConfig.BILLING_ENABLED}",
-                    style = MonoDimensionStyle,
-                    color = MaterialTheme.colorScheme.secondary,
+                    text = if (state.isPro) "KerfCraft Pro Workshop" else "KerfCraft Free",
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text =
+                    if (state.isPro) {
+                        "Offcut packing, cut sequences, PDF blueprints & AI Advisor unlocked."
+                    } else {
+                        "Unlimited 2D cut-maps, saw kerf & board-foot calculator included."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Switch(
-                checked = state.isPro,
-                onCheckedChange = { enabled -> onSetPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE) },
-                modifier = Modifier.testTag("tier_pro_switch"),
-            )
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = MaterialTheme.shapes.extraSmall,
+                color =
+                if (state.isPro) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            ) {
+                Text(
+                    text = if (state.isPro) "PRO" else "FREE",
+                    style = MaterialTheme.typography.labelSmall,
+                    color =
+                    if (state.isPro) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+        }
+        OutlinedButton(
+            onClick = onOpenSubscription,
+            modifier = Modifier.fillMaxWidth().testTag("open_subscription_button"),
+        ) {
+            Icon(Icons.Outlined.WorkspacePremium, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -138,7 +554,7 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = prefs.unitSystem == unit,
                     onClick = { onSetUnitSystem(unit) },
-                    label = { Text(unit.label, maxLines = 1) },
+                    label = { Text(unit.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.testTag("unit_chip_${unit.name.lowercase(Locale.US)}"),
                 )
             }
@@ -153,7 +569,7 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultKerfMm - kerfMm) < 0.1,
                     onClick = { onSetKerfMm(kerfMm) },
-                    label = { Text(label, maxLines = 1) },
+                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.testTag("kerf_preset_$idx"),
                 )
             }
@@ -165,7 +581,7 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultEdgeTrimMm - trimMm) < 0.1,
                     onClick = { onSetEdgeTrimMm(trimMm) },
-                    label = { Text(label, maxLines = 1) },
+                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.testTag("trim_preset_$idx"),
                 )
             }
@@ -176,7 +592,7 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = prefs.defaultGrainLock == grain,
                     onClick = { onSetDefaultGrain(grain) },
-                    label = { Text(grain.label, maxLines = 1) },
+                    label = { Text(grain.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
@@ -189,70 +605,259 @@ private fun AppearanceSettingsCard(
     prefs: WorkshopPreferences,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
+    onSetHaptics: (Boolean) -> Unit,
 ) {
-    SettingsCard(title = "Workshop Appearance") {
+    SettingsCard(title = "Workshop Appearance & Feel") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 FilterChip(
                     selected = prefs.themeMode == mode,
                     onClick = { onSetThemeMode(mode) },
-                    label = { Text(mode.label, maxLines = 1) },
+                    label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     modifier = Modifier.testTag("theme_chip_${mode.name.lowercase(Locale.US)}"),
                 )
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
+        SettingsToggleRow(
+            title = "Material You Dynamic Color",
+            subtitle = "Off by default to preserve KerfCraft's birch & blueprint palette.",
+            checked = prefs.dynamicColor,
+            onCheckedChange = onSetDynamicColor,
+            testTag = "dynamic_color_switch",
+        )
+        SettingsToggleRow(
+            title = "Workshop Haptic Feedback",
+            subtitle = "Tactile pulse when selecting panels or checking off cut steps.",
+            checked = prefs.hapticsEnabled,
+            onCheckedChange = onSetHaptics,
+            testTag = "haptics_switch",
+        )
+    }
+}
+
+@Composable
+private fun DataPrivacyCard(
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
+    onClearCache: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    onOpenTerms: () -> Unit,
+) {
+    SettingsCard(title = "Data & Privacy") {
+        SettingsActionRow(
+            icon = Icons.Outlined.Download,
+            label = "Export Local Backup (JSON)",
+            onClick = onExportJson,
+            testTag = "export_json_backup_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.UploadFile,
+            label = "Restore from Local Backup (JSON)",
+            onClick = onImportJson,
+            testTag = "import_json_backup_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.DeleteForever,
+            label = "Clear Export File Cache",
+            onClick = onClearCache,
+            testTag = "clear_cache_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Lock,
+            label = "Privacy Policy",
+            onClick = onOpenPrivacy,
+            testTag = "privacy_policy_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Description,
+            label = "Terms of Service",
+            onClick = onOpenTerms,
+            testTag = "terms_service_row",
+        )
+    }
+}
+
+@Composable
+private fun AboutAndGrowthCard(
+    context: Context,
+    onOpenLicenses: () -> Unit,
+) {
+    SettingsCard(title = "About KerfCraft") {
+        SettingsActionRow(
+            icon = Icons.Outlined.StarOutline,
+            label = "Rate KerfCraft",
+            onClick = {
+                val target =
+                    if (DistributionInfo.IS_FOSS) {
+                        "https://github.com/maansinghsidhu/kerf-craft"
+                    } else {
+                        "https://play.google.com/store/apps/details?id=${context.packageName}"
+                    }
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            },
+            testTag = "rate_app_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Share,
+            label = "Share KerfCraft",
+            onClick = {
+                val share =
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "Check out KerfCraft — offline 2D plywood cut list optimizer & kerf calculator: " +
+                                "https://github.com/maansinghsidhu/kerf-craft",
+                        )
+                    }
+                runCatching {
+                    context.startActivity(
+                        Intent.createChooser(share, "Share KerfCraft").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            },
+            testTag = "share_app_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Feedback,
+            label = "Send Feedback",
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/maansinghsidhu/kerf-craft/issues"),
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            },
+            testTag = "feedback_row",
+        )
+        HorizontalDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Description,
+            label = "Open-Source Licenses",
+            onClick = onOpenLicenses,
+            testTag = "licenses_row",
+        )
+        Text(
+            text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${DistributionInfo.CHANNEL}",
+            style = MonoDimensionStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun DeveloperPreviewSection(
+    isPro: Boolean,
+    onSetPreviewTier: (AppTier) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+                    .padding(vertical = 4.dp)
+                    .testTag("developer_tools_toggle"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = "Off by default to preserve KerfCraft's birch & blueprint palette.",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "Workshop Preview Controls",
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = if (expanded) "Collapse preview controls" else "Expand preview controls",
+                )
             }
-            Switch(
-                checked = prefs.dynamicColor,
-                onCheckedChange = onSetDynamicColor,
-                modifier = Modifier.testTag("dynamic_color_switch"),
-            )
+            AnimatedVisibility(visible = expanded) {
+                SettingsToggleRow(
+                    title = "Pro Workshop Tier",
+                    subtitle = "Switch between Free and Pro Workshop features.",
+                    checked = isPro,
+                    onCheckedChange = { enabled -> onSetPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE) },
+                    testTag = "tier_pro_switch",
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun AccountSettingsCard(accountState: AccountState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
-    SettingsCard(title = "Optional Profile & Distribution") {
-        Text(
-            text = "Channel: ${DistributionInfo.CHANNEL.uppercase(Locale.US)} · 100% Offline Core",
-            style = MonoDimensionStyle,
-            color = MaterialTheme.colorScheme.secondary,
-        )
-        when (accountState) {
-            AccountState.SignedOut -> {
-                Text(
-                    text = "No sign-in required. Optionally connect a local or Google profile.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedButton(onClick = onSignIn) { Text("Sign In (Optional)") }
-            }
-            is AccountState.SignedIn -> {
-                Text(
-                    text = "${accountState.displayName} (${accountState.provider})",
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    accountState.email,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Button(onClick = onSignOut) { Text("Sign Out") }
-            }
+private fun SettingsToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
+        Spacer(Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(testTag))
+    }
+}
+
+@Composable
+private fun SettingsActionRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    Row(
+        modifier =
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

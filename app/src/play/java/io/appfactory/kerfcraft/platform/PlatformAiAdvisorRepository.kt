@@ -39,7 +39,7 @@ class PlatformAiAdvisorRepository(
         if (!supportsCloudAi) {
             return fallbackAdvisor.analyze(
                 input = input,
-                engineLabel = "Gemini AI Preview (Offline Fallback)",
+                engineLabel = "Offline Heuristic Advisor",
             )
         }
 
@@ -56,7 +56,7 @@ class PlatformAiAdvisorRepository(
         }.getOrElse {
             fallbackAdvisor.analyze(
                 input = input,
-                engineLabel = "Gemini AI (Offline Fallback)",
+                engineLabel = "Offline Heuristic Advisor",
             )
         }
     }

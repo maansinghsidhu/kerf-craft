@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -35,9 +36,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,13 +81,16 @@ fun CutMapScreen(
     onExportPng: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showNewProjectDialog by remember { mutableStateOf(false) }
-    var editingPart by remember { mutableStateOf<CutPart?>(null) }
-    var showAddPartDialog by remember { mutableStateOf(false) }
+    var showNewProjectDialog by rememberSaveable { mutableStateOf(false) }
+    var editingPartId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showAddPartDialog by rememberSaveable { mutableStateOf(false) }
+    val editingPart = editingPartId?.let { id -> state.parts.firstOrNull { it.id == id } }
 
-    if (openNewProjectOnLaunch && !showNewProjectDialog) {
-        showNewProjectDialog = true
-        onConsumedNewProjectTrigger()
+    LaunchedEffect(openNewProjectOnLaunch) {
+        if (openNewProjectOnLaunch && !showNewProjectDialog) {
+            showNewProjectDialog = true
+            onConsumedNewProjectTrigger()
+        }
     }
 
     CutMapListBody(
@@ -94,7 +99,7 @@ fun CutMapScreen(
         onNewProjectClick = { showNewProjectDialog = true },
         onApplyPreset = onApplyPreset,
         onAddPartClick = { showAddPartDialog = true },
-        onEditPart = { editingPart = it },
+        onEditPart = { editingPartId = it.id },
         onDeletePart = onDeletePart,
         onSelectSheet = onSelectSheet,
         onSelectPlacedPart = onSelectPlacedPart,
@@ -124,11 +129,11 @@ fun CutMapScreen(
             nextColorIndex = state.parts.size % 6,
             onDismiss = {
                 showAddPartDialog = false
-                editingPart = null
+                editingPartId = null
             },
             onSave = { saved ->
                 showAddPartDialog = false
-                editingPart = null
+                editingPartId = null
                 onSavePart(saved)
             },
         )
@@ -193,13 +198,22 @@ private fun CutMapListBody(
                     edgeTrimMm = activeProject?.edgeTrimMm ?: 0.0,
                     selectedPart = state.selectedPlacedPart,
                     onSelectPart = onSelectPlacedPart,
+                    hapticsEnabled = state.preferences.hapticsEnabled,
                 )
             }
             item(key = "export_bar") {
                 ExportActionStrip(state.isPro, onExportText, onExportCsv, onExportPdf, onExportPng)
             }
-        } else {
+        } else if (state.parts.isEmpty()) {
             item(key = "empty_blueprint") { EmptyCutListCard(onAddPart = onAddPartClick) }
+        }
+        if (plan != null && plan.unplacedParts.isNotEmpty()) {
+            item(key = "unplaced_warning") {
+                UnplacedPartsWarningCard(
+                    unplacedCount = plan.unplacedParts.size,
+                    firstLabel = plan.unplacedParts.first().label,
+                )
+            }
         }
         item(key = "parts_header") {
             PartsSectionHeader(totalCount = state.parts.sumOf { it.quantity }, onAddPart = onAddPartClick)
@@ -228,7 +242,7 @@ private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
         Button(onClick = onAddPart, modifier = Modifier.testTag("add_part_button")) {
             Icon(Icons.Outlined.Add, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Add Part", maxLines = 1)
+            Text("Add Part", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -290,7 +304,7 @@ private fun ProjectSelectorBar(
         item(key = "new_project_chip") {
             AssistChip(
                 onClick = onNewProjectClick,
-                label = { Text("New Project", maxLines = 1) },
+                label = { Text("New Project", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                 modifier = Modifier.testTag("new_project_chip"),
             )
@@ -427,6 +441,45 @@ private fun ExportActionStrip(
 }
 
 @Composable
+private fun UnplacedPartsWarningCard(unplacedCount: Int, firstLabel: String) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth().testTag("unplaced_parts_warning"),
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                Icons.Outlined.WarningAmber,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "$unplacedCount part(s) exceed stock sheet dimensions",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text =
+                    "\"$firstLabel\" does not fit within usable sheet bounds. " +
+                        "Try a larger sheet or reduce edge trim.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun EmptyCutListCard(onAddPart: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("empty_cutlist_card"),
@@ -437,7 +490,12 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("No Parts on This Sheet Yet", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(
+                text = "No Parts on This Sheet Yet",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 text =
                 "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware layout.",

@@ -44,8 +44,9 @@
 -keep class io.appfactory.kerfcraft.domain.engine.** { *; }
 -keep class io.appfactory.kerfcraft.platform.** { *; }
 
-# Coroutines & Play-flavor Firebase AI / Credential Manager
+# Coroutines & Play-flavor Firebase Auth / Firestore / AI / Credential Manager
 -dontwarn kotlinx.coroutines.debug.**
 -dontwarn com.google.firebase.ai.**
+-dontwarn com.google.firebase.firestore.**
 -dontwarn com.google.android.libraries.identity.googleid.**
 -dontwarn androidx.credentials.**

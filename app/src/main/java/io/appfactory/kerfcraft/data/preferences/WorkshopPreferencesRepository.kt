@@ -28,6 +28,7 @@ data class WorkshopPreferences(
     val defaultEdgeTrimMm: Double = 6.35,
     val defaultGrainLock: GrainDirection = GrainDirection.NONE,
     val useOffcutsFirst: Boolean = false,
+    val hapticsEnabled: Boolean = true,
     val activeProjectId: Long = 1L,
     val onboardingDismissed: Boolean = false,
 )
@@ -45,6 +46,7 @@ class WorkshopPreferencesRepository(private val dataStore: DataStore<Preferences
         val DEFAULT_TRIM_MM = doublePreferencesKey("default_trim_mm")
         val DEFAULT_GRAIN = stringPreferencesKey("default_grain")
         val USE_OFFCUTS_FIRST = booleanPreferencesKey("use_offcuts_first")
+        val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val ACTIVE_PROJECT_ID = longPreferencesKey("active_project_id")
         val ONBOARDING_DISMISSED = booleanPreferencesKey("onboarding_dismissed")
     }
@@ -65,6 +67,7 @@ class WorkshopPreferencesRepository(private val dataStore: DataStore<Preferences
                 runCatching { GrainDirection.valueOf(prefs[Keys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
                     .getOrDefault(GrainDirection.NONE),
                 useOffcutsFirst = prefs[Keys.USE_OFFCUTS_FIRST] ?: false,
+                hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
                 activeProjectId = prefs[Keys.ACTIVE_PROJECT_ID] ?: 1L,
                 onboardingDismissed = prefs[Keys.ONBOARDING_DISMISSED] ?: false,
             )
@@ -98,11 +101,38 @@ class WorkshopPreferencesRepository(private val dataStore: DataStore<Preferences
         dataStore.edit { it[Keys.USE_OFFCUTS_FIRST] = enabled }
     }
 
+    suspend fun setHapticsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.HAPTICS_ENABLED] = enabled }
+    }
+
     suspend fun setActiveProjectId(projectId: Long) {
         dataStore.edit { it[Keys.ACTIVE_PROJECT_ID] = projectId }
     }
 
     suspend fun dismissOnboarding() {
         dataStore.edit { it[Keys.ONBOARDING_DISMISSED] = true }
+    }
+
+    suspend fun applyCloudPreferences(map: Map<String, String>) {
+        dataStore.edit { prefs ->
+            map["unitSystem"]?.let { raw ->
+                runCatching { UnitSystem.valueOf(raw) }.getOrNull()?.let { prefs[Keys.UNIT_SYSTEM] = it.name }
+            }
+            map["themeMode"]?.let { raw ->
+                runCatching { ThemeMode.valueOf(raw) }.getOrNull()?.let { prefs[Keys.THEME_MODE] = it.name }
+            }
+            map["dynamicColor"]?.toBooleanStrictOrNull()?.let { prefs[Keys.DYNAMIC_COLOR] = it }
+            map["hapticsEnabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.HAPTICS_ENABLED] = it }
+            map["useOffcutsFirst"]?.toBooleanStrictOrNull()?.let { prefs[Keys.USE_OFFCUTS_FIRST] = it }
+            map["defaultKerfMm"]?.toDoubleOrNull()?.let {
+                if (it.isFinite()) prefs[Keys.DEFAULT_KERF_MM] = it.coerceIn(0.0, 12.7)
+            }
+            map["defaultEdgeTrimMm"]?.toDoubleOrNull()?.let {
+                if (it.isFinite()) prefs[Keys.DEFAULT_TRIM_MM] = it.coerceIn(0.0, 50.0)
+            }
+            map["defaultGrainLock"]?.let { raw ->
+                runCatching { GrainDirection.valueOf(raw) }.getOrNull()?.let { prefs[Keys.DEFAULT_GRAIN] = it.name }
+            }
+        }
     }
 }

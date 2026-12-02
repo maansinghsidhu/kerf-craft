@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -72,11 +72,12 @@ fun CutMapCanvasCard(
     edgeTrimMm: Double,
     selectedPart: PlacedPart?,
     onSelectPart: (PlacedPart?) -> Unit,
+    hapticsEnabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val darkTheme = isSystemInDarkTheme()
     val colors = MaterialTheme.colorScheme
+    val darkTheme = colors.surface.luminance() < 0.5f
     val partPalette = if (darkTheme) BlueprintPartPaletteDark else BlueprintPartPaletteLight
 
     var zoom by remember(sheet.sheetIndex) { mutableFloatStateOf(1f) }
@@ -113,7 +114,9 @@ fun CutMapCanvasCard(
                     pan = nextPan
                 },
                 onSelectPart = { hit ->
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (hapticsEnabled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
                     onSelectPart(hit)
                 },
             )

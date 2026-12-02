@@ -20,6 +20,8 @@ abstract class KerfCraftDatabase : RoomDatabase() {
 
     abstract fun workshopInventoryDao(): WorkshopInventoryDao
 
+    abstract fun workshopBackupDao(): WorkshopBackupDao
+
     companion object {
         private const val DB_NAME = "kerf_craft.db"
 

@@ -1,0 +1,48 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "KerfCraft"
+    timeout: 15000
+- tapOn:
+    id: "nav_settings"
+- assertVisible:
+    id: "settings_screen"
+- tapOn:
+    id: "open_subscription_button"
+- assertVisible:
+    id: "subscription_screen"
+- scrollUntilVisible:
+    element:
+      id: "plan_comparison_card"
+    direction: DOWN
+- assertVisible:
+    id: "plan_comparison_card"
+- scrollUntilVisible:
+    element:
+      id: "plan_card_monthly"
+    direction: UP
+- tapOn:
+    id: "plan_card_monthly"
+- scrollUntilVisible:
+    element:
+      id: "subscription_upgrade_button"
+    direction: DOWN
+- tapOn:
+    id: "subscription_upgrade_button"
+- assertVisible:
+    id: "subscription_downgrade_button"
+- tapOn:
+    id: "subscription_back_button"
+- assertVisible:
+    id: "settings_screen"
+- scrollUntilVisible:
+    element:
+      id: "privacy_policy_row"
+    direction: DOWN
+- tapOn:
+    id: "privacy_policy_row"
+- assertVisible: "Privacy Policy"
+- tapOn: "Close"
+- takeScreenshot: "06-settings-and-subscription"

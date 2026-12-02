@@ -3,7 +3,7 @@
 [![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-blue?logo=google-play)](https://play.google.com/store/apps/details?id=io.appfactory.kerfcraft)
 [![F-Droid](https://img.shields.io/badge/F-Droid-Ready-success?logo=f-droid)](https://f-droid.org)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-Available-orange?logo=android)](https://apt.izzysoft.de/packages/io.appfactory.kerfcraft)
-[![GitHub Releases](https://img.shields.io/github/v/release/app-factory/kerfcraft?include_prereleases&logo=github)](https://github.com/app-factory/kerfcraft/releases)
+[![GitHub Releases](https://img.shields.io/github/v/release/maansinghsidhu/kerf-craft?include_prereleases&logo=github)](https://github.com/maansinghsidhu/kerf-craft/releases)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 **KerfCraft** is a high-precision, offline 2D plywood and sheet-goods cut list optimizer designed for woodworkers, cabinet makers, and DIY carpenters. It calculates optimal panel layouts while accounting for saw blade kerf width, grain direction lock, and edge-trim margins.
@@ -34,9 +34,9 @@
 
 | Guarantee | FOSS Build (`foss`) | Play Build (`play`) |
 | :--- | :--- | :--- |
-| **Trackers & Analytics** | 0 Trackers | Optional Crashlytics |
-| **Required Permissions** | Zero Network Permissions | Internet (Optional Sync) |
-| **Local Storage** | Encrypted Room DB | Encrypted Room DB |
+| **Trackers & Analytics** | 0 Trackers | Zero third-party ad networks |
+| **Required Permissions** | Zero Network Permissions | Optional Google / Email Sign-In (Cloud Backup) |
+| **Local Storage** | Standard Room DB (Local JSON Backup) | Standard Room DB & Isolated Firebase (`kerf-craft`) |
 
 ---
 
@@ -51,7 +51,7 @@
 ## 🚀 Build from Source
 
 ```bash
-git clone https://github.com/app-factory/kerf-craft.git
+git clone https://github.com/maansinghsidhu/kerf-craft.git
 cd kerf-craft
 ./gradlew assembleFossDebug
 ```

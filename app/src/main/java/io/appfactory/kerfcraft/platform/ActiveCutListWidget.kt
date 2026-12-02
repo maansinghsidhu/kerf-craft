@@ -45,7 +45,7 @@ private val KerfCraftWidgetColors =
     ColorProviders(
         light =
         lightColorScheme(
-            primary = Color(0xFFD94826),
+            primary = Color(0xFFC43B1B),
             onPrimary = Color.White,
             primaryContainer = Color(0xFFFDE3DC),
             onPrimaryContainer = Color(0xFF5E1707),
