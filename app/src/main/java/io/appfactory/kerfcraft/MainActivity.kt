@@ -1,11 +1,17 @@
 package io.appfactory.kerfcraft
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.appfactory.kerfcraft.ui.AppRoot
 import io.appfactory.kerfcraft.ui.KerfDestination
 import io.appfactory.kerfcraft.ui.LumberSubTab
@@ -17,18 +23,41 @@ class MainActivity : ComponentActivity() {
         WorkshopViewModel.factory(app.container, applicationContext)
     }
 
+    private var launchRoute by mutableStateOf(LaunchRoute())
+    private var launchEventId by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val route = parseLaunchRoute(intent)
+        if (savedInstanceState == null) {
+            launchRoute = parseLaunchRoute(intent)
+            launchEventId = 1
+        }
         setContent {
             AppRoot(
                 viewModel = viewModel,
-                initialDestination = route.destination,
-                initialLumberSubTab = route.lumberSubTab,
-                triggerNewProjectOnLaunch = route.openNewProject,
+                initialDestination = launchRoute.destination,
+                initialLumberSubTab = launchRoute.lumberSubTab,
+                triggerNewProjectOnLaunch = launchRoute.openNewProject,
+                launchEventId = launchEventId,
+                onResolvedDarkTheme = { isDark ->
+                    val style =
+                        if (isDark) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        }
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                },
             )
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        launchRoute = parseLaunchRoute(intent)
+        launchEventId++
     }
 
     private data class LaunchRoute(

@@ -8,6 +8,18 @@ appId: io.appfactory.kerfcraft
 - tapOn:
     id: "nav_settings"
 - assertVisible:
+    id: "settings_screen"
+- scrollUntilVisible:
+    element:
+      id: "developer_tools_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_tools_toggle"
+- scrollUntilVisible:
+    element:
+      id: "tier_pro_switch"
+    direction: DOWN
+- assertVisible:
     id: "tier_pro_switch"
 - tapOn:
     id: "tier_pro_switch"

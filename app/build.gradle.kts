@@ -47,7 +47,7 @@ android {
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
+                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: "kerf-craft-2xssd"}\"",
             )
             buildConfigField(
                 "String",
@@ -166,12 +166,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth + Firebase AI Logic (Gemini)
+    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth + Firestore + Firebase AI Logic
     "playImplementation"(libs.androidx.credentials)
     "playImplementation"(libs.androidx.credentials.play.services.auth)
     "playImplementation"(libs.google.identity.googleid)
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.auth)
+    "playImplementation"(libs.firebase.firestore)
     "playImplementation"(libs.firebase.ai)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
 

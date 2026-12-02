@@ -18,7 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -97,8 +97,27 @@ fun PartEditorDialog(
     onDismiss: () -> Unit,
     onSave: (CutPart) -> Unit,
 ) {
-    var draft by remember { mutableStateOf(initialDraft(initialPart, unitSystem, defaultGrainLock)) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    val seed = initialDraft(initialPart, unitSystem, defaultGrainLock)
+    var label by rememberSaveable(initialPart?.id) { mutableStateOf(seed.label) }
+    var lengthText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.lengthText) }
+    var widthText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.widthText) }
+    var qtyText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.qtyText) }
+    var grain by rememberSaveable(initialPart?.id) { mutableStateOf(seed.grain) }
+    var bandTop by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.top) }
+    var bandBottom by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.bottom) }
+    var bandLeft by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.left) }
+    var bandRight by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.right) }
+    var errorText by rememberSaveable(initialPart?.id) { mutableStateOf<String?>(null) }
+
+    val draft =
+        PartDraft(
+            label = label,
+            lengthText = lengthText,
+            widthText = widthText,
+            qtyText = qtyText,
+            grain = grain,
+            banding = EdgeBandingSpec(bandTop, bandBottom, bandLeft, bandRight),
+        )
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -115,7 +134,17 @@ fun PartEditorDialog(
                 draft = draft,
                 unitSystem = unitSystem,
                 errorText = errorText,
-                onChange = { draft = it },
+                onChange = { next ->
+                    label = next.label
+                    lengthText = next.lengthText
+                    widthText = next.widthText
+                    qtyText = next.qtyText
+                    grain = next.grain
+                    bandTop = next.banding.top
+                    bandBottom = next.banding.bottom
+                    bandLeft = next.banding.left
+                    bandRight = next.banding.right
+                },
             )
         },
         confirmButton = {
@@ -233,8 +262,11 @@ private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpe
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var selectedPreset by remember { mutableStateOf(WorkshopTemplates.standardSheets.first()) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var selectedPresetId by rememberSaveable { mutableStateOf(WorkshopTemplates.standardSheets.first().id) }
+    val selectedPreset =
+        WorkshopTemplates.standardSheets.firstOrNull { it.id == selectedPresetId }
+            ?: WorkshopTemplates.standardSheets.first()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -257,7 +289,7 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
                 WorkshopTemplates.standardSheets.forEach { preset ->
                     FilterChip(
                         selected = selectedPreset.id == preset.id,
-                        onClick = { selectedPreset = preset },
+                        onClick = { selectedPresetId = preset.id },
                         label = { Text(preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -277,10 +309,14 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (OffcutItem) -> Unit) {
-    var label by remember { mutableStateOf("Shop Scrap") }
-    var lengthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "36" else "915") }
-    var widthText by remember { mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "18" else "457") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var label by rememberSaveable { mutableStateOf("Shop Scrap") }
+    var lengthText by rememberSaveable(unitSystem) {
+        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "36" else "915")
+    }
+    var widthText by rememberSaveable(unitSystem) {
+        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "18" else "457")
+    }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

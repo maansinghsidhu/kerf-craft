@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft
 
 import android.content.Context
+import androidx.room.withTransaction
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
@@ -23,6 +24,8 @@ class AppContainer(context: Context) {
             projectDao = database.cutProjectDao(),
             inventoryDao = database.workshopInventoryDao(),
             optimizer = optimizer,
+            backupDao = database.workshopBackupDao(),
+            runInTransaction = { block -> database.withTransaction { block() } },
         )
     }
     val preferencesRepository: WorkshopPreferencesRepository by lazy {

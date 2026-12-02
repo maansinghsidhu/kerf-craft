@@ -198,3 +198,16 @@ data class AdvisorReport(
     val headline: String,
     val recommendations: List<AdvisorRecommendation>,
 )
+
+@Serializable
+data class WorkshopBackupPayload(
+    val schemaVersion: Int = 1,
+    val exportedAtMillis: Long = 0L,
+    val projects: List<CutProject> = emptyList(),
+    val parts: List<CutPart> = emptyList(),
+    val offcuts: List<OffcutItem> = emptyList(),
+    val lumberItems: List<LumberLineItem> = emptyList(),
+) {
+    val totalItemCount: Int
+        get() = projects.size + parts.size + offcuts.size + lumberItems.size
+}

@@ -12,10 +12,11 @@ KerfCraft is the ultimate precision woodworking and sheet-goods optimization ins
 - **Board-Foot & Sheet Cost Calculator**: Estimate total lumber volume and project material costs instantly.
 - **Preset Sheet Library**: Bundled with standard 4x8 ft, 5x5 Baltic Birch, and metric panel sizes.
 - **Plain-Text & CSV Export**: Export cut lists and part tallies offline without account sign-up.
+- **Local JSON Backup**: Export and restore your complete project database locally on-device.
 
 ---
 
-### 🪚 Pro Workshop Tools (Free <-> Pro Preview Toggle)
+### 🪚 Pro Workshop Tools
 - **Multi-Sheet & Reusable Offcut Inventory**: Automatically packs parts onto leftover shop scraps before opening new sheets.
 - **Step-by-Step Cut Sequence**: Interactive table-saw and track-saw rip/crosscut checklist to guide your workshop workflow.
 - **Edge-Banding Linear Footage**: Track PVC, wood veneer, and melamine edge tape requirements per project.
@@ -32,4 +33,4 @@ KerfCraft is the ultimate precision woodworking and sheet-goods optimization ins
 ---
 
 ### 🔒 Privacy & Open Source Guarantee
-KerfCraft requires zero internet access in its FOSS build, contains zero telemetry or trackers, and operates entirely on-device. Your project data stays private in local Room encrypted storage.
+KerfCraft requires zero internet access in its FOSS build, contains zero telemetry or trackers, and operates entirely on-device. Your project data is stored locally in standard SQLite via Room database. Optional cloud backup via Google Sign-In or Email+Password is available exclusively in the Play build inside an isolated Firebase tenant and named Firestore database (`kerf-craft`), featuring complete in-app account deletion.
