@@ -78,26 +78,24 @@ private class FakeAccountAuthRepository(
     private var savedBackupJson: String? = null
 
     override suspend fun signIn(activity: Activity?): Result<AccountState.SignedIn> {
-        val user =
-            AccountState.SignedIn(
-                uid = "fake-google-uid",
-                displayName = "Google Carpenter",
-                email = savedEmail,
-                provider = "Google",
-            )
+        val user = AccountState.SignedIn(
+            uid = "fake-google-uid",
+            displayName = "Google Carpenter",
+            email = savedEmail,
+            provider = "Google",
+        )
         _accountState.value = user
         return Result.success(user)
     }
 
     override suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> {
         savedEmail = email.trim()
-        val user =
-            AccountState.SignedIn(
-                uid = "fake-email-uid",
-                displayName = savedEmail.substringBefore("@"),
-                email = savedEmail,
-                provider = "Email",
-            )
+        val user = AccountState.SignedIn(
+            uid = "fake-email-uid",
+            displayName = savedEmail.substringBefore("@"),
+            email = savedEmail,
+            provider = "Email",
+        )
         _accountState.value = user
         return Result.success(user)
     }
@@ -109,32 +107,21 @@ private class FakeAccountAuthRepository(
     ): Result<AccountState.SignedIn> {
         savedEmail = email.trim()
         val name = displayName.trim().ifBlank { savedEmail.substringBefore("@") }
-        val user =
-            AccountState.SignedIn(
-                uid = "fake-signup-uid",
-                displayName = name,
-                email = savedEmail,
-                provider = "Email",
-            )
+        val user = AccountState.SignedIn("fake-signup-uid", name, savedEmail, "Email")
         _accountState.value = user
         return Result.success(user)
     }
 
     override suspend fun sendPasswordReset(email: String): Result<Unit> = Result.success(Unit)
 
-    override suspend fun syncBackup(
-        payloadJson: String,
-        itemCount: Int,
-        preferences: Map<String, Any>,
-    ): Result<Long> {
+    override suspend fun syncBackup(payloadJson: String, itemCount: Int, preferences: Map<String, Any>): Result<Long> {
         savedBackupJson = payloadJson
         val now = System.currentTimeMillis()
         _syncState.value = CloudSyncState(CloudSyncStatus.SYNCED, now, "Synced $itemCount items")
         return Result.success(now)
     }
 
-    override suspend fun restoreBackup(): Result<CloudRestoreData> =
-        Result.success(CloudRestoreData(savedBackupJson))
+    override suspend fun restoreBackup(): Result<CloudRestoreData> = Result.success(CloudRestoreData(savedBackupJson))
 
     override suspend fun deleteAccount(reauthPassword: String?, activity: Activity?): DeleteAccountResult {
         val current = _accountState.value as? AccountState.SignedIn
@@ -178,45 +165,40 @@ class AuthSubscriptionAndBackupTest {
     @Before
     fun setUp() {
         val context = RuntimeEnvironment.getApplication()
-        database =
-            Room
-                .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
-                .allowMainThreadQueries()
-                .build()
+        database = Room
+            .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
         dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        val prefsDataStore =
-            PreferenceDataStoreFactory.create(
-                scope = dataStoreScope,
-                produceFile = { File(tempFolder.newFolder(), "workshop_prefs.preferences_pb") },
-            )
-        val entitlementDataStore =
-            PreferenceDataStoreFactory.create(
-                scope = dataStoreScope,
-                produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
-            )
+        val prefsDataStore = PreferenceDataStoreFactory.create(
+            scope = dataStoreScope,
+            produceFile = { File(tempFolder.newFolder(), "workshop_prefs.preferences_pb") },
+        )
+        val entitlementDataStore = PreferenceDataStoreFactory.create(
+            scope = dataStoreScope,
+            produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
+        )
         val optimizer = GuillotineCutOptimizer()
-        repository =
-            WorkshopRepository(
-                projectDao = database.cutProjectDao(),
-                inventoryDao = database.workshopInventoryDao(),
-                optimizer = optimizer,
-                backupDao = database.workshopBackupDao(),
-            )
+        repository = WorkshopRepository(
+            projectDao = database.cutProjectDao(),
+            inventoryDao = database.workshopInventoryDao(),
+            optimizer = optimizer,
+            backupDao = database.workshopBackupDao(),
+        )
         exporter = CutListExporter()
         fakeAuth = FakeAccountAuthRepository(supportsCloudAuth = true)
-        viewModel =
-            WorkshopViewModel(
-                WorkshopViewModelDeps(
-                    repository = repository,
-                    preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
-                    entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
-                    accountAuthRepository = fakeAuth,
-                    aiAdvisorRepository = PlatformAiAdvisorRepository(context),
-                    optimizer = optimizer,
-                    exporter = exporter,
-                    appContext = null,
-                ),
-            )
+        viewModel = WorkshopViewModel(
+            WorkshopViewModelDeps(
+                repository = repository,
+                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+                accountAuthRepository = fakeAuth,
+                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+                optimizer = optimizer,
+                exporter = exporter,
+                appContext = null,
+            ),
+        )
     }
 
     @After
@@ -356,16 +338,9 @@ class AuthSubscriptionAndBackupTest {
     @Test
     fun backupPayload_exportAndRestore_remapsProjectIdsAndPreservesItems() = runBlocking {
         repository.ensureSeeded()
-        val customProjectId =
-            repository.createProject(CutProject(name = "Shop Cart", materialName = "3/4\" Ply"))
+        val customProjectId = repository.createProject(CutProject(name = "Shop Cart", materialName = "3/4\" Ply"))
         repository.savePart(
-            CutPart(
-                projectId = customProjectId,
-                label = "Cart Base",
-                lengthMm = 900.0,
-                widthMm = 450.0,
-                quantity = 2,
-            ),
+            CutPart(projectId = customProjectId, label = "Cart Base", lengthMm = 900.0, widthMm = 450.0, quantity = 2),
         )
         repository.inventory.addOffcut(
             OffcutItem(
@@ -393,11 +368,10 @@ class AuthSubscriptionAndBackupTest {
         val decoded = exporter.decodeBackupJson(encodedJson)
         assertEquals(exported, decoded)
 
-        val shiftedPayload =
-            decoded.copy(
-                projects = decoded.projects.map { it.copy(id = it.id + 1000L) },
-                parts = decoded.parts.map { it.copy(projectId = it.projectId + 1000L) },
-            )
+        val shiftedPayload = decoded.copy(
+            projects = decoded.projects.map { it.copy(id = it.id + 1000L) },
+            parts = decoded.parts.map { it.copy(projectId = it.projectId + 1000L) },
+        )
         val firstRestoredId = repository.restoreBackupPayload(shiftedPayload)
         assertNotNull(firstRestoredId)
 

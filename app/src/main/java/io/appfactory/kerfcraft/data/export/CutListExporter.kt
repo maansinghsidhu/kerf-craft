@@ -313,8 +313,7 @@ private val sharedBackupJson =
         encodeDefaults = true
     }
 
-fun CutListExporter.encodeBackupJson(payload: WorkshopBackupPayload): String =
-    sharedBackupJson.encodeToString(payload)
+fun CutListExporter.encodeBackupJson(payload: WorkshopBackupPayload): String = sharedBackupJson.encodeToString(payload)
 
 fun CutListExporter.decodeBackupJson(rawJson: String): WorkshopBackupPayload =
     sharedBackupJson.decodeFromString(rawJson)
@@ -327,18 +326,17 @@ suspend fun CutListExporter.exportBackupJsonFile(context: Context, payload: Work
         file
     }
 
-suspend fun CutListExporter.clearExportCache(
-    @Suppress("UNUSED_RECEIVER") context: Context,
-): Int = withContext(Dispatchers.IO) {
-    val dir = File(context.filesDir, "exports")
-    if (!dir.exists()) return@withContext 0
-    val files = dir.listFiles().orEmpty()
-    var deleted = 0
-    files.forEach { file ->
-        if (file.isFile && file.delete()) deleted++
+suspend fun CutListExporter.clearExportCache(@Suppress("UNUSED_RECEIVER") context: Context): Int =
+    withContext(Dispatchers.IO) {
+        val dir = File(context.filesDir, "exports")
+        if (!dir.exists()) return@withContext 0
+        val files = dir.listFiles().orEmpty()
+        var deleted = 0
+        files.forEach { file ->
+            if (file.isFile && file.delete()) deleted++
+        }
+        deleted
     }
-    deleted
-}
 
 private fun slugifyFileName(name: String): String = name
     .lowercase(Locale.US)

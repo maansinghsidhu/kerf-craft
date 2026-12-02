@@ -15,16 +15,12 @@ import io.appfactory.kerfcraft.platform.DistributionInfo
 import io.appfactory.kerfcraft.ui.LegalDocumentType
 
 @Composable
-fun LegalDocumentDialog(
-    docType: LegalDocumentType,
-    onDismiss: () -> Unit,
-) {
-    val title =
-        when (docType) {
-            LegalDocumentType.PRIVACY -> "Privacy Policy"
-            LegalDocumentType.TERMS -> "Terms of Service"
-            LegalDocumentType.LICENSES -> "Open-Source Licenses"
-        }
+fun LegalDocumentDialog(docType: LegalDocumentType, onDismiss: () -> Unit) {
+    val title = when (docType) {
+        LegalDocumentType.PRIVACY -> "Privacy Policy"
+        LegalDocumentType.TERMS -> "Terms of Service"
+        LegalDocumentType.LICENSES -> "Open-Source Licenses"
+    }
     val paragraphs = documentParagraphs(docType)
 
     AlertDialog(
@@ -47,9 +43,7 @@ fun LegalDocumentDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
-        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }
 
@@ -85,8 +79,7 @@ private fun documentParagraphs(docType: LegalDocumentType): List<Pair<String, St
             "Core cut-list optimization, calculators, and TXT/CSV/JSON exports remain free and offline. " +
             "Pro Workshop tools are managed via Google Play subscriptions when billing is active, and " +
             "can be cancelled anytime through Google Play.",
-        "3. Open Source License" to
-            "KerfCraft source code is licensed under the Apache License 2.0.",
+        "3. Open Source License" to "KerfCraft source code is licensed under the Apache License 2.0.",
     )
     LegalDocumentType.LICENSES -> listOf(
         "KerfCraft Application" to "Apache License 2.0 — Copyright (c) App Factory.",

@@ -31,18 +31,12 @@ data class CloudSyncState(
 sealed interface DeleteAccountResult {
     data object Success : DeleteAccountResult
 
-    data class RequiresRecentLogin(
-        val requiresPassword: Boolean,
-        val email: String,
-    ) : DeleteAccountResult
+    data class RequiresRecentLogin(val requiresPassword: Boolean, val email: String) : DeleteAccountResult
 
     data class Failure(val message: String) : DeleteAccountResult
 }
 
-data class CloudRestoreData(
-    val payloadJson: String?,
-    val preferencesMap: Map<String, String> = emptyMap(),
-)
+data class CloudRestoreData(val payloadJson: String?, val preferencesMap: Map<String, String> = emptyMap())
 
 /**
  * Optional Google OAuth + Email/Password Firebase Auth & Cloud Backup abstraction.

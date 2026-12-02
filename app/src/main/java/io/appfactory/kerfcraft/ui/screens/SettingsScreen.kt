@@ -108,10 +108,9 @@ fun SettingsScreen(
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
     var legalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
 
-    val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) handleBackupImportUri(context, uri, onAction)
-        }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) handleBackupImportUri(context, uri, onAction)
+    }
 
     SettingsLazyList(
         state = state,
@@ -216,18 +215,16 @@ private fun SettingsLazyList(
 }
 
 private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (WorkshopAction) -> Unit) {
-    val result =
-        runCatching {
-            val bytes =
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val buffer = stream.readNBytes(MAX_IMPORT_BYTES + 1)
-                    if (buffer.size > MAX_IMPORT_BYTES) {
-                        error("Backup file is larger than 2 MB.")
-                    }
-                    buffer
-                } ?: error("Unable to open selected file.")
-            bytes.toString(Charsets.UTF_8)
-        }
+    val result = runCatching {
+        val bytes = context.contentResolver.openInputStream(uri)?.use { stream ->
+            val buffer = stream.readNBytes(MAX_IMPORT_BYTES + 1)
+            if (buffer.size > MAX_IMPORT_BYTES) {
+                error("Backup file is larger than 2 MB.")
+            }
+            buffer
+        } ?: error("Unable to open selected file.")
+        bytes.toString(Charsets.UTF_8)
+    }
     result
         .onSuccess { raw -> onAction(WorkshopAction.ImportBackupJson(raw)) }
         .onFailure { err ->
@@ -339,8 +336,7 @@ private fun AccountOrOfflineCard(
         when (val acc = state.accountState) {
             AccountState.SignedOut -> {
                 Text(
-                    text =
-                    "Back up your cut projects, shop offcuts, and lumber tallies across devices. " +
+                    text = "Back up your cut projects, shop offcuts, and lumber tallies across devices. " +
                         "100% optional — KerfCraft works offline anytime.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,13 +371,12 @@ private fun SignedInAccountSection(
     onRequestLogout: () -> Unit,
     onRequestDelete: () -> Unit,
 ) {
-    val initials =
-        account.displayName
-            .split(" ")
-            .filter { it.isNotBlank() }
-            .take(2)
-            .joinToString("") { it.first().uppercaseChar().toString() }
-            .ifBlank { "KC" }
+    val initials = account.displayName
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercaseChar().toString() }
+        .ifBlank { "KC" }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -389,8 +384,7 @@ private fun SignedInAccountSection(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            modifier =
-            Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -427,16 +421,15 @@ private fun SignedInAccountSection(
 
 @Composable
 private fun CloudSyncStatusBanner(syncState: CloudSyncState) {
-    val syncLabel =
-        when (syncState.status) {
-            CloudSyncStatus.IDLE -> "Ready to sync"
-            CloudSyncStatus.SYNCING -> "Syncing..."
-            CloudSyncStatus.SYNCED -> {
-                val timeStr = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(syncState.lastSyncedAtMillis))
-                "Last synced $timeStr"
-            }
-            CloudSyncStatus.ERROR -> syncState.statusDetail.ifBlank { "Sync paused" }
+    val syncLabel = when (syncState.status) {
+        CloudSyncStatus.IDLE -> "Ready to sync"
+        CloudSyncStatus.SYNCING -> "Syncing..."
+        CloudSyncStatus.SYNCED -> {
+            val timeStr = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(syncState.lastSyncedAtMillis))
+            "Last synced $timeStr"
         }
+        CloudSyncStatus.ERROR -> syncState.statusDetail.ifBlank { "Sync paused" }
+    }
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -503,10 +496,7 @@ private fun AccountSyncActionButtons(
 }
 
 @Composable
-private fun SubscriptionSummaryCard(
-    state: WorkshopUiState,
-    onOpenSubscription: () -> Unit,
-) {
+private fun SubscriptionSummaryCard(state: WorkshopUiState, onOpenSubscription: () -> Unit) {
     SettingsCard(title = "Subscription & Plan") {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -521,8 +511,7 @@ private fun SubscriptionSummaryCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text =
-                    if (state.isPro) {
+                    text = if (state.isPro) {
                         "Offcut packing, cut sequences, PDF blueprints & AI Advisor unlocked."
                     } else {
                         "Unlimited 2D cut-maps, saw kerf & board-foot calculator included."
@@ -536,8 +525,7 @@ private fun SubscriptionSummaryCard(
             Spacer(Modifier.width(8.dp))
             Surface(
                 shape = MaterialTheme.shapes.extraSmall,
-                color =
-                if (state.isPro) {
+                color = if (state.isPro) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHigh
@@ -546,8 +534,7 @@ private fun SubscriptionSummaryCard(
                 Text(
                     text = if (state.isPro) "PRO" else "FREE",
                     style = MaterialTheme.typography.labelSmall,
-                    color =
-                    if (state.isPro) {
+                    color = if (state.isPro) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurface
@@ -711,21 +698,17 @@ private fun DataPrivacyCard(
 }
 
 @Composable
-private fun AboutAndGrowthCard(
-    context: Context,
-    onOpenLicenses: () -> Unit,
-) {
+private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
     SettingsCard(title = "About KerfCraft") {
         SettingsActionRow(
             icon = Icons.Outlined.StarOutline,
             label = "Rate KerfCraft",
             onClick = {
-                val target =
-                    if (DistributionInfo.IS_FOSS) {
-                        "https://github.com/maansinghsidhu/kerf-craft"
-                    } else {
-                        "https://play.google.com/store/apps/details?id=${context.packageName}"
-                    }
+                val target = if (DistributionInfo.IS_FOSS) {
+                    "https://github.com/maansinghsidhu/kerf-craft"
+                } else {
+                    "https://play.google.com/store/apps/details?id=${context.packageName}"
+                }
                 runCatching {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -739,15 +722,14 @@ private fun AboutAndGrowthCard(
             icon = Icons.Outlined.Share,
             label = "Share KerfCraft",
             onClick = {
-                val share =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(
-                            Intent.EXTRA_TEXT,
-                            "Check out KerfCraft — offline 2D plywood cut list optimizer & kerf calculator: " +
-                                "https://github.com/maansinghsidhu/kerf-craft",
-                        )
-                    }
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "Check out KerfCraft — offline 2D plywood cut list optimizer & kerf calculator: " +
+                            "https://github.com/maansinghsidhu/kerf-craft",
+                    )
+                }
                 runCatching {
                     context.startActivity(
                         Intent.createChooser(share, "Share KerfCraft").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -788,10 +770,7 @@ private fun AboutAndGrowthCard(
 }
 
 @Composable
-private fun DeveloperPreviewSection(
-    isPro: Boolean,
-    onSetPreviewTier: (AppTier) -> Unit,
-) {
+private fun DeveloperPreviewSection(isPro: Boolean, onSetPreviewTier: (AppTier) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Surface(
@@ -801,8 +780,7 @@ private fun DeveloperPreviewSection(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                modifier =
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .clickable { expanded = !expanded }
                     .padding(vertical = 4.dp)
@@ -869,8 +847,7 @@ private fun SettingsActionRow(
     testTag: String,
 ) {
     Row(
-        modifier =
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag(testTag),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

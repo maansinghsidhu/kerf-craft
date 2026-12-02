@@ -102,12 +102,7 @@ fun WorkshopBlueprintHero(
 }
 
 @Composable
-private fun BlueprintHeroCanvas(
-    gridColor: Color,
-    frameColor: Color,
-    kerfColor: Color,
-    offcutColor: Color,
-) {
+private fun BlueprintHeroCanvas(gridColor: Color, frameColor: Color, kerfColor: Color, offcutColor: Color) {
     Canvas(modifier = Modifier.fillMaxSize()) {
         val step = 24.dp.toPx()
         var x = step
@@ -127,11 +122,7 @@ private fun BlueprintHeroCanvas(
         val left = size.width - boxW - 14.dp.toPx()
         val top = 16.dp.toPx()
 
-        drawRect(
-            color = frameColor.copy(alpha = 0.08f),
-            topLeft = Offset(left, top),
-            size = Size(boxW, boxH),
-        )
+        drawRect(color = frameColor.copy(alpha = 0.08f), topLeft = Offset(left, top), size = Size(boxW, boxH))
         drawRect(
             color = frameColor.copy(alpha = 0.45f),
             topLeft = Offset(left, top),
@@ -153,14 +144,13 @@ private fun BlueprintHeroCanvas(
             end = Offset(kerfX, top + boxH + 6.dp.toPx()),
             strokeWidth = 2.4f,
         )
-        val dovetail =
-            Path().apply {
-                moveTo(left + 10.dp.toPx(), top + boxH * 0.35f)
-                lineTo(left + 22.dp.toPx(), top + boxH * 0.25f)
-                lineTo(left + 22.dp.toPx(), top + boxH * 0.55f)
-                lineTo(left + 10.dp.toPx(), top + boxH * 0.45f)
-                close()
-            }
+        val dovetail = Path().apply {
+            moveTo(left + 10.dp.toPx(), top + boxH * 0.35f)
+            lineTo(left + 22.dp.toPx(), top + boxH * 0.25f)
+            lineTo(left + 22.dp.toPx(), top + boxH * 0.55f)
+            lineTo(left + 10.dp.toPx(), top + boxH * 0.45f)
+            close()
+        }
         drawPath(dovetail, color = kerfColor.copy(alpha = 0.22f))
     }
 }

@@ -128,8 +128,7 @@ private fun AuthFormBody(
     var localError by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
-        modifier =
-        modifier
+        modifier = modifier
             .fillMaxSize()
             .navigationBarsPadding()
             .imePadding()
@@ -464,11 +463,7 @@ private fun AuthSubmitFooter(
 }
 
 @Composable
-private fun ForgotPasswordDialog(
-    initialEmail: String,
-    onDismiss: () -> Unit,
-    onSend: (String) -> Unit,
-) {
+private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSend: (String) -> Unit) {
     var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
     AlertDialog(
         onDismissRequest = onDismiss,

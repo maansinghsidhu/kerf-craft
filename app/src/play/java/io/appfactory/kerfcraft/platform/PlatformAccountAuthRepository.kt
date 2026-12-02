@@ -152,13 +152,10 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
                 "payloadJson" to payloadJson,
                 "itemCount" to itemCount.coerceIn(0, MAX_ITEM_COUNT),
             )
-            db.collection("users").document(current.uid)
-                .collection("backups").document(BACKUP_DOC_ID)
-                .set(backupDoc).await()
+            val userDoc = db.collection("users").document(current.uid)
+            userDoc.collection("backups").document(BACKUP_DOC_ID).set(backupDoc).await()
             val prefsDoc = preferences.toMutableMap().apply { put("updatedAtMs", nowMs) }
-            db.collection("users").document(current.uid)
-                .collection("preferences").document(PREFS_DOC_ID)
-                .set(prefsDoc).await()
+            userDoc.collection("preferences").document(PREFS_DOC_ID).set(prefsDoc).await()
             _syncState.value = CloudSyncState(CloudSyncStatus.SYNCED, nowMs, "Synced $itemCount workshop items")
             nowMs
         }.onFailure { err ->
@@ -177,10 +174,9 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
         return runCatching {
             val db = tenantFirestore()
-            val backupSnap = db.collection("users").document(current.uid)
-                .collection("backups").document(BACKUP_DOC_ID).get().await()
-            val prefsSnap = db.collection("users").document(current.uid)
-                .collection("preferences").document(PREFS_DOC_ID).get().await()
+            val userDoc = db.collection("users").document(current.uid)
+            val backupSnap = userDoc.collection("backups").document(BACKUP_DOC_ID).get().await()
+            val prefsSnap = userDoc.collection("preferences").document(PREFS_DOC_ID).get().await()
             val prefsMap = prefsSnap.data?.mapValues { (_, v) -> v?.toString().orEmpty() }.orEmpty()
             CloudRestoreData(payloadJson = backupSnap.getString("payloadJson"), preferencesMap = prefsMap)
         }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
@@ -271,11 +267,7 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         prefs.documents.forEach { it.reference.delete().await() }
     }
 
-    private fun activatePreviewSession(
-        name: String,
-        email: String,
-        provider: String,
-    ): Result<AccountState.SignedIn> {
+    private fun activatePreviewSession(name: String, email: String, provider: String): Result<AccountState.SignedIn> {
         val preview = AccountState.SignedIn(
             uid = "preview-${email.hashCode()}",
             displayName = name,

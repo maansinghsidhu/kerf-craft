@@ -134,8 +134,7 @@ private fun SubscriptionContentList(
         item(key = "hero") {
             WorkshopBlueprintHero(
                 title = if (state.isPro) "Pro Workshop Active" else "KerfCraft Pro Workshop",
-                subtitle =
-                "Save sheets with offcut-first packing, interactive cut sequences, and PDF blueprints.",
+                subtitle = "Save sheets with offcut-first packing, interactive cut sequences, and PDF blueprints.",
                 badgeText = if (state.isPro) "PRO ACTIVE" else "FREE PLAN",
             )
         }
@@ -192,22 +191,16 @@ private fun SubscriptionContentList(
 }
 
 @Composable
-private fun BillingCycleCard(
-    cycle: BillingCycle,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    val border =
-        if (selected) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        }
+private fun BillingCycleCard(cycle: BillingCycle, selected: Boolean, onSelect: () -> Unit) {
+    val border = if (selected) {
+        BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
     Surface(
         onClick = onSelect,
         shape = MaterialTheme.shapes.medium,
-        color =
-        if (selected) {
+        color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
@@ -286,18 +279,16 @@ private fun PlanActionBlock(
                 onClick = onActivatePro,
                 modifier = Modifier.fillMaxWidth().height(50.dp).testTag("subscription_upgrade_button"),
             ) {
-                val ctaLabel =
-                    when {
-                        isFoss -> "Activate Pro Workshop"
-                        isBillingLive -> "Continue with ${selectedCycle.title} (${selectedCycle.price})"
-                        else -> "Unlock Pro Workshop (${selectedCycle.title})"
-                    }
+                val ctaLabel = when {
+                    isFoss -> "Activate Pro Workshop"
+                    isBillingLive -> "Continue with ${selectedCycle.title} (${selectedCycle.price})"
+                    else -> "Unlock Pro Workshop (${selectedCycle.title})"
+                }
                 Text(ctaLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (!isBillingLive) {
                 Text(
-                    text =
-                    if (isFoss) {
+                    text = if (isFoss) {
                         "FOSS build includes full access to all Pro Workshop tools offline."
                     } else {
                         "Store checkout is coming soon — try all Pro Workshop tools immediately at no charge."
