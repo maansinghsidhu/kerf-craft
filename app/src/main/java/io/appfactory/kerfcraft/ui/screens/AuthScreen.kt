@@ -125,10 +125,6 @@ private fun AuthFormBody(
 ) {
     val activity = LocalContext.current as? Activity
     var isCreateAccount by rememberSaveable { mutableStateOf(false) }
-    var displayName by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
     var localError by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
@@ -146,9 +142,7 @@ private fun AuthFormBody(
             subtitle = "Sync projects, shop offcuts, and lumber tallies across devices. Optional — works offline.",
             badgeText = "OPTIONAL SYNC",
         )
-        if (!state.isFirebaseConfigured) {
-            OfflinePreviewNoticeBanner()
-        }
+        if (!state.isFirebaseConfigured) OfflinePreviewNoticeBanner()
         GoogleSignInButton(
             enabled = !state.isAuthBusy,
             onClick = {
@@ -166,50 +160,80 @@ private fun AuthFormBody(
                 onClearError()
             },
         )
-        AuthEmailFields(
-            isCreateAccount = isCreateAccount,
-            displayName = displayName,
-            email = email,
-            password = password,
-            confirmPassword = confirmPassword,
-            onDisplayNameChange = { displayName = it },
-            onEmailChange = {
-                email = it
-                localError = null
-            },
-            onPasswordChange = {
-                password = it
-                localError = null
-            },
-            onConfirmPasswordChange = {
-                confirmPassword = it
-                localError = null
-            },
-            onForgotPassword = { onOpenForgotDialog(email) },
-        )
-        AuthSubmitFooter(
+        AuthEmailFormSection(
             isCreateAccount = isCreateAccount,
             isBusy = state.isAuthBusy,
-            errorText = localError ?: state.authError,
-            onSubmit = {
-                onClearError()
-                val cleanEmail = email.trim()
-                val validation = validateAuthInputs(cleanEmail, password, confirmPassword, isCreateAccount)
-                if (validation != null) {
-                    localError = validation
-                } else {
-                    localError = null
-                    if (isCreateAccount) {
-                        onEmailSignUp(displayName, cleanEmail, password)
-                    } else {
-                        onEmailSignIn(cleanEmail, password)
-                    }
-                }
-            },
+            remoteError = state.authError,
+            localError = localError,
+            onLocalError = { localError = it },
+            onClearError = onClearError,
+            onEmailSignIn = onEmailSignIn,
+            onEmailSignUp = onEmailSignUp,
+            onOpenForgotDialog = onOpenForgotDialog,
             onContinueOffline = onContinueOffline,
         )
         Spacer(Modifier.height(12.dp))
     }
+}
+
+@Composable
+private fun AuthEmailFormSection(
+    isCreateAccount: Boolean,
+    isBusy: Boolean,
+    remoteError: String?,
+    localError: String?,
+    onLocalError: (String?) -> Unit,
+    onClearError: () -> Unit,
+    onEmailSignIn: (String, String) -> Unit,
+    onEmailSignUp: (String, String, String) -> Unit,
+    onOpenForgotDialog: (String) -> Unit,
+    onContinueOffline: () -> Unit,
+) {
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+
+    AuthEmailFields(
+        isCreateAccount = isCreateAccount,
+        displayName = displayName,
+        email = email,
+        password = password,
+        confirmPassword = confirmPassword,
+        onDisplayNameChange = { displayName = it },
+        onEmailChange = {
+            email = it
+            onLocalError(null)
+        },
+        onPasswordChange = {
+            password = it
+            onLocalError(null)
+        },
+        onConfirmPasswordChange = {
+            confirmPassword = it
+            onLocalError(null)
+        },
+        onForgotPassword = { onOpenForgotDialog(email) },
+    )
+    AuthSubmitFooter(
+        isCreateAccount = isCreateAccount,
+        isBusy = isBusy,
+        errorText = localError ?: remoteError,
+        onSubmit = {
+            onClearError()
+            val cleanEmail = email.trim()
+            val validation = validateAuthInputs(cleanEmail, password, confirmPassword, isCreateAccount)
+            onLocalError(validation)
+            if (validation == null) {
+                if (isCreateAccount) {
+                    onEmailSignUp(displayName, cleanEmail, password)
+                } else {
+                    onEmailSignIn(cleanEmail, password)
+                }
+            }
+        },
+        onContinueOffline = onContinueOffline,
+    )
 }
 
 private fun validateAuthInputs(

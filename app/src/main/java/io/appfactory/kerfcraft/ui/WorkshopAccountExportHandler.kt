@@ -50,67 +50,24 @@ internal class WorkshopAccountExportHandler(
                         deps.exporter.shareFile(action.context, file, "application/json", "Backup KerfCraft Data")
                         postMessage("Exported local backup (${payload.projects.size} projects)")
                     }
-                    is WorkshopAction.ImportBackupJson -> importBackupJson(action.rawJson)
+                    is WorkshopAction.ImportBackupJson -> {
+                        val count = importWorkshopBackup(deps, overrides, refreshWidget, action.rawJson)
+                        if (count != null) {
+                            postMessage("Restored $count project(s) from backup")
+                        } else {
+                            postMessage("Backup file did not contain any cut projects")
+                        }
+                    }
                     is WorkshopAction.ClearExportCache -> {
                         val removed = deps.exporter.clearExportCache(action.context)
                         postMessage("Cleared $removed cached export file(s)")
                     }
-                    else -> handleProjectFileExport(action, state)
+                    else -> {
+                        val exported = exportProjectArtifact(deps, action, state)
+                        if (exported != null) postMessage(exported)
+                    }
                 }
             }.onFailure { postMessage("Could not complete file action. Check file format and storage.") }
-        }
-    }
-
-    private suspend fun importBackupJson(rawJson: String) {
-        val payload = deps.exporter.decodeBackupJson(rawJson)
-        val firstId = deps.repository.restoreBackupPayload(payload)
-        if (firstId != null) {
-            deps.preferencesRepository.setActiveProjectId(firstId)
-            overrides.update { it.copy(selectedSheetIndex = 0, selectedPlacedPart = null) }
-            refreshWidget()
-            postMessage("Restored ${payload.projects.size} project(s) from backup")
-        } else {
-            postMessage("Backup file did not contain any cut projects")
-        }
-    }
-
-    private suspend fun handleProjectFileExport(action: WorkshopAction, state: WorkshopUiState) {
-        val project = state.activeProject ?: return
-        val plan = state.plan ?: return
-        val unit = state.preferences.unitSystem
-        when (action) {
-            is WorkshopAction.ExportText -> {
-                val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
-                deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
-                postMessage("Exported ${file.name}")
-            }
-            is WorkshopAction.ExportCsv -> {
-                val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
-                deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
-                postMessage("Exported ${file.name}")
-            }
-            is WorkshopAction.ExportPdf -> {
-                if (!state.isPro) {
-                    postMessage("Blueprint PDF export requires Pro Workshop")
-                } else if (plan.sheets.isEmpty()) {
-                    postMessage("Add at least one part before exporting PDF")
-                } else {
-                    val file = deps.exporter.exportBlueprintPdf(action.context, project, plan, unit)
-                    deps.exporter.shareFile(action.context, file, "application/pdf", "Share Blueprint PDF")
-                    postMessage("Exported ${file.name}")
-                }
-            }
-            is WorkshopAction.ExportPng -> {
-                val sheet = plan.sheets.getOrNull(state.selectedSheetIndex)
-                if (!state.isPro) {
-                    postMessage("High-Res PNG export requires Pro Workshop")
-                } else if (sheet != null) {
-                    val file = deps.exporter.exportCutMapPng(action.context, project, sheet, unit)
-                    deps.exporter.shareFile(action.context, file, "image/png", "Share Sheet PNG")
-                    postMessage("Exported ${file.name}")
-                }
-            }
-            else -> Unit
         }
     }
 
@@ -257,5 +214,79 @@ internal class WorkshopAccountExportHandler(
 
     private fun postMessage(message: String) {
         overrides.update { it.copy(statusMessage = message) }
+    }
+}
+
+private suspend fun importWorkshopBackup(
+    deps: WorkshopViewModelDeps,
+    overrides: MutableStateFlow<LocalUiOverrides>,
+    refreshWidget: suspend () -> Unit,
+    rawJson: String,
+): Int? {
+    val payload = deps.exporter.decodeBackupJson(rawJson)
+    val firstId = deps.repository.restoreBackupPayload(payload) ?: return null
+    deps.preferencesRepository.setActiveProjectId(firstId)
+    overrides.update { it.copy(selectedSheetIndex = 0, selectedPlacedPart = null) }
+    refreshWidget()
+    return payload.projects.size
+}
+
+private suspend fun exportProjectArtifact(
+    deps: WorkshopViewModelDeps,
+    action: WorkshopAction,
+    state: WorkshopUiState,
+): String? {
+    val project = state.activeProject ?: return null
+    val plan = state.plan ?: return null
+    val unit = state.preferences.unitSystem
+    return when (action) {
+        is WorkshopAction.ExportText -> {
+            val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
+            deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
+            "Exported ${file.name}"
+        }
+        is WorkshopAction.ExportCsv -> {
+            val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
+            deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
+            "Exported ${file.name}"
+        }
+        is WorkshopAction.ExportPdf -> exportPdfArtifact(deps, action.context, state, project, plan, unit)
+        is WorkshopAction.ExportPng -> exportPngArtifact(deps, action.context, state, project, plan, unit)
+        else -> null
+    }
+}
+
+private suspend fun exportPdfArtifact(
+    deps: WorkshopViewModelDeps,
+    context: android.content.Context,
+    state: WorkshopUiState,
+    project: io.appfactory.kerfcraft.domain.model.CutProject,
+    plan: io.appfactory.kerfcraft.domain.model.CutPlanResult,
+    unit: io.appfactory.kerfcraft.domain.model.UnitSystem,
+): String = when {
+    !state.isPro -> "Blueprint PDF export requires Pro Workshop"
+    plan.sheets.isEmpty() -> "Add at least one part before exporting PDF"
+    else -> {
+        val file = deps.exporter.exportBlueprintPdf(context, project, plan, unit)
+        deps.exporter.shareFile(context, file, "application/pdf", "Share Blueprint PDF")
+        "Exported ${file.name}"
+    }
+}
+
+private suspend fun exportPngArtifact(
+    deps: WorkshopViewModelDeps,
+    context: android.content.Context,
+    state: WorkshopUiState,
+    project: io.appfactory.kerfcraft.domain.model.CutProject,
+    plan: io.appfactory.kerfcraft.domain.model.CutPlanResult,
+    unit: io.appfactory.kerfcraft.domain.model.UnitSystem,
+): String? {
+    val sheet = plan.sheets.getOrNull(state.selectedSheetIndex) ?: return null
+    return if (!state.isPro) {
+        "High-Res PNG export requires Pro Workshop"
+    } else {
+        val file = deps.exporter.exportCutMapPng(context, project, sheet, unit)
+        deps.exporter.shareFile(context, file, "image/png", "Share Sheet PNG")
+        "Exported ${file.name}"
     }
 }
