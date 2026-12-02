@@ -35,9 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -325,21 +322,60 @@ private fun EmailSectionDivider() {
 
 @Composable
 private fun AuthModeSegmentedRow(isCreateAccount: Boolean, onSelect: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected = !isCreateAccount,
-            onClick = { onSelect(false) },
-            shape = SegmentedButtonDefaults.itemShape(0, 2),
-            modifier = Modifier.testTag("auth_mode_signin"),
-            label = { Text("Sign In", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        )
-        SegmentedButton(
-            selected = isCreateAccount,
-            onClick = { onSelect(true) },
-            shape = SegmentedButtonDefaults.itemShape(1, 2),
-            modifier = Modifier.testTag("auth_mode_signup"),
-            label = { Text("Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        )
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AuthModePill(
+                label = "Sign In",
+                selected = !isCreateAccount,
+                onClick = { onSelect(false) },
+                modifier = Modifier.weight(1f).testTag("auth_mode_signin"),
+            )
+            AuthModePill(
+                label = "Create Account",
+                selected = isCreateAccount,
+                onClick = { onSelect(true) },
+                modifier = Modifier.weight(1f).testTag("auth_mode_signup"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthModePill(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        modifier = modifier.height(42.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

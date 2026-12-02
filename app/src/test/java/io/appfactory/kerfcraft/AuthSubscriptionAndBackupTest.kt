@@ -223,7 +223,8 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNodeWithTag("auth_submit_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("auth_error_banner").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("auth_mode_signup").performScrollTo().performClick()
+        composeRule.onNodeWithTag("auth_mode_signup").performScrollTo().assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("auth_name_input").fetchSemanticsNodes().isNotEmpty()
         }
