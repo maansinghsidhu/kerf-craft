@@ -236,23 +236,27 @@ private suspend fun exportProjectArtifact(
     action: WorkshopAction,
     state: WorkshopUiState,
 ): String? {
-    val project = state.activeProject ?: return null
-    val plan = state.plan ?: return null
+    val project = state.activeProject
+    val plan = state.plan
     val unit = state.preferences.unitSystem
-    return when (action) {
-        is WorkshopAction.ExportText -> {
-            val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
-            deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
-            "Exported ${file.name}"
+    return if (project == null || plan == null) {
+        null
+    } else {
+        when (action) {
+            is WorkshopAction.ExportText -> {
+                val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
+                deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
+                "Exported ${file.name}"
+            }
+            is WorkshopAction.ExportCsv -> {
+                val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
+                deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
+                "Exported ${file.name}"
+            }
+            is WorkshopAction.ExportPdf -> exportPdfArtifact(deps, action.context, state)
+            is WorkshopAction.ExportPng -> exportPngArtifact(deps, action.context, state)
+            else -> null
         }
-        is WorkshopAction.ExportCsv -> {
-            val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
-            deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
-            "Exported ${file.name}"
-        }
-        is WorkshopAction.ExportPdf -> exportPdfArtifact(deps, action.context, state, project, plan, unit)
-        is WorkshopAction.ExportPng -> exportPngArtifact(deps, action.context, state, project, plan, unit)
-        else -> null
     }
 }
 
@@ -260,16 +264,18 @@ private suspend fun exportPdfArtifact(
     deps: WorkshopViewModelDeps,
     context: android.content.Context,
     state: WorkshopUiState,
-    project: io.appfactory.kerfcraft.domain.model.CutProject,
-    plan: io.appfactory.kerfcraft.domain.model.CutPlanResult,
-    unit: io.appfactory.kerfcraft.domain.model.UnitSystem,
-): String = when {
-    !state.isPro -> "Blueprint PDF export requires Pro Workshop"
-    plan.sheets.isEmpty() -> "Add at least one part before exporting PDF"
-    else -> {
-        val file = deps.exporter.exportBlueprintPdf(context, project, plan, unit)
-        deps.exporter.shareFile(context, file, "application/pdf", "Share Blueprint PDF")
-        "Exported ${file.name}"
+): String? {
+    val project = state.activeProject
+    val plan = state.plan
+    return when {
+        project == null || plan == null -> null
+        !state.isPro -> "Blueprint PDF export requires Pro Workshop"
+        plan.sheets.isEmpty() -> "Add at least one part before exporting PDF"
+        else -> {
+            val file = deps.exporter.exportBlueprintPdf(context, project, plan, state.preferences.unitSystem)
+            deps.exporter.shareFile(context, file, "application/pdf", "Share Blueprint PDF")
+            "Exported ${file.name}"
+        }
     }
 }
 
@@ -277,16 +283,16 @@ private suspend fun exportPngArtifact(
     deps: WorkshopViewModelDeps,
     context: android.content.Context,
     state: WorkshopUiState,
-    project: io.appfactory.kerfcraft.domain.model.CutProject,
-    plan: io.appfactory.kerfcraft.domain.model.CutPlanResult,
-    unit: io.appfactory.kerfcraft.domain.model.UnitSystem,
 ): String? {
-    val sheet = plan.sheets.getOrNull(state.selectedSheetIndex) ?: return null
-    return if (!state.isPro) {
-        "High-Res PNG export requires Pro Workshop"
-    } else {
-        val file = deps.exporter.exportCutMapPng(context, project, sheet, unit)
-        deps.exporter.shareFile(context, file, "image/png", "Share Sheet PNG")
-        "Exported ${file.name}"
+    val project = state.activeProject
+    val sheet = state.plan?.sheets?.getOrNull(state.selectedSheetIndex)
+    return when {
+        project == null || sheet == null -> null
+        !state.isPro -> "High-Res PNG export requires Pro Workshop"
+        else -> {
+            val file = deps.exporter.exportCutMapPng(context, project, sheet, state.preferences.unitSystem)
+            deps.exporter.shareFile(context, file, "image/png", "Share Sheet PNG")
+            "Exported ${file.name}"
+        }
     }
 }
