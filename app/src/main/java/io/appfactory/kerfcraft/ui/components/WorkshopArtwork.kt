@@ -30,12 +30,7 @@ import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
  * used as branded hero artwork on Auth & Subscription screens.
  */
 @Composable
-fun WorkshopBlueprintHero(
-    title: String,
-    subtitle: String,
-    badgeText: String? = null,
-    modifier: Modifier = Modifier,
-) {
+fun WorkshopBlueprintHero(title: String, subtitle: String, badgeText: String? = null, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.large,
