@@ -47,9 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.DistributionInfo
+import io.appfactory.kerfcraft.ui.LegalDocumentType
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
-import io.appfactory.kerfcraft.ui.components.LegalDocumentType
 import io.appfactory.kerfcraft.ui.components.WorkshopBlueprintHero
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 

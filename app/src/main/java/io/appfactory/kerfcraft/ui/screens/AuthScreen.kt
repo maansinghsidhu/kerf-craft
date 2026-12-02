@@ -73,14 +73,8 @@ fun AuthScreen(
     onContinueOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activity = LocalContext.current as? Activity
     val initialSuccessTick by rememberSaveable { mutableIntStateOf(state.authSuccessTick) }
-    var isCreateAccount by rememberSaveable { mutableStateOf(false) }
-    var displayName by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var localError by rememberSaveable { mutableStateOf<String?>(null) }
+    var resetTargetEmail by rememberSaveable { mutableStateOf("") }
     var showForgotDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.authSuccessTick) {
@@ -91,96 +85,24 @@ fun AuthScreen(
         modifier = modifier.fillMaxSize().testTag("auth_screen"),
         topBar = { AuthTopBar(onContinueOffline = onContinueOffline) },
     ) { innerPadding ->
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            WorkshopBlueprintHero(
-                title = "Back Up Your Cut Lists",
-                subtitle = "Sync projects, shop offcuts, and lumber tallies across devices. Optional — works offline.",
-                badgeText = "OPTIONAL SYNC",
-            )
-            if (!state.isFirebaseConfigured) {
-                OfflinePreviewNoticeBanner()
-            }
-            GoogleSignInButton(
-                enabled = !state.isAuthBusy,
-                onClick = {
-                    localError = null
-                    onClearError()
-                    onGoogleSignIn(activity)
-                },
-            )
-            EmailSectionDivider()
-            AuthModeSegmentedRow(
-                isCreateAccount = isCreateAccount,
-                onSelect = { createMode ->
-                    isCreateAccount = createMode
-                    localError = null
-                    onClearError()
-                },
-            )
-            AuthEmailFields(
-                isCreateAccount = isCreateAccount,
-                displayName = displayName,
-                email = email,
-                password = password,
-                confirmPassword = confirmPassword,
-                onDisplayNameChange = { displayName = it },
-                onEmailChange = {
-                    email = it
-                    localError = null
-                },
-                onPasswordChange = {
-                    password = it
-                    localError = null
-                },
-                onConfirmPasswordChange = {
-                    confirmPassword = it
-                    localError = null
-                },
-                onForgotPassword = { showForgotDialog = true },
-            )
-            AuthSubmitFooter(
-                isCreateAccount = isCreateAccount,
-                isBusy = state.isAuthBusy,
-                errorText = localError ?: state.authError,
-                onSubmit = {
-                    onClearError()
-                    val cleanEmail = email.trim()
-                    when {
-                        cleanEmail.isEmpty() || !cleanEmail.contains("@") ->
-                            localError = "Enter a valid email address."
-                        password.length < 6 ->
-                            localError = "Password must be at least 6 characters."
-                        isCreateAccount && password != confirmPassword ->
-                            localError = "Passwords do not match."
-                        isCreateAccount -> {
-                            localError = null
-                            onEmailSignUp(displayName, cleanEmail, password)
-                        }
-                        else -> {
-                            localError = null
-                            onEmailSignIn(cleanEmail, password)
-                        }
-                    }
-                },
-                onContinueOffline = onContinueOffline,
-            )
-            Spacer(Modifier.height(12.dp))
-        }
+        AuthFormBody(
+            state = state,
+            onGoogleSignIn = onGoogleSignIn,
+            onEmailSignIn = onEmailSignIn,
+            onEmailSignUp = onEmailSignUp,
+            onClearError = onClearError,
+            onOpenForgotDialog = { currentEmail ->
+                resetTargetEmail = currentEmail
+                showForgotDialog = true
+            },
+            onContinueOffline = onContinueOffline,
+            modifier = Modifier.padding(innerPadding),
+        )
     }
 
     if (showForgotDialog) {
         ForgotPasswordDialog(
-            initialEmail = email,
+            initialEmail = resetTargetEmail,
             onDismiss = { showForgotDialog = false },
             onSend = { targetEmail ->
                 showForgotDialog = false
@@ -188,6 +110,118 @@ fun AuthScreen(
             },
         )
     }
+}
+
+@Composable
+private fun AuthFormBody(
+    state: WorkshopUiState,
+    onGoogleSignIn: (Activity?) -> Unit,
+    onEmailSignIn: (String, String) -> Unit,
+    onEmailSignUp: (String, String, String) -> Unit,
+    onClearError: () -> Unit,
+    onOpenForgotDialog: (String) -> Unit,
+    onContinueOffline: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val activity = LocalContext.current as? Activity
+    var isCreateAccount by rememberSaveable { mutableStateOf(false) }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var localError by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        WorkshopBlueprintHero(
+            title = "Back Up Your Cut Lists",
+            subtitle = "Sync projects, shop offcuts, and lumber tallies across devices. Optional — works offline.",
+            badgeText = "OPTIONAL SYNC",
+        )
+        if (!state.isFirebaseConfigured) {
+            OfflinePreviewNoticeBanner()
+        }
+        GoogleSignInButton(
+            enabled = !state.isAuthBusy,
+            onClick = {
+                localError = null
+                onClearError()
+                onGoogleSignIn(activity)
+            },
+        )
+        EmailSectionDivider()
+        AuthModeSegmentedRow(
+            isCreateAccount = isCreateAccount,
+            onSelect = { createMode ->
+                isCreateAccount = createMode
+                localError = null
+                onClearError()
+            },
+        )
+        AuthEmailFields(
+            isCreateAccount = isCreateAccount,
+            displayName = displayName,
+            email = email,
+            password = password,
+            confirmPassword = confirmPassword,
+            onDisplayNameChange = { displayName = it },
+            onEmailChange = {
+                email = it
+                localError = null
+            },
+            onPasswordChange = {
+                password = it
+                localError = null
+            },
+            onConfirmPasswordChange = {
+                confirmPassword = it
+                localError = null
+            },
+            onForgotPassword = { onOpenForgotDialog(email) },
+        )
+        AuthSubmitFooter(
+            isCreateAccount = isCreateAccount,
+            isBusy = state.isAuthBusy,
+            errorText = localError ?: state.authError,
+            onSubmit = {
+                onClearError()
+                val cleanEmail = email.trim()
+                val validation = validateAuthInputs(cleanEmail, password, confirmPassword, isCreateAccount)
+                if (validation != null) {
+                    localError = validation
+                } else {
+                    localError = null
+                    if (isCreateAccount) {
+                        onEmailSignUp(displayName, cleanEmail, password)
+                    } else {
+                        onEmailSignIn(cleanEmail, password)
+                    }
+                }
+            },
+            onContinueOffline = onContinueOffline,
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+private fun validateAuthInputs(
+    cleanEmail: String,
+    password: String,
+    confirmPassword: String,
+    isCreateAccount: Boolean,
+): String? = when {
+    cleanEmail.isEmpty() || !cleanEmail.contains("@") -> "Enter a valid email address."
+    password.length < 6 -> "Password must be at least 6 characters."
+    isCreateAccount && password != confirmPassword -> "Passwords do not match."
+    else -> null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

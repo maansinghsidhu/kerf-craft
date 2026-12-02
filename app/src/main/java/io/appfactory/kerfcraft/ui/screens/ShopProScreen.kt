@@ -213,7 +213,7 @@ private fun LazyListScope.shopAdvisorItems(
         AiAdvisorControlCard(state = state, onRunAdvisor = onRunAiAdvisor, onUnlockPro = onUnlockProPreview)
     }
     val recs = state.advisorReport?.recommendations.orEmpty()
-    itemsIndexed(recs, key = { idx, it -> "${idx}_${it.category}_${it.title}" }) { _, rec ->
+    itemsIndexed(recs, key = { idx, rec -> "${idx}_${rec.category}_${rec.title}" }) { _, rec ->
         AdvisorRecommendationCard(rec = rec)
     }
 }

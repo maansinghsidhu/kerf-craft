@@ -12,12 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.platform.DistributionInfo
-
-enum class LegalDocumentType {
-    PRIVACY,
-    TERMS,
-    LICENSES,
-}
+import io.appfactory.kerfcraft.ui.LegalDocumentType
 
 @Composable
 fun LegalDocumentDialog(

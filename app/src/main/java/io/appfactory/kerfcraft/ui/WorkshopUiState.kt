@@ -49,6 +49,12 @@ enum class WorkshopModalRoute {
     SUBSCRIPTION,
 }
 
+enum class LegalDocumentType {
+    PRIVACY,
+    TERMS,
+    LICENSES,
+}
+
 enum class LumberSubTab(val label: String) {
     BOARD_FOOT("Board-Foot"),
     FRACTIONS("1/16\" ↔ mm"),

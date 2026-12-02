@@ -19,6 +19,7 @@ import io.appfactory.kerfcraft.platform.ActiveCutListWidget
 import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
+import io.appfactory.kerfcraft.platform.EntitlementSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +31,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private data class LocalUiOverrides(
+internal data class LocalUiOverrides(
     val selectedSheetIndex: Int = 0,
     val selectedPlacedPart: PlacedPart? = null,
     val completedCutStepIds: Set<String> = emptySet(),
@@ -60,6 +61,14 @@ private data class AccountSnapshot(
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
     private val overrides = MutableStateFlow(LocalUiOverrides())
+    private val accountExportHandler =
+        WorkshopAccountExportHandler(
+            deps = deps,
+            scope = viewModelScope,
+            overrides = overrides,
+            stateProvider = { uiState.value },
+            refreshWidget = ::refreshWidgetSafe,
+        )
 
     init {
         viewModelScope.launch {
@@ -120,7 +129,7 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
         core: CoreSnapshot,
         prefs: WorkshopPreferences,
         tier: AppTier,
-        source: io.appfactory.kerfcraft.platform.EntitlementSource,
+        source: EntitlementSource,
         accSnap: AccountSnapshot,
     ): WorkshopUiState {
         val ov = accSnap.overrides
@@ -208,7 +217,7 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
             is WorkshopAction.ExportBackupJson,
             is WorkshopAction.ImportBackupJson,
             is WorkshopAction.ClearExportCache,
-            -> handleExportAction(action)
+            -> accountExportHandler.handleExportAction(action)
 
             is WorkshopAction.ShowMessage -> postMessage(action.message)
 
@@ -222,7 +231,7 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
             WorkshopAction.DismissReauthPrompt,
             WorkshopAction.ClearAuthFeedback,
             WorkshopAction.SignOut,
-            -> handleAuthAction(action)
+            -> accountExportHandler.handleAuthAction(action)
 
             WorkshopAction.ClearStatusMessage -> overrides.update { it.copy(statusMessage = null) }
         }
@@ -439,163 +448,6 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
         }
     }
 
-    private fun handleAuthAction(action: WorkshopAction) {
-        when (action) {
-            is WorkshopAction.SignIn -> runAuthRequest { deps.accountAuthRepository.signIn(action.activity) }
-            is WorkshopAction.SignInWithEmail ->
-                runAuthRequest { deps.accountAuthRepository.signInWithEmail(action.email, action.password) }
-            is WorkshopAction.SignUpWithEmail ->
-                runAuthRequest {
-                    deps.accountAuthRepository.signUpWithEmail(action.displayName, action.email, action.password)
-                }
-            is WorkshopAction.SendPasswordReset ->
-                viewModelScope.launch {
-                    overrides.update { it.copy(isAuthBusy = true, authError = null) }
-                    deps.accountAuthRepository.sendPasswordReset(action.email)
-                        .onSuccess {
-                            overrides.update { it.copy(isAuthBusy = false) }
-                            postMessage("Password reset instructions sent if an account exists.")
-                        }.onFailure { err ->
-                            overrides.update {
-                                it.copy(
-                                    isAuthBusy = false,
-                                    authError = err.message ?: "Could not send password reset email.",
-                                )
-                            }
-                        }
-                }
-            WorkshopAction.SyncNow -> syncWorkshopToCloud()
-            WorkshopAction.RestoreFromCloud -> restoreWorkshopFromCloud()
-            is WorkshopAction.DeleteAccount -> performDeleteAccount(action)
-            WorkshopAction.DismissReauthPrompt -> overrides.update { it.copy(pendingReauthForDelete = null) }
-            WorkshopAction.ClearAuthFeedback -> overrides.update { it.copy(authError = null) }
-            WorkshopAction.SignOut ->
-                viewModelScope.launch {
-                    deps.accountAuthRepository.signOut()
-                    overrides.update { it.copy(pendingReauthForDelete = null, authError = null) }
-                    postMessage("Signed out. Your local projects remain safe on-device.")
-                }
-            else -> Unit
-        }
-    }
-
-    private fun runAuthRequest(block: suspend () -> Result<AccountState.SignedIn>) {
-        viewModelScope.launch {
-            overrides.update { it.copy(isAuthBusy = true, authError = null) }
-            block()
-                .onSuccess { signedIn ->
-                    overrides.update {
-                        it.copy(
-                            isAuthBusy = false,
-                            authError = null,
-                            authSuccessTick = it.authSuccessTick + 1,
-                            statusMessage = "Signed in as ${signedIn.displayName}",
-                        )
-                    }
-                }.onFailure { err ->
-                    overrides.update {
-                        it.copy(
-                            isAuthBusy = false,
-                            authError = err.message ?: "Sign-in cancelled or unavailable.",
-                        )
-                    }
-                }
-        }
-    }
-
-    private fun syncWorkshopToCloud() {
-        viewModelScope.launch {
-            overrides.update { it.copy(isAuthBusy = true) }
-            runCatching {
-                val payload = deps.repository.exportBackupPayload()
-                val json = deps.exporter.encodeBackupJson(payload)
-                val prefs = uiState.value.preferences
-                val prefsMap = mapOf(
-                    "unitSystem" to prefs.unitSystem.name,
-                    "themeMode" to prefs.themeMode.name,
-                    "dynamicColor" to prefs.dynamicColor,
-                    "hapticsEnabled" to prefs.hapticsEnabled,
-                    "defaultKerfMm" to prefs.defaultKerfMm,
-                    "defaultEdgeTrimMm" to prefs.defaultEdgeTrimMm,
-                    "defaultGrainLock" to prefs.defaultGrainLock.name,
-                    "useOffcutsFirst" to prefs.useOffcutsFirst,
-                )
-                deps.accountAuthRepository.syncBackup(json, payload.totalItemCount, prefsMap).getOrThrow()
-            }.onSuccess {
-                overrides.update { it.copy(isAuthBusy = false) }
-                postMessage("Workshop backup synced to cloud.")
-            }.onFailure { err ->
-                overrides.update { it.copy(isAuthBusy = false) }
-                postMessage(err.message ?: "Cloud sync unavailable.")
-            }
-        }
-    }
-
-    private fun restoreWorkshopFromCloud() {
-        viewModelScope.launch {
-            overrides.update { it.copy(isAuthBusy = true) }
-            runCatching {
-                val restored = deps.accountAuthRepository.restoreBackup().getOrThrow()
-                if (restored.preferencesMap.isNotEmpty()) {
-                    deps.preferencesRepository.applyCloudPreferences(restored.preferencesMap)
-                }
-                val raw = restored.payloadJson
-                if (!raw.isNullOrBlank()) {
-                    val payload = deps.exporter.decodeBackupJson(raw)
-                    val firstId = deps.repository.restoreBackupPayload(payload)
-                    if (firstId != null) deps.preferencesRepository.setActiveProjectId(firstId)
-                    payload.projects.size
-                } else {
-                    0
-                }
-            }.onSuccess { projectCount ->
-                overrides.update { it.copy(isAuthBusy = false, selectedSheetIndex = 0, selectedPlacedPart = null) }
-                refreshWidgetSafe()
-                val msg =
-                    if (projectCount > 0) {
-                        "Restored $projectCount project(s) from cloud."
-                    } else {
-                        "No cloud backup found yet."
-                    }
-                postMessage(msg)
-            }.onFailure { err ->
-                overrides.update { it.copy(isAuthBusy = false) }
-                postMessage(err.message ?: "Could not restore cloud backup.")
-            }
-        }
-    }
-
-    private fun performDeleteAccount(action: WorkshopAction.DeleteAccount) {
-        viewModelScope.launch {
-            overrides.update { it.copy(isAuthBusy = true, authError = null) }
-            when (val res = deps.accountAuthRepository.deleteAccount(action.reauthPassword, action.activity)) {
-                DeleteAccountResult.Success ->
-                    overrides.update {
-                        it.copy(
-                            isAuthBusy = false,
-                            pendingReauthForDelete = null,
-                            statusMessage = "Account and cloud backups permanently deleted.",
-                        )
-                    }
-                is DeleteAccountResult.RequiresRecentLogin ->
-                    overrides.update {
-                        it.copy(
-                            isAuthBusy = false,
-                            pendingReauthForDelete = res,
-                        )
-                    }
-                is DeleteAccountResult.Failure ->
-                    overrides.update {
-                        it.copy(
-                            isAuthBusy = false,
-                            pendingReauthForDelete = null,
-                            statusMessage = res.message,
-                        )
-                    }
-            }
-        }
-    }
-
     private fun runAiAdvisor() {
         val state = uiState.value
         val project = state.activeProject
@@ -620,79 +472,6 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                     )
                 }
             }
-        }
-    }
-
-    private fun handleExportAction(action: WorkshopAction) {
-        val state = uiState.value
-        viewModelScope.launch {
-            runCatching {
-                when (action) {
-                    is WorkshopAction.ExportBackupJson -> {
-                        val payload = deps.repository.exportBackupPayload()
-                        val file = deps.exporter.exportBackupJsonFile(action.context, payload)
-                        deps.exporter.shareFile(action.context, file, "application/json", "Backup KerfCraft Data")
-                        postMessage("Exported local backup (${payload.projects.size} projects)")
-                    }
-                    is WorkshopAction.ImportBackupJson -> {
-                        val payload = deps.exporter.decodeBackupJson(action.rawJson)
-                        val firstId = deps.repository.restoreBackupPayload(payload)
-                        if (firstId != null) {
-                            deps.preferencesRepository.setActiveProjectId(firstId)
-                            overrides.update { it.copy(selectedSheetIndex = 0, selectedPlacedPart = null) }
-                            refreshWidgetSafe()
-                            postMessage("Restored ${payload.projects.size} project(s) from backup")
-                        } else {
-                            postMessage("Backup file did not contain any cut projects")
-                        }
-                    }
-                    is WorkshopAction.ClearExportCache -> {
-                        val removed = deps.exporter.clearExportCache(action.context)
-                        postMessage("Cleared $removed cached export file(s)")
-                    }
-                    else -> handleProjectFileExport(action, state)
-                }
-            }.onFailure { postMessage("Could not complete file action. Check file format and storage.") }
-        }
-    }
-
-    private suspend fun handleProjectFileExport(action: WorkshopAction, state: WorkshopUiState) {
-        val project = state.activeProject ?: return
-        val plan = state.plan ?: return
-        val unit = state.preferences.unitSystem
-        when (action) {
-            is WorkshopAction.ExportText -> {
-                val file = deps.exporter.exportTextFile(action.context, project, state.parts, plan, unit)
-                deps.exporter.shareFile(action.context, file, "text/plain", "Share Cut List (TXT)")
-                postMessage("Exported ${file.name}")
-            }
-            is WorkshopAction.ExportCsv -> {
-                val file = deps.exporter.exportCsvFile(action.context, project, state.parts, unit)
-                deps.exporter.shareFile(action.context, file, "text/csv", "Share Cut List (CSV)")
-                postMessage("Exported ${file.name}")
-            }
-            is WorkshopAction.ExportPdf -> {
-                if (!state.isPro) {
-                    postMessage("Blueprint PDF export requires Pro Workshop")
-                } else if (plan.sheets.isEmpty()) {
-                    postMessage("Add at least one part before exporting PDF")
-                } else {
-                    val file = deps.exporter.exportBlueprintPdf(action.context, project, plan, unit)
-                    deps.exporter.shareFile(action.context, file, "application/pdf", "Share Blueprint PDF")
-                    postMessage("Exported ${file.name}")
-                }
-            }
-            is WorkshopAction.ExportPng -> {
-                val sheet = plan.sheets.getOrNull(state.selectedSheetIndex)
-                if (!state.isPro) {
-                    postMessage("High-Res PNG export requires Pro Workshop")
-                } else if (sheet != null) {
-                    val file = deps.exporter.exportCutMapPng(action.context, project, sheet, unit)
-                    deps.exporter.shareFile(action.context, file, "image/png", "Share Sheet PNG")
-                    postMessage("Exported ${file.name}")
-                }
-            }
-            else -> Unit
         }
     }
 

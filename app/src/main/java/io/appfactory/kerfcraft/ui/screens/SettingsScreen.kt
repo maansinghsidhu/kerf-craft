@@ -75,13 +75,13 @@ import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.CloudSyncStatus
 import io.appfactory.kerfcraft.platform.DistributionInfo
+import io.appfactory.kerfcraft.ui.LegalDocumentType
 import io.appfactory.kerfcraft.ui.WorkshopAction
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.ClearCacheConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.DeleteAccountStepOneDialog
 import io.appfactory.kerfcraft.ui.components.DeleteAccountStepTwoDialog
 import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
-import io.appfactory.kerfcraft.ui.components.LegalDocumentType
 import io.appfactory.kerfcraft.ui.components.LogoutConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.ReauthenticateForDeleteDialog
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
@@ -113,6 +113,49 @@ fun SettingsScreen(
             if (uri != null) handleBackupImportUri(context, uri, onAction)
         }
 
+    SettingsLazyList(
+        state = state,
+        context = context,
+        onAction = onAction,
+        onOpenAuth = onOpenAuth,
+        onOpenSubscription = onOpenSubscription,
+        onRequestLogout = { showLogoutDialog = true },
+        onRequestDelete = { deleteStep = 1 },
+        onRequestClearCache = { showClearCacheDialog = true },
+        onLaunchImport = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+        onOpenLegal = { legalDoc = it },
+        modifier = modifier,
+    )
+
+    SettingsDialogsHost(
+        state = state,
+        context = context,
+        showLogoutDialog = showLogoutDialog,
+        deleteStep = deleteStep,
+        showClearCacheDialog = showClearCacheDialog,
+        legalDoc = legalDoc,
+        onDismissLogout = { showLogoutDialog = false },
+        onSetDeleteStep = { deleteStep = it },
+        onDismissClearCache = { showClearCacheDialog = false },
+        onDismissLegal = { legalDoc = null },
+        onAction = onAction,
+    )
+}
+
+@Composable
+private fun SettingsLazyList(
+    state: WorkshopUiState,
+    context: Context,
+    onAction: (WorkshopAction) -> Unit,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onLaunchImport: () -> Unit,
+    onOpenLegal: (LegalDocumentType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("settings_screen"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -124,10 +167,10 @@ fun SettingsScreen(
                 onOpenAuth = onOpenAuth,
                 onSyncNow = { onAction(WorkshopAction.SyncNow) },
                 onRestoreCloud = { onAction(WorkshopAction.RestoreFromCloud) },
-                onRequestLogout = { showLogoutDialog = true },
-                onRequestDelete = { deleteStep = 1 },
+                onRequestLogout = onRequestLogout,
+                onRequestDelete = onRequestDelete,
                 onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
-                onImportJson = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                onImportJson = onLaunchImport,
             )
         }
         item(key = "subscription_card") {
@@ -153,14 +196,14 @@ fun SettingsScreen(
         item(key = "data_privacy_card") {
             DataPrivacyCard(
                 onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
-                onImportJson = { importLauncher.launch(arrayOf("application/json", "text/*")) },
-                onClearCache = { showClearCacheDialog = true },
-                onOpenPrivacy = { legalDoc = LegalDocumentType.PRIVACY },
-                onOpenTerms = { legalDoc = LegalDocumentType.TERMS },
+                onImportJson = onLaunchImport,
+                onClearCache = onRequestClearCache,
+                onOpenPrivacy = { onOpenLegal(LegalDocumentType.PRIVACY) },
+                onOpenTerms = { onOpenLegal(LegalDocumentType.TERMS) },
             )
         }
         item(key = "about_growth_card") {
-            AboutAndGrowthCard(context = context, onOpenLicenses = { legalDoc = LegalDocumentType.LICENSES })
+            AboutAndGrowthCard(context = context, onOpenLicenses = { onOpenLegal(LegalDocumentType.LICENSES) })
         }
         item(key = "developer_preview_card") {
             DeveloperPreviewSection(
@@ -170,20 +213,6 @@ fun SettingsScreen(
         }
         item(key = "settings_spacer") { Spacer(Modifier.height(16.dp)) }
     }
-
-    SettingsDialogsHost(
-        state = state,
-        context = context,
-        showLogoutDialog = showLogoutDialog,
-        deleteStep = deleteStep,
-        showClearCacheDialog = showClearCacheDialog,
-        legalDoc = legalDoc,
-        onDismissLogout = { showLogoutDialog = false },
-        onSetDeleteStep = { deleteStep = it },
-        onDismissClearCache = { showClearCacheDialog = false },
-        onDismissLegal = { legalDoc = null },
-        onAction = onAction,
-    )
 }
 
 private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (WorkshopAction) -> Unit) {

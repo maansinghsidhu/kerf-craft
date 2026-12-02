@@ -115,28 +115,6 @@ class CutListExporter {
         file
     }
 
-    fun encodeBackupJson(payload: WorkshopBackupPayload): String = backupJson.encodeToString(payload)
-
-    fun decodeBackupJson(rawJson: String): WorkshopBackupPayload = backupJson.decodeFromString(rawJson)
-
-    suspend fun exportBackupJsonFile(context: Context, payload: WorkshopBackupPayload): File =
-        withContext(Dispatchers.IO) {
-            val file = File(exportsDir(context), "kerfcraft_workshop_backup.json")
-            file.writeText(encodeBackupJson(payload))
-            file
-        }
-
-    suspend fun clearExportCache(context: Context): Int = withContext(Dispatchers.IO) {
-        val dir = File(context.filesDir, "exports")
-        if (!dir.exists()) return@withContext 0
-        val files = dir.listFiles().orEmpty()
-        var deleted = 0
-        files.forEach { file ->
-            if (file.isFile && file.delete()) deleted++
-        }
-        deleted
-    }
-
     suspend fun exportCutMapPng(
         context: Context,
         project: CutProject,
@@ -326,13 +304,40 @@ class CutListExporter {
     }
 
     private fun exportsDir(context: Context): File = File(context.filesDir, "exports").apply { mkdirs() }
+}
 
-    private val backupJson =
-        Json {
-            prettyPrint = false
-            ignoreUnknownKeys = true
-            encodeDefaults = true
-        }
+private val sharedBackupJson =
+    Json {
+        prettyPrint = false
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+fun CutListExporter.encodeBackupJson(payload: WorkshopBackupPayload): String =
+    sharedBackupJson.encodeToString(payload)
+
+fun CutListExporter.decodeBackupJson(rawJson: String): WorkshopBackupPayload =
+    sharedBackupJson.decodeFromString(rawJson)
+
+suspend fun CutListExporter.exportBackupJsonFile(context: Context, payload: WorkshopBackupPayload): File =
+    withContext(Dispatchers.IO) {
+        val dir = File(context.filesDir, "exports").apply { mkdirs() }
+        val file = File(dir, "kerfcraft_workshop_backup.json")
+        file.writeText(encodeBackupJson(payload))
+        file
+    }
+
+suspend fun CutListExporter.clearExportCache(
+    @Suppress("UNUSED_RECEIVER") context: Context,
+): Int = withContext(Dispatchers.IO) {
+    val dir = File(context.filesDir, "exports")
+    if (!dir.exists()) return@withContext 0
+    val files = dir.listFiles().orEmpty()
+    var deleted = 0
+    files.forEach { file ->
+        if (file.isFile && file.delete()) deleted++
+    }
+    deleted
 }
 
 private fun slugifyFileName(name: String): String = name

@@ -137,24 +137,21 @@ private class FakeAccountAuthRepository(
         Result.success(CloudRestoreData(savedBackupJson))
 
     override suspend fun deleteAccount(reauthPassword: String?, activity: Activity?): DeleteAccountResult {
-        val current =
-            _accountState.value as? AccountState.SignedIn
-            ?: return DeleteAccountResult.Failure("No signed-in account.")
-        if (reauthPassword != null) {
-            reauthAttempts++
+        val current = _accountState.value as? AccountState.SignedIn
+        if (reauthPassword != null) reauthAttempts++
+        return when {
+            current == null -> DeleteAccountResult.Failure("No signed-in account.")
+            requireReauth && reauthPassword != "secret123" ->
+                DeleteAccountResult.RequiresRecentLogin(requiresPassword = true, email = current.email)
+            else -> {
+                cloudDataDeletedCount++
+                savedBackupJson = null
+                authUserDeletedCount++
+                _accountState.value = AccountState.SignedOut
+                _syncState.value = CloudSyncState()
+                DeleteAccountResult.Success
+            }
         }
-        if (requireReauth && reauthPassword != "secret123") {
-            return DeleteAccountResult.RequiresRecentLogin(
-                requiresPassword = true,
-                email = current.email,
-            )
-        }
-        cloudDataDeletedCount++
-        savedBackupJson = null
-        authUserDeletedCount++
-        _accountState.value = AccountState.SignedOut
-        _syncState.value = CloudSyncState()
-        return DeleteAccountResult.Success
     }
 
     override suspend fun signOut() {

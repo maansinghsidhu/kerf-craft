@@ -35,104 +35,106 @@ data class WorkshopPreferences(
 
 private val Context.workshopPrefsDataStore by preferencesDataStore(name = "kerf_craft_prefs")
 
-class WorkshopPreferencesRepository(private val dataStore: DataStore<Preferences>) {
-    constructor(context: Context) : this(context.workshopPrefsDataStore)
+internal object WorkshopPrefKeys {
+    val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
+    val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+    val DEFAULT_KERF_MM = doublePreferencesKey("default_kerf_mm")
+    val DEFAULT_TRIM_MM = doublePreferencesKey("default_trim_mm")
+    val DEFAULT_GRAIN = stringPreferencesKey("default_grain")
+    val USE_OFFCUTS_FIRST = booleanPreferencesKey("use_offcuts_first")
+    val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+    val ACTIVE_PROJECT_ID = longPreferencesKey("active_project_id")
+    val ONBOARDING_DISMISSED = booleanPreferencesKey("onboarding_dismissed")
+}
 
-    private object Keys {
-        val UNIT_SYSTEM = stringPreferencesKey("unit_system")
-        val THEME_MODE = stringPreferencesKey("theme_mode")
-        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-        val DEFAULT_KERF_MM = doublePreferencesKey("default_kerf_mm")
-        val DEFAULT_TRIM_MM = doublePreferencesKey("default_trim_mm")
-        val DEFAULT_GRAIN = stringPreferencesKey("default_grain")
-        val USE_OFFCUTS_FIRST = booleanPreferencesKey("use_offcuts_first")
-        val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
-        val ACTIVE_PROJECT_ID = longPreferencesKey("active_project_id")
-        val ONBOARDING_DISMISSED = booleanPreferencesKey("onboarding_dismissed")
-    }
+class WorkshopPreferencesRepository(internal val dataStore: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.workshopPrefsDataStore)
 
     val preferences: Flow<WorkshopPreferences> =
         dataStore.data.map { prefs ->
             WorkshopPreferences(
                 unitSystem =
-                runCatching { UnitSystem.valueOf(prefs[Keys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
+                runCatching { UnitSystem.valueOf(prefs[WorkshopPrefKeys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
                     .getOrDefault(UnitSystem.IMPERIAL),
                 themeMode =
-                runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
+                runCatching { ThemeMode.valueOf(prefs[WorkshopPrefKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
                     .getOrDefault(ThemeMode.SYSTEM),
-                dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
-                defaultKerfMm = prefs[Keys.DEFAULT_KERF_MM] ?: 3.175,
-                defaultEdgeTrimMm = prefs[Keys.DEFAULT_TRIM_MM] ?: 6.35,
+                dynamicColor = prefs[WorkshopPrefKeys.DYNAMIC_COLOR] ?: false,
+                defaultKerfMm = prefs[WorkshopPrefKeys.DEFAULT_KERF_MM] ?: 3.175,
+                defaultEdgeTrimMm = prefs[WorkshopPrefKeys.DEFAULT_TRIM_MM] ?: 6.35,
                 defaultGrainLock =
-                runCatching { GrainDirection.valueOf(prefs[Keys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
+                runCatching { GrainDirection.valueOf(prefs[WorkshopPrefKeys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
                     .getOrDefault(GrainDirection.NONE),
-                useOffcutsFirst = prefs[Keys.USE_OFFCUTS_FIRST] ?: false,
-                hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
-                activeProjectId = prefs[Keys.ACTIVE_PROJECT_ID] ?: 1L,
-                onboardingDismissed = prefs[Keys.ONBOARDING_DISMISSED] ?: false,
+                useOffcutsFirst = prefs[WorkshopPrefKeys.USE_OFFCUTS_FIRST] ?: false,
+                hapticsEnabled = prefs[WorkshopPrefKeys.HAPTICS_ENABLED] ?: true,
+                activeProjectId = prefs[WorkshopPrefKeys.ACTIVE_PROJECT_ID] ?: 1L,
+                onboardingDismissed = prefs[WorkshopPrefKeys.ONBOARDING_DISMISSED] ?: false,
             )
         }
 
     suspend fun setUnitSystem(unitSystem: UnitSystem) {
-        dataStore.edit { it[Keys.UNIT_SYSTEM] = unitSystem.name }
+        dataStore.edit { it[WorkshopPrefKeys.UNIT_SYSTEM] = unitSystem.name }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
-        dataStore.edit { it[Keys.THEME_MODE] = mode.name }
+        dataStore.edit { it[WorkshopPrefKeys.THEME_MODE] = mode.name }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
-        dataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
+        dataStore.edit { it[WorkshopPrefKeys.DYNAMIC_COLOR] = enabled }
     }
 
     suspend fun setDefaultKerfMm(kerfMm: Double) {
-        dataStore.edit { it[Keys.DEFAULT_KERF_MM] = kerfMm.coerceIn(0.0, 12.7) }
+        dataStore.edit { it[WorkshopPrefKeys.DEFAULT_KERF_MM] = kerfMm.coerceIn(0.0, 12.7) }
     }
 
     suspend fun setDefaultEdgeTrimMm(trimMm: Double) {
-        dataStore.edit { it[Keys.DEFAULT_TRIM_MM] = trimMm.coerceIn(0.0, 50.0) }
+        dataStore.edit { it[WorkshopPrefKeys.DEFAULT_TRIM_MM] = trimMm.coerceIn(0.0, 50.0) }
     }
 
     suspend fun setDefaultGrainLock(grain: GrainDirection) {
-        dataStore.edit { it[Keys.DEFAULT_GRAIN] = grain.name }
+        dataStore.edit { it[WorkshopPrefKeys.DEFAULT_GRAIN] = grain.name }
     }
 
     suspend fun setUseOffcutsFirst(enabled: Boolean) {
-        dataStore.edit { it[Keys.USE_OFFCUTS_FIRST] = enabled }
+        dataStore.edit { it[WorkshopPrefKeys.USE_OFFCUTS_FIRST] = enabled }
     }
 
     suspend fun setHapticsEnabled(enabled: Boolean) {
-        dataStore.edit { it[Keys.HAPTICS_ENABLED] = enabled }
+        dataStore.edit { it[WorkshopPrefKeys.HAPTICS_ENABLED] = enabled }
     }
 
     suspend fun setActiveProjectId(projectId: Long) {
-        dataStore.edit { it[Keys.ACTIVE_PROJECT_ID] = projectId }
+        dataStore.edit { it[WorkshopPrefKeys.ACTIVE_PROJECT_ID] = projectId }
     }
 
     suspend fun dismissOnboarding() {
-        dataStore.edit { it[Keys.ONBOARDING_DISMISSED] = true }
+        dataStore.edit { it[WorkshopPrefKeys.ONBOARDING_DISMISSED] = true }
     }
+}
 
-    suspend fun applyCloudPreferences(map: Map<String, String>) {
-        dataStore.edit { prefs ->
-            map["unitSystem"]?.let { raw ->
-                runCatching { UnitSystem.valueOf(raw) }.getOrNull()?.let { prefs[Keys.UNIT_SYSTEM] = it.name }
-            }
-            map["themeMode"]?.let { raw ->
-                runCatching { ThemeMode.valueOf(raw) }.getOrNull()?.let { prefs[Keys.THEME_MODE] = it.name }
-            }
-            map["dynamicColor"]?.toBooleanStrictOrNull()?.let { prefs[Keys.DYNAMIC_COLOR] = it }
-            map["hapticsEnabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.HAPTICS_ENABLED] = it }
-            map["useOffcutsFirst"]?.toBooleanStrictOrNull()?.let { prefs[Keys.USE_OFFCUTS_FIRST] = it }
-            map["defaultKerfMm"]?.toDoubleOrNull()?.let {
-                if (it.isFinite()) prefs[Keys.DEFAULT_KERF_MM] = it.coerceIn(0.0, 12.7)
-            }
-            map["defaultEdgeTrimMm"]?.toDoubleOrNull()?.let {
-                if (it.isFinite()) prefs[Keys.DEFAULT_TRIM_MM] = it.coerceIn(0.0, 50.0)
-            }
-            map["defaultGrainLock"]?.let { raw ->
-                runCatching { GrainDirection.valueOf(raw) }.getOrNull()?.let { prefs[Keys.DEFAULT_GRAIN] = it.name }
-            }
+suspend fun WorkshopPreferencesRepository.applyCloudPreferences(map: Map<String, String>) {
+    dataStore.edit { prefs ->
+        map["unitSystem"]?.let { raw ->
+            runCatching { UnitSystem.valueOf(raw) }.getOrNull()?.let { prefs[WorkshopPrefKeys.UNIT_SYSTEM] = it.name }
+        }
+        map["themeMode"]?.let { raw ->
+            runCatching { ThemeMode.valueOf(raw) }.getOrNull()?.let { prefs[WorkshopPrefKeys.THEME_MODE] = it.name }
+        }
+        map["dynamicColor"]?.toBooleanStrictOrNull()?.let { prefs[WorkshopPrefKeys.DYNAMIC_COLOR] = it }
+        map["hapticsEnabled"]?.toBooleanStrictOrNull()?.let { prefs[WorkshopPrefKeys.HAPTICS_ENABLED] = it }
+        map["useOffcutsFirst"]?.toBooleanStrictOrNull()?.let { prefs[WorkshopPrefKeys.USE_OFFCUTS_FIRST] = it }
+        map["defaultKerfMm"]?.toDoubleOrNull()?.let {
+            if (it.isFinite()) prefs[WorkshopPrefKeys.DEFAULT_KERF_MM] = it.coerceIn(0.0, 12.7)
+        }
+        map["defaultEdgeTrimMm"]?.toDoubleOrNull()?.let {
+            if (it.isFinite()) prefs[WorkshopPrefKeys.DEFAULT_TRIM_MM] = it.coerceIn(0.0, 50.0)
+        }
+        map["defaultGrainLock"]?.let { raw ->
+            runCatching { GrainDirection.valueOf(raw) }
+                .getOrNull()
+                ?.let { prefs[WorkshopPrefKeys.DEFAULT_GRAIN] = it.name }
         }
     }
 }
