@@ -64,8 +64,9 @@ class WorkshopPreferencesRepository(internal val dataStore: DataStore<Preference
                 defaultKerfMm = prefs[WorkshopPrefKeys.DEFAULT_KERF_MM] ?: 3.175,
                 defaultEdgeTrimMm = prefs[WorkshopPrefKeys.DEFAULT_TRIM_MM] ?: 6.35,
                 defaultGrainLock =
-                runCatching { GrainDirection.valueOf(prefs[WorkshopPrefKeys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name) }
-                    .getOrDefault(GrainDirection.NONE),
+                runCatching {
+                    GrainDirection.valueOf(prefs[WorkshopPrefKeys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name)
+                }.getOrDefault(GrainDirection.NONE),
                 useOffcutsFirst = prefs[WorkshopPrefKeys.USE_OFFCUTS_FIRST] ?: false,
                 hapticsEnabled = prefs[WorkshopPrefKeys.HAPTICS_ENABLED] ?: true,
                 activeProjectId = prefs[WorkshopPrefKeys.ACTIVE_PROJECT_ID] ?: 1L,
