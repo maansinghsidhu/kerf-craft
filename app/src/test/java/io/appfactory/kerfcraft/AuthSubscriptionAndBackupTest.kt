@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,21 +12,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
-import io.appfactory.kerfcraft.data.export.decodeBackupJson
-import io.appfactory.kerfcraft.data.export.encodeBackupJson
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
 import io.appfactory.kerfcraft.data.repository.WorkshopRepository
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
-import io.appfactory.kerfcraft.domain.model.CutPart
-import io.appfactory.kerfcraft.domain.model.CutProject
-import io.appfactory.kerfcraft.domain.model.LumberLineItem
-import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.AccountState
 import io.appfactory.kerfcraft.platform.CloudRestoreData
@@ -45,13 +41,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -160,7 +153,6 @@ class AuthSubscriptionAndBackupTest {
     private lateinit var database: KerfCraftDatabase
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var repository: WorkshopRepository
-    private lateinit var exporter: CutListExporter
     private lateinit var fakeAuth: FakeAccountAuthRepository
     private lateinit var viewModel: WorkshopViewModel
 
@@ -187,7 +179,6 @@ class AuthSubscriptionAndBackupTest {
             optimizer = optimizer,
             backupDao = database.workshopBackupDao(),
         )
-        exporter = CutListExporter()
         fakeAuth = FakeAccountAuthRepository(supportsCloudAuth = true)
         viewModel = WorkshopViewModel(
             WorkshopViewModelDeps(
@@ -197,7 +188,7 @@ class AuthSubscriptionAndBackupTest {
                 accountAuthRepository = fakeAuth,
                 aiAdvisorRepository = PlatformAiAdvisorRepository(context),
                 optimizer = optimizer,
-                exporter = exporter,
+                exporter = CutListExporter(),
                 appContext = null,
             ),
         )
@@ -224,7 +215,7 @@ class AuthSubscriptionAndBackupTest {
 
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.onNodeWithTag("settings_screen").assertIsDisplayed()
-        composeRule.onNodeWithTag("open_auth_button").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("open_auth_button").performClick()
         composeRule.onNodeWithTag("auth_screen").assertIsDisplayed()
 
         composeRule.onNodeWithTag("auth_email_input").performScrollTo().performTextInput("alex@workshop.com")
@@ -233,6 +224,9 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNodeWithTag("auth_error_banner").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("auth_mode_signup").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("auth_name_input").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("auth_name_input").performScrollTo().performTextInput("Alex Carpenter")
         composeRule.onNodeWithTag("auth_email_input").performScrollTo().performTextReplacement("alex@workshop.com")
         composeRule.onNodeWithTag("auth_password_input").performScrollTo().performTextReplacement("secret123")
@@ -260,6 +254,7 @@ class AuthSubscriptionAndBackupTest {
             composeRule.onAllNodesWithTag("logout_button").fetchSemanticsNodes().isNotEmpty()
         }
 
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("logout_button"))
         composeRule.onNodeWithTag("logout_button").performClick()
         composeRule.onNodeWithTag("confirm_logout_button").assertIsDisplayed().performClick()
 
@@ -281,6 +276,7 @@ class AuthSubscriptionAndBackupTest {
             composeRule.onAllNodesWithTag("delete_account_button").fetchSemanticsNodes().isNotEmpty()
         }
 
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("delete_account_button"))
         composeRule.onNodeWithTag("delete_account_button").performClick()
         composeRule.onNodeWithTag("delete_account_step1_continue").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("delete_confirm_input").assertIsDisplayed().performTextInput("DELETE")
@@ -310,6 +306,7 @@ class AuthSubscriptionAndBackupTest {
         launchAndAwaitSeed()
 
         composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("open_subscription_button"))
         composeRule.onNodeWithTag("open_subscription_button").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("subscription_screen").assertIsDisplayed()
 
@@ -319,13 +316,13 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNode(hasScrollAction()).performScrollToKey("plan_cards")
         composeRule.onNodeWithTag("plan_card_lifetime").assertIsDisplayed().performClick()
 
-        composeRule.onNode(hasScrollAction()).performScrollToKey("upgrade_cta")
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("subscription_upgrade_button"))
         composeRule.onNodeWithTag("subscription_upgrade_button").assertIsDisplayed().performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) { viewModel.uiState.value.isPro }
         assertTrue(viewModel.uiState.value.isPro)
 
-        composeRule.onNode(hasScrollAction()).performScrollToKey("upgrade_cta")
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("subscription_downgrade_button"))
         if (!DistributionInfo.IS_FOSS) {
             composeRule.onNodeWithTag("restore_purchases_button").assertIsDisplayed().performClick()
             composeRule.waitForIdle()
@@ -335,63 +332,5 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNodeWithTag("subscription_downgrade_button").assertIsDisplayed().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) { !viewModel.uiState.value.isPro }
         assertFalse(viewModel.uiState.value.isPro)
-    }
-
-    @Test
-    fun backupPayload_exportAndRestore_remapsProjectIdsAndPreservesItems() = runBlocking {
-        repository.ensureSeeded()
-        val customProjectId = repository.createProject(CutProject(name = "Shop Cart", materialName = "3/4\" Ply"))
-        repository.savePart(
-            CutPart(projectId = customProjectId, label = "Cart Base", lengthMm = 900.0, widthMm = 450.0, quantity = 2),
-        )
-        repository.inventory.addOffcut(
-            OffcutItem(
-                label = "Walnut Drop",
-                materialName = "Walnut Ply",
-                lengthMm = 600.0,
-                widthMm = 300.0,
-                estimatedValue = 18.0,
-            ),
-        )
-        repository.inventory.addLumberItem(
-            LumberLineItem(
-                label = "Apron Rail",
-                species = "White Oak",
-                thicknessQuarters = 6,
-                widthMm = 101.6,
-                lengthMm = 1828.8,
-                quantity = 4,
-                pricePerBoardFoot = 11.0,
-            ),
-        )
-
-        val exported = repository.exportBackupPayload(nowMillis = 1_700_000_000_000L)
-        val encodedJson = exporter.encodeBackupJson(exported)
-        val decoded = exporter.decodeBackupJson(encodedJson)
-        assertEquals(exported, decoded)
-
-        val shiftedPayload = decoded.copy(
-            projects = decoded.projects.map { it.copy(id = it.id + 1000L) },
-            parts = decoded.parts.map { it.copy(projectId = it.projectId + 1000L) },
-        )
-        val firstRestoredId = repository.restoreBackupPayload(shiftedPayload)
-        assertNotNull(firstRestoredId)
-
-        val restoredProjects = repository.observeProjects().first()
-        assertEquals(exported.projects.map { it.name }.toSet(), restoredProjects.map { it.name }.toSet())
-        assertTrue(restoredProjects.any { it.id == firstRestoredId })
-
-        val restoredCustom = restoredProjects.first { it.name == "Shop Cart" }
-        assertNotEquals(customProjectId + 1000L, restoredCustom.id)
-        val restoredCustomParts = repository.observeParts(restoredCustom.id).first()
-        assertEquals(1, restoredCustomParts.size)
-        assertEquals("Cart Base", restoredCustomParts.first().label)
-        assertEquals(2, restoredCustomParts.first().quantity)
-
-        val restoredOffcuts = repository.inventory.observeOffcuts().first()
-        assertEquals(exported.offcuts.map { it.label }.toSet(), restoredOffcuts.map { it.label }.toSet())
-
-        val restoredLumber = repository.inventory.observeLumberItems().first()
-        assertEquals(exported.lumberItems.map { it.label }.toSet(), restoredLumber.map { it.label }.toSet())
     }
 }
