@@ -217,11 +217,17 @@ private fun SettingsLazyList(
 private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (WorkshopAction) -> Unit) {
     val result = runCatching {
         val bytes = context.contentResolver.openInputStream(uri)?.use { stream ->
-            val buffer = stream.readNBytes(MAX_IMPORT_BYTES + 1)
-            if (buffer.size > MAX_IMPORT_BYTES) {
-                error("Backup file is larger than 2 MB.")
+            val output = java.io.ByteArrayOutputStream()
+            val chunk = ByteArray(DEFAULT_BUFFER_SIZE)
+            var count = stream.read(chunk)
+            while (count != -1) {
+                if (output.size() + count > MAX_IMPORT_BYTES) {
+                    error("Backup file is larger than 2 MB.")
+                }
+                output.write(chunk, 0, count)
+                count = stream.read(chunk)
             }
-            buffer
+            output.toByteArray()
         } ?: error("Unable to open selected file.")
         bytes.toString(Charsets.UTF_8)
     }
