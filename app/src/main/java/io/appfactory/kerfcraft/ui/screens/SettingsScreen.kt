@@ -216,11 +216,13 @@ private fun SettingsLazyList(
         item(key = "about_growth_card") {
             AboutAndGrowthCard(context = context, onOpenLicenses = { onOpenLegal(LegalDocumentType.LICENSES) })
         }
-        item(key = "developer_preview_card") {
-            DeveloperPreviewSection(
-                isPro = state.isPro,
-                onSetPreviewTier = { onAction(WorkshopAction.SetPreviewTier(it)) },
-            )
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+            item(key = "developer_preview_card") {
+                DeveloperPreviewSection(
+                    isPro = state.isPro,
+                    onSetPreviewTier = { onAction(WorkshopAction.SetPreviewTier(it)) },
+                )
+            }
         }
         item(key = "settings_spacer") { Spacer(Modifier.height(16.dp)) }
     }

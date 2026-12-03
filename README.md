@@ -1,7 +1,10 @@
 # KerfCraft (`io.appfactory.kerfcraft`)
 
+![KerfCraft Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
+[![Website](https://img.shields.io/badge/Website-Northfield%20Software-D94826?logo=google-chrome&logoColor=white)](https://maansinghsidhu.github.io/northfield-software-ltd/apps/kerf-craft.html)
 [![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-blue?logo=google-play)](https://play.google.com/store/apps/details?id=io.appfactory.kerfcraft)
 [![F-Droid](https://img.shields.io/badge/F-Droid-Ready-success?logo=f-droid)](https://f-droid.org)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-Available-orange?logo=android)](https://apt.izzysoft.de/packages/io.appfactory.kerfcraft)
@@ -9,6 +12,9 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 **KerfCraft** is a high-precision, offline 2D plywood and sheet-goods cut list optimizer designed for woodworkers, cabinet makers, and DIY carpenters. It calculates optimal panel layouts while accounting for saw blade kerf width, grain direction lock, and edge-trim margins.
+
+- **Official App Page:** [KerfCraft on Northfield Software](https://maansinghsidhu.github.io/northfield-software-ltd/apps/kerf-craft.html)
+- **Direct APK Downloads:** [GitHub Releases](https://github.com/maansinghsidhu/kerf-craft/releases)
 
 ---
 
