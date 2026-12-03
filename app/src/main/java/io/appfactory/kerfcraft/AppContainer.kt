@@ -10,9 +10,11 @@ import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
 import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.AiAdvisorRepository
 import io.appfactory.kerfcraft.platform.EntitlementRepository
+import io.appfactory.kerfcraft.platform.InAppReviewHelper
 import io.appfactory.kerfcraft.platform.LocalPreviewEntitlementRepository
 import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
 import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
+import io.appfactory.kerfcraft.platform.PlatformInAppReviewHelper
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -39,6 +41,9 @@ class AppContainer(context: Context) {
     }
     val aiAdvisorRepository: AiAdvisorRepository by lazy {
         PlatformAiAdvisorRepository(appContext)
+    }
+    val inAppReviewHelper: InAppReviewHelper by lazy {
+        PlatformInAppReviewHelper()
     }
     val exporter: CutListExporter by lazy { CutListExporter() }
 }
