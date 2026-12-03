@@ -40,10 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
 import io.appfactory.kerfcraft.domain.engine.BoardFootSummary
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
@@ -52,6 +55,7 @@ import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import io.appfactory.kerfcraft.ui.LumberSubTab
 import io.appfactory.kerfcraft.ui.WorkshopUiState
+import io.appfactory.kerfcraft.ui.components.localizedSpeciesName
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import io.appfactory.kerfcraft.ui.theme.MonoMetricStyle
 import java.util.Locale
@@ -79,7 +83,9 @@ fun LumberScreen(
                         onClick = { activeTab = tab },
                         shape = SegmentedButtonDefaults.itemShape(idx, LumberSubTab.entries.size),
                         modifier = Modifier.testTag("lumber_subtab_${tab.name.lowercase(Locale.US)}"),
-                        label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = {
+                            Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
                     )
                 }
             }
@@ -115,12 +121,12 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Gross Board-Feet",
+                    stringResource(R.string.lumber_gross_bf),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
                 Text(
-                    text = String.format(Locale.US, "%.2f BF", totals.grossBoardFeet),
+                    text = String.format(Locale.US, stringResource(R.string.lumber_bf_value), totals.grossBoardFeet),
                     style = MonoMetricStyle,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
@@ -129,7 +135,7 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    "Est. Lumber Cost",
+                    stringResource(R.string.lumber_est_cost),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
@@ -140,8 +146,9 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val weightFmt = stringResource(R.string.lumber_est_weight)
                 Text(
-                    text = String.format(Locale.US, "≈ %.0f lbs", totals.estimatedWeightLbs),
+                    text = String.format(Locale.US, weightFmt, totals.estimatedWeightLbs),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )
@@ -152,7 +159,9 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
 
 @Composable
 private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLineItem) -> Unit) {
-    var label by rememberSaveable { mutableStateOf("Tabletop Boards") }
+    val context = LocalContext.current
+    val initialLabel = stringResource(R.string.lumber_default_label)
+    var label by rememberSaveable { mutableStateOf(initialLabel) }
     var speciesIndex by rememberSaveable { mutableIntStateOf(0) }
     val species = BoardFootEngine.speciesPresets[speciesIndex.coerceIn(0, BoardFootEngine.speciesPresets.lastIndex)]
     var quarters by rememberSaveable { mutableIntStateOf(4) }
@@ -170,9 +179,10 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
     val lengthMm = DimensionFormatter.parseToMm(lengthText, unitSystem) ?: 0.0
     val parsedQty = qtyText.toIntOrNull()
     val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    val localizedSpecies = localizedSpeciesName(species.name)
     val previewItem =
         LumberLineItem(
-            label = label.ifBlank { "${species.name} Board" },
+            label = label.ifBlank { stringResource(R.string.lumber_species_board_fallback, localizedSpecies) },
             species = species.name,
             thicknessQuarters = quarters,
             widthMm = widthMm,
@@ -216,21 +226,22 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
             validationError = null
         },
         onAdd = {
-            validationError = validateBoardFootInputs(widthMm, lengthMm, parsedQty, parsedPrice)
+            validationError = validateBoardFootInputs(context, widthMm, lengthMm, parsedQty, parsedPrice)
             if (validationError == null) onAddItem(previewItem)
         },
     )
 }
 
 private fun validateBoardFootInputs(
+    context: android.content.Context,
     widthMm: Double,
     lengthMm: Double,
     parsedQty: Int?,
     parsedPrice: Double?,
 ): String? = when {
-    widthMm <= 0.0 || lengthMm <= 0.0 -> "Enter positive board width and length."
-    parsedQty == null || parsedQty <= 0 -> "Enter a quantity of 1 or more."
-    parsedPrice == null -> "Enter a valid price per board-foot."
+    widthMm <= 0.0 || lengthMm <= 0.0 -> context.getString(R.string.lumber_err_dimensions)
+    parsedQty == null || parsedQty <= 0 -> context.getString(R.string.lumber_err_qty)
+    parsedPrice == null -> context.getString(R.string.lumber_err_price)
     else -> null
 }
 
@@ -262,7 +273,7 @@ private fun BoardFootCalculatorBody(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Board-Foot Calculator",
+                text = stringResource(R.string.lumber_calc_title),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -310,7 +321,10 @@ private fun SpeciesAndQuarterSelectors(
             FilterChip(
                 selected = selectedSpecies == preset.name,
                 onClick = { onSelectSpecies(preset) },
-                label = { Text(preset.name, maxLines = 1) },
+                label = {
+                    val label = preset.labelRes?.let { stringResource(it) } ?: preset.name
+                    Text(label, maxLines = 1)
+                },
             )
         }
     }
@@ -319,7 +333,7 @@ private fun SpeciesAndQuarterSelectors(
             FilterChip(
                 selected = selectedQuarters == q,
                 onClick = { onSelectQuarters(q) },
-                label = { Text("$q/4", maxLines = 1) },
+                label = { Text(stringResource(R.string.lumber_quarter_chip, q), maxLines = 1) },
                 modifier = Modifier.testTag("quarter_chip_$q"),
             )
         }
@@ -340,10 +354,11 @@ private fun BoardFootInputFields(
     onQtyChange: (String) -> Unit,
     onPriceChange: (String) -> Unit,
 ) {
+    val unitShort = stringResource(unitSystem.shortLabelRes)
     OutlinedTextField(
         value = label,
         onValueChange = onLabelChange,
-        label = { Text("Line Item Label") },
+        label = { Text(stringResource(R.string.lumber_line_item_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("bf_label_input"),
     )
@@ -351,14 +366,14 @@ private fun BoardFootInputFields(
         OutlinedTextField(
             value = widthText,
             onValueChange = onWidthChange,
-            label = { Text("Width (${unitSystem.shortLabel})") },
+            label = { Text(stringResource(R.string.label_width_unit, unitShort)) },
             singleLine = true,
             modifier = Modifier.weight(1f).testTag("bf_width_input"),
         )
         OutlinedTextField(
             value = lengthText,
             onValueChange = onLengthChange,
-            label = { Text("Length (${unitSystem.shortLabel})") },
+            label = { Text(stringResource(R.string.label_length_unit, unitShort)) },
             singleLine = true,
             modifier = Modifier.weight(1f).testTag("bf_length_input"),
         )
@@ -367,7 +382,7 @@ private fun BoardFootInputFields(
         OutlinedTextField(
             value = qtyText,
             onValueChange = onQtyChange,
-            label = { Text("Qty") },
+            label = { Text(stringResource(R.string.lumber_qty_short)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -375,7 +390,7 @@ private fun BoardFootInputFields(
         OutlinedTextField(
             value = priceText,
             onValueChange = onPriceChange,
-            label = { Text("$/BF") },
+            label = { Text(stringResource(R.string.lumber_price_per_bf)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -395,7 +410,7 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
                 text =
                 String.format(
                     Locale.US,
-                    "%.2f BF net · %.2f BF (+15%% waste)",
+                    stringResource(R.string.lumber_preview_bf),
                     preview.netBoardFeet,
                     preview.grossBoardFeet,
                 ),
@@ -404,15 +419,16 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val formattedCost = DimensionFormatter.formatCurrency(preview.estimatedCost)
             Text(
-                text = "Line Total: ${DimensionFormatter.formatCurrency(preview.estimatedCost)}",
+                text = stringResource(R.string.lumber_line_total, formattedCost),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Button(onClick = onAdd, modifier = Modifier.testTag("bf_add_tally_button")) {
             Icon(Icons.Outlined.Add, contentDescription = null)
-            Text("Add", maxLines = 1)
+            Text(stringResource(R.string.action_add), maxLines = 1)
         }
     }
 }
@@ -421,6 +437,7 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
 private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelete: () -> Unit) {
     val summary = BoardFootEngine.calculateItem(item)
     val dimText = DimensionFormatter.formatPair(item.lengthMm, item.widthMm, unitSystem)
+    val speciesLabel = localizedSpeciesName(item.species)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -432,13 +449,19 @@ private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelet
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${item.label} (${item.species} ${item.thicknessQuarters}/4)",
+                    text =
+                    stringResource(
+                        R.string.lumber_tally_title,
+                        item.label,
+                        speciesLabel,
+                        item.thicknessQuarters,
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "$dimText ×${item.quantity}",
+                    text = stringResource(R.string.lumber_tally_dims, dimText, item.quantity),
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -447,7 +470,7 @@ private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelet
                     text =
                     String.format(
                         Locale.US,
-                        "%.2f BF gross · %s",
+                        stringResource(R.string.lumber_tally_summary),
                         summary.grossBoardFeet,
                         DimensionFormatter.formatCurrency(summary.estimatedCost),
                     ),
@@ -456,7 +479,10 @@ private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelet
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove ${item.label}")
+                Icon(
+                    Icons.Outlined.DeleteOutline,
+                    contentDescription = stringResource(R.string.cd_remove_lumber, item.label),
+                )
             }
         }
     }
@@ -476,7 +502,7 @@ private fun FractionConverterCard() {
     val (_, remNum, remDen) = DimensionFormatter.splitImperialSixteenths(parsedMm)
     val fractionRatio = if (remDen > 0) remNum.toFloat() / remDen.toFloat() else 0f
     val fieldLabel =
-        if (parseAsMetric) "Millimeters (e.g. 619)" else "Fractional Inches (e.g. 24 3/8)"
+        stringResource(if (parseAsMetric) R.string.fraction_label_mm else R.string.fraction_label_in)
 
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -485,7 +511,7 @@ private fun FractionConverterCard() {
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "1/16\" Fraction ↔ Metric mm",
+                text = stringResource(R.string.fraction_card_title),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -494,12 +520,24 @@ private fun FractionConverterCard() {
                 FilterChip(
                     selected = !parseAsMetric,
                     onClick = { parseAsMetric = false },
-                    label = { Text("Input Inches", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            stringResource(R.string.fraction_input_inches),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                 )
                 FilterChip(
                     selected = parseAsMetric,
                     onClick = { parseAsMetric = true },
-                    label = { Text("Input mm", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            stringResource(R.string.fraction_input_mm),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                 )
             }
             OutlinedTextField(
@@ -530,14 +568,21 @@ private fun FractionResultBox(parsedMm: Double) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                text = "Snap 1/16\": ${DimensionFormatter.formatDimension(parsedMm, UnitSystem.IMPERIAL)}",
+                text =
+                stringResource(
+                    R.string.fraction_snap_result,
+                    DimensionFormatter.formatDimension(parsedMm, UnitSystem.IMPERIAL),
+                ),
                 style = MonoMetricStyle,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
                 text =
-                "Decimal: ${formatDecimalInches(parsedMm)} · " +
-                    "Metric: ${DimensionFormatter.formatMillimeters(parsedMm)}",
+                stringResource(
+                    R.string.fraction_decimal_metric,
+                    formatDecimalInches(parsedMm),
+                    DimensionFormatter.formatMillimeters(parsedMm),
+                ),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.secondary,
             )

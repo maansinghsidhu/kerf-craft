@@ -43,8 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.DistributionInfo
 import io.appfactory.kerfcraft.ui.LegalDocumentType
@@ -53,23 +55,33 @@ import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
 import io.appfactory.kerfcraft.ui.components.WorkshopBlueprintHero
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 
-private enum class BillingCycle(val title: String, val price: String, val badge: String?, val note: String) {
-    MONTHLY("Monthly", "$2.99 / mo", null, "Flexible workshop access, cancel anytime"),
-    YEARLY("Annual", "$19.99 / yr", "SAVE 44%", "Best value for cabinet & furniture makers"),
-    LIFETIME("Lifetime", "$39.99 once", "OWN FOREVER", "Single purchase, zero recurring fees"),
+private enum class BillingCycle(val titleRes: Int, val priceRes: Int, val badgeRes: Int?, val noteRes: Int) {
+    MONTHLY(R.string.plan_monthly_title, R.string.plan_monthly_price, null, R.string.plan_monthly_note),
+    YEARLY(
+        R.string.plan_yearly_title,
+        R.string.plan_yearly_price,
+        R.string.plan_yearly_badge,
+        R.string.plan_yearly_note,
+    ),
+    LIFETIME(
+        R.string.plan_lifetime_title,
+        R.string.plan_lifetime_price,
+        R.string.plan_lifetime_badge,
+        R.string.plan_lifetime_note,
+    ),
 }
 
-private data class FeatureRowSpec(val feature: String, val freeLabel: String, val proLabel: String)
+private data class FeatureRowSpec(val featureRes: Int, val freeRes: Int, val proRes: Int)
 
 private val PlanComparisonRows = listOf(
-    FeatureRowSpec("2D Cut-Map & Saw Kerf", "Unlimited", "Unlimited"),
-    FeatureRowSpec("Board-Foot & 1/16\" Tools", "Included", "Included"),
-    FeatureRowSpec("TXT, CSV & JSON Backup", "Included", "Included"),
-    FeatureRowSpec("Offcut-First Scrap Packing", "—", "Included"),
-    FeatureRowSpec("Cut Sequence Check-Off", "Preview", "Interactive"),
-    FeatureRowSpec("Edge-Banding & Hardware Cost", "—", "Included"),
-    FeatureRowSpec("Blueprint PDF & PNG Export", "—", "Included"),
-    FeatureRowSpec("AI Shop Cut & Joinery Advisor", "—", "Included"),
+    FeatureRowSpec(R.string.sub_feat_cutmap, R.string.sub_val_unlimited, R.string.sub_val_unlimited),
+    FeatureRowSpec(R.string.sub_feat_calculators, R.string.sub_val_included, R.string.sub_val_included),
+    FeatureRowSpec(R.string.sub_feat_exports, R.string.sub_val_included, R.string.sub_val_included),
+    FeatureRowSpec(R.string.sub_feat_offcuts, R.string.sub_val_dash, R.string.sub_val_included),
+    FeatureRowSpec(R.string.sub_feat_sequence, R.string.sub_val_preview, R.string.sub_val_interactive),
+    FeatureRowSpec(R.string.sub_feat_cost, R.string.sub_val_dash, R.string.sub_val_included),
+    FeatureRowSpec(R.string.sub_feat_pdf, R.string.sub_val_dash, R.string.sub_val_included),
+    FeatureRowSpec(R.string.sub_feat_advisor, R.string.sub_val_dash, R.string.sub_val_included),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,10 +101,15 @@ fun SubscriptionScreen(
         topBar = {
             TopAppBar(
                 modifier = Modifier.statusBarsPadding(),
-                title = { Text("KerfCraft Plans", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(stringResource(R.string.sub_topbar_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("subscription_back_button")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to Settings")
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_sub_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -133,14 +150,16 @@ private fun SubscriptionContentList(
     ) {
         item(key = "hero") {
             WorkshopBlueprintHero(
-                title = if (state.isPro) "Pro Workshop Active" else "KerfCraft Pro Workshop",
-                subtitle = "Save sheets with offcut-first packing, interactive cut sequences, and PDF blueprints.",
-                badgeText = if (state.isPro) "PRO ACTIVE" else "FREE PLAN",
+                title =
+                stringResource(if (state.isPro) R.string.sub_hero_title_pro else R.string.sub_hero_title_free),
+                subtitle = stringResource(R.string.sub_hero_subtitle),
+                badgeText =
+                stringResource(if (state.isPro) R.string.sub_badge_pro_active else R.string.sub_badge_free_plan),
             )
         }
         item(key = "plan_cards") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Choose Your Plan", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.titleMedium)
                 BillingCycle.entries.forEach { cycle ->
                     BillingCycleCard(
                         cycle = cycle,
@@ -178,11 +197,11 @@ private fun SubscriptionContentList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = { onOpenLegal(LegalDocumentType.TERMS) }) {
-                    Text("Terms of Service", maxLines = 1)
+                    Text(stringResource(R.string.settings_terms_service), maxLines = 1)
                 }
                 Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { onOpenLegal(LegalDocumentType.PRIVACY) }) {
-                    Text("Privacy Policy", maxLines = 1)
+                    Text(stringResource(R.string.settings_privacy_policy), maxLines = 1)
                 }
             }
         }
@@ -224,18 +243,18 @@ private fun BillingCycleCard(cycle: BillingCycle, selected: Boolean, onSelect: (
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = cycle.title,
+                        text = stringResource(cycle.titleRes),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (cycle.badge != null) {
+                    if (cycle.badgeRes != null) {
                         Surface(
                             shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                         ) {
                             Text(
-                                text = cycle.badge,
+                                text = stringResource(cycle.badgeRes),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -245,7 +264,7 @@ private fun BillingCycleCard(cycle: BillingCycle, selected: Boolean, onSelect: (
                     }
                 }
                 Text(
-                    text = cycle.note,
+                    text = stringResource(cycle.noteRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -253,7 +272,7 @@ private fun BillingCycleCard(cycle: BillingCycle, selected: Boolean, onSelect: (
                 )
             }
             Text(
-                text = cycle.price,
+                text = stringResource(cycle.priceRes),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -275,24 +294,22 @@ private fun PlanActionBlock(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!isPro) {
+            val cycleTitle = stringResource(selectedCycle.titleRes)
+            val cyclePrice = stringResource(selectedCycle.priceRes)
             Button(
                 onClick = onActivatePro,
                 modifier = Modifier.fillMaxWidth().height(50.dp).testTag("subscription_upgrade_button"),
             ) {
                 val ctaLabel = when {
-                    isFoss -> "Activate Pro Workshop"
-                    isBillingLive -> "Continue with ${selectedCycle.title} (${selectedCycle.price})"
-                    else -> "Unlock Pro Workshop (${selectedCycle.title})"
+                    isFoss -> stringResource(R.string.sub_cta_foss)
+                    isBillingLive -> stringResource(R.string.sub_cta_billing_live, cycleTitle, cyclePrice)
+                    else -> stringResource(R.string.sub_cta_preview, cycleTitle)
                 }
                 Text(ctaLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (!isBillingLive) {
                 Text(
-                    text = if (isFoss) {
-                        "FOSS build includes full access to all Pro Workshop tools offline."
-                    } else {
-                        "Store checkout is coming soon — try all Pro Workshop tools immediately at no charge."
-                    },
+                    text = stringResource(if (isFoss) R.string.sub_note_foss else R.string.sub_note_preview),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -302,7 +319,7 @@ private fun PlanActionBlock(
                 onClick = onSwitchFree,
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("subscription_downgrade_button"),
             ) {
-                Text("Return to Free Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_return_free), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
 
@@ -312,7 +329,7 @@ private fun PlanActionBlock(
                     onClick = onRestore,
                     modifier = Modifier.weight(1f).testTag("restore_purchases_button"),
                 ) {
-                    Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.sub_restore_purchases), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onManagePlay,
@@ -320,7 +337,7 @@ private fun PlanActionBlock(
                 ) {
                     Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Manage Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.sub_manage_plan), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -337,15 +354,19 @@ private fun PlanComparisonCard() {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    text = "Free vs Pro Workshop",
+                    text = stringResource(R.string.sub_compare_title),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Text("Free", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(68.dp))
                 Text(
-                    text = "Pro",
+                    stringResource(R.string.sub_compare_col_free),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.width(68.dp),
+                )
+                Text(
+                    text = stringResource(R.string.sub_compare_col_pro),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.width(72.dp),
@@ -355,14 +376,14 @@ private fun PlanComparisonCard() {
             PlanComparisonRows.forEach { row ->
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = row.feature,
+                        text = stringResource(row.featureRes),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = row.freeLabel,
+                        text = stringResource(row.freeRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(68.dp),
@@ -370,7 +391,7 @@ private fun PlanComparisonCard() {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = row.proLabel,
+                        text = stringResource(row.proRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.width(72.dp),

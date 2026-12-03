@@ -21,8 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 
 /**
@@ -54,7 +58,7 @@ fun WorkshopBlueprintHero(title: String, subtitle: String, badgeText: String? = 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "KERFCRAFT · 4×8 BLUEPRINT",
+                        text = stringResource(R.string.hero_blueprint_tag),
                         style = MonoDimensionStyle,
                         color = colors.secondary,
                         maxLines = 1,
@@ -98,6 +102,7 @@ fun WorkshopBlueprintHero(title: String, subtitle: String, badgeText: String? = 
 
 @Composable
 private fun BlueprintHeroCanvas(gridColor: Color, frameColor: Color, kerfColor: Color, offcutColor: Color) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier = Modifier.fillMaxSize()) {
         val step = 24.dp.toPx()
         var x = step
@@ -111,10 +116,10 @@ private fun BlueprintHeroCanvas(gridColor: Color, frameColor: Color, kerfColor: 
             y += step
         }
 
-        // Right-side blueprint panel & carpenter-vermilion saw kerf cut
+        // Trailing-side blueprint panel & carpenter-vermilion saw kerf cut (mirrored for RTL)
         val boxW = size.width * 0.34f
         val boxH = size.height * 0.62f
-        val left = size.width - boxW - 14.dp.toPx()
+        val left = if (isRtl) 14.dp.toPx() else size.width - boxW - 14.dp.toPx()
         val top = 16.dp.toPx()
 
         drawRect(color = frameColor.copy(alpha = 0.08f), topLeft = Offset(left, top), size = Size(boxW, boxH))

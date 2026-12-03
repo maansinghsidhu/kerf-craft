@@ -49,8 +49,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.PlacedPart
@@ -223,7 +225,12 @@ private fun CanvasToolbarRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Sheet #${sheet.sheetIndex} · ${sheet.stockName}",
+                text =
+                stringResource(
+                    R.string.canvas_sheet_title,
+                    sheet.sheetIndex,
+                    localizedMaterialName(sheet.stockName),
+                ),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -238,7 +245,7 @@ private fun CanvasToolbarRow(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onZoomOut, modifier = Modifier.testTag("canvas_zoom_out")) {
-                Icon(Icons.Outlined.ZoomOut, contentDescription = "Zoom out cut map")
+                Icon(Icons.Outlined.ZoomOut, contentDescription = stringResource(R.string.cd_canvas_zoom_out))
             }
             Text(
                 text = "${(zoom * 100).toInt()}%",
@@ -246,10 +253,13 @@ private fun CanvasToolbarRow(
                 maxLines = 1,
             )
             IconButton(onClick = onZoomIn, modifier = Modifier.testTag("canvas_zoom_in")) {
-                Icon(Icons.Outlined.ZoomIn, contentDescription = "Zoom in cut map")
+                Icon(Icons.Outlined.ZoomIn, contentDescription = stringResource(R.string.cd_canvas_zoom_in))
             }
             IconButton(onClick = onReset, modifier = Modifier.testTag("canvas_zoom_reset")) {
-                Icon(Icons.Outlined.CenterFocusStrong, contentDescription = "Reset cut map zoom")
+                Icon(
+                    Icons.Outlined.CenterFocusStrong,
+                    contentDescription = stringResource(R.string.cd_canvas_zoom_reset),
+                )
             }
         }
     }
@@ -263,9 +273,9 @@ private fun CanvasLegendRow(kerfColor: Color, grainColor: Color, offcutColor: Co
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        LegendDot(color = kerfColor, label = "Saw Kerf")
-        LegendDot(color = grainColor, label = "Grain Lock")
-        LegendDot(color = offcutColor, label = "Reusable Offcut")
+        LegendDot(color = kerfColor, label = stringResource(R.string.legend_saw_kerf))
+        LegendDot(color = grainColor, label = stringResource(R.string.legend_grain_lock))
+        LegendDot(color = offcutColor, label = stringResource(R.string.legend_reusable_offcut))
     }
 }
 
@@ -304,14 +314,19 @@ private fun SelectedPartInspector(part: PlacedPart, unitSystem: UnitSystem) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${part.label} (#${part.instanceIndex})",
+                    text = stringResource(R.string.canvas_part_instance, part.label, part.instanceIndex),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Grain: ${part.grainLock.label} · Banding: ${part.edgeBanding.summaryCode()}",
+                    text =
+                    stringResource(
+                        R.string.part_grain_banding,
+                        stringResource(part.grainLock.labelRes),
+                        localizedEdgeBandingSummary(part.edgeBanding),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
                     maxLines = 1,

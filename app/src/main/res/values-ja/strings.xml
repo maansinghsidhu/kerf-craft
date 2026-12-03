@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">カーフクラフト</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">無料</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">作成</string>
+    <string name="action_add">追加</string>
+    <string name="action_continue">続行</string>
+
+    <string name="widget_label" formatted="false">進行中の木取り・端材率 %</string>
+    <string name="widget_description" formatted="false">アクティブなプロジェクトの枚数、歩留まり %、端材 % とショートカットを表示します。</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">材積</string>
+    <string name="widget_sheets_suffix" formatted="false"> 枚</string>
+    <string name="widget_waste_suffix" formatted="false"> 端材</string>
+    <string name="widget_footer_summary">%1$s · %2$d 個</string>
+    <string name="widget_default_material">4×8 ft 合板</string>
+    <string name="shortcut_new_project_short">新規木取り</string>
+    <string name="shortcut_new_project_long">新しい合板カットプロジェクトを開始</string>
+    <string name="shortcut_board_foot_short">ボードフィート</string>
+    <string name="shortcut_board_foot_long">ボードフィート木材計算機を開く</string>
+    <string name="shortcut_fraction_short">分数換算</string>
+    <string name="shortcut_fraction_long">1/16\"・mm分数換算ツールを開く</string>
+
+    <string name="nav_cutmap">木取り図</string>
+    <string name="nav_lumber">木材</string>
+    <string name="nav_shop">工房</string>
+    <string name="nav_settings">設定</string>
+    <string name="lumber_tab_board_foot">ボードフィート</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">切断手順</string>
+    <string name="shop_tab_offcuts">端材と費用</string>
+    <string name="shop_tab_advisor">AI助言</string>
+
+    <string name="unit_imperial_label">インチ (1/16\")</string>
+    <string name="unit_imperial_short">in</string>
+    <string name="unit_metric_label">メートル法 (mm)</string>
+    <string name="unit_metric_short">mm</string>
+    <string name="grain_none">自由回転</string>
+    <string name="grain_length">長さ方向</string>
+    <string name="grain_width">幅方向</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">白樺ライト</string>
+    <string name="theme_dark">焼杉ダーク</string>
+
+    <string name="preset_ply_4x8">4×8 ft 合板 (3/4\")</string>
+    <string name="preset_baltic_5x5">5×5 ft バーチ合板 (18mm)</string>
+    <string name="preset_metric_2440">2440×1220 mm バーチ合板</string>
+    <string name="preset_mdf_4x8">4×8 ft MDF (3/4\")</string>
+    <string name="preset_melamine_4x8">4×8 ft ホワイトメラミン</string>
+
+    <string name="species_white_oak">ホワイトオーク</string>
+    <string name="species_black_walnut">ブラックウォルナット</string>
+    <string name="species_hard_maple">ハードメープル</string>
+    <string name="species_american_cherry">アメリカンチェリー</string>
+    <string name="species_poplar">ポプラ</string>
+    <string name="species_red_oak">レッドオーク</string>
+    <string name="species_baltic_birch">バーチ</string>
+    <string name="species_douglas_fir">ダグラスファー</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · 4×8 図面</string>
+
+    <string name="cutmap_welcome_title">オフライン木取り図の準備完了</string>
+    <string name="cutmap_welcome_subtitle">ピンチ拡大やタップで木目・カーフ幅・再利用可能な端材を確認できます。</string>
+    <string name="cd_dismiss_welcome">ヒントを閉じる</string>
+    <string name="cutmap_new_project">新規プロジェクト</string>
+    <string name="kpi_sheets">必要枚数</string>
+    <string name="kpi_yield">歩留まり</string>
+    <string name="kpi_waste">端材率</string>
+    <string name="kpi_kerf">鋸刃厚</string>
+    <string name="cutmap_sheet_tab">シート %1$d</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">図面 PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">シート PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d 個のパーツが原板サイズを超えています</string>
+    <string name="unplaced_warning_body">「%1$s」が有効範囲に収まりません。大きい原板にするかトリミング余白を減らしてください。</string>
+    <string name="empty_cutlist_title">このシートにパーツがありません</string>
+    <string name="empty_cutlist_body">側板・棚板・引き出し前板などを追加して最適な木取り図を作成しましょう。</string>
+    <string name="cutmap_add_first_part">最初のパーツを追加</string>
+    <string name="cutmap_parts_header">パーツ一覧 (%1$d 点)</string>
+    <string name="cutmap_add_part">パーツ追加</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">木目: %1$s · 木口: %2$s</string>
+    <string name="cd_edit_part">%1$s を編集</string>
+    <string name="cd_delete_part">%1$s を削除</string>
+
+    <string name="canvas_sheet_title">シート #%1$d · %2$s</string>
+    <string name="cd_canvas_zoom_out">縮小</string>
+    <string name="cd_canvas_zoom_in">拡大</string>
+    <string name="cd_canvas_zoom_reset">ズームをリセット</string>
+    <string name="legend_saw_kerf">鋸刃カーフ</string>
+    <string name="legend_grain_lock">木目ロック</string>
+    <string name="legend_reusable_offcut">再利用端材</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">パーツを追加</string>
+    <string name="dialog_edit_part_title">パーツを編集</string>
+    <string name="dialog_save_part">パーツを保存</string>
+    <string name="dialog_part_validation_error">正の寸法と数量を入力してください。</string>
+    <string name="dialog_part_default_label">パネル</string>
+    <string name="hint_imperial">例: 24 3/8</string>
+    <string name="hint_metric">例: 620</string>
+    <string name="label_part_label">パーツ名</string>
+    <string name="placeholder_part_label">引き出し前板、棚板...</string>
+    <string name="label_length_unit">長さ (%1$s)</string>
+    <string name="label_width_unit">幅 (%1$s)</string>
+    <string name="label_quantity">数量</string>
+    <string name="label_grain_lock">木目ロック</string>
+    <string name="label_edge_banding">木口テープ</string>
+    <string name="edge_top">上</string>
+    <string name="edge_bottom">下</string>
+    <string name="edge_left">左</string>
+    <string name="edge_right">右</string>
+    <string name="edge_none">なし</string>
+    <string name="edge_top_short">上</string>
+    <string name="edge_bottom_short">下</string>
+    <string name="edge_left_short">左</string>
+    <string name="edge_right_short">右</string>
+
+    <string name="dialog_new_project_title">新規カットプロジェクト</string>
+    <string name="label_project_name">プロジェクト名</string>
+    <string name="placeholder_project_name">キッチン収納キャビネット</string>
+    <string name="label_stock_sheet_preset">原板プリセット</string>
+    <string name="default_new_project_name">木取りリスト</string>
+
+    <string name="dialog_add_offcut_title">工房の端材を追加</string>
+    <string name="default_offcut_label">工房端材</string>
+    <string name="default_offcut_fallback_label">端材</string>
+    <string name="default_offcut_material">3/4\" 合板</string>
+    <string name="label_generic">ラベル</string>
+    <string name="dialog_offcut_validation_error">有効な寸法を入力してください。</string>
+
+    <string name="lumber_gross_bf">総ボードフィート</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">推定木材費</string>
+    <string name="lumber_est_weight">≈ %.0f lbs</string>
+    <string name="lumber_default_label">天板用木材</string>
+    <string name="lumber_species_board_fallback">%1$s 板材</string>
+    <string name="lumber_err_dimensions">正の幅と長さを入力してください。</string>
+    <string name="lumber_err_qty">数量は1以上を入力してください。</string>
+    <string name="lumber_err_price">有効なBF単価を入力してください。</string>
+    <string name="lumber_calc_title">ボードフィート計算機</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">項目名</string>
+    <string name="lumber_qty_short">数量</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF 正味 · %2$.2f BF (+15%% ロス)</string>
+    <string name="lumber_line_total">小計: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF 総計 · %2$s</string>
+    <string name="cd_remove_lumber">%1$s を削除</string>
+
+    <string name="fraction_card_title">1/16\" 分数 ↔ メートル法 mm</string>
+    <string name="fraction_input_inches">インチ入力</string>
+    <string name="fraction_input_mm">mm 入力</string>
+    <string name="fraction_label_mm">ミリメートル (例: 619)</string>
+    <string name="fraction_label_in">分数インチ (例: 24 3/8)</string>
+    <string name="fraction_snap_result">1/16\" 近似: %1$s</string>
+    <string name="fraction_decimal_metric">小数: %1$s · メートル法: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">対話型の切断手順チェック、端材優先配置、木口テープ＆金物費用計算、図面PDF/PNG出力、AI工房アドバイザーを解放します。</string>
+    <string name="shop_pro_gate_cta">Pro プランを見る</string>
+    <string name="shop_sequence_title">テーブルソー / トラックソー手順</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">%1$d 工程の切断手順が生成されました。Pro Workshop でチェック管理できます。</string>
+    <string name="shop_cut_rip">縦挽き</string>
+    <string name="shop_cut_crosscut">横切り</string>
+    <string name="shop_cut_step_line">S%1$d #%2$d · %3$s · フェンス %4$s</string>
+    <string name="shop_cost_title">材料・木口テープ・金物費用</string>
+    <string name="shop_cost_sheets">シート原板 (%1$d)</string>
+    <string name="shop_cost_banding">木口テープ (%1$s)</string>
+    <string name="shop_cost_hardware">金物予算</string>
+    <string name="shop_cost_total">推定合計</string>
+    <string name="shop_offcut_toggle_title">端材を優先使用</string>
+    <string name="shop_offcut_toggle_subtitle">新しい原板を開く前に、小さいパーツを工房の端材に配置します。</string>
+    <string name="shop_add_scrap">端材を追加</string>
+    <string name="shop_reusable_drop_title">再利用可能な端材あり</string>
+    <string name="cd_delete_offcut">%1$s を削除</string>
+    <string name="shop_advisor_title">AI 木工カット＆仕口アドバイザー</string>
+    <string name="shop_advisor_desc" formatted="false">端材率 %、木目ロック解除による節約、薄刃化、端材再利用、仕口アドバイスを分析します。</string>
+    <string name="shop_advisor_analyzing">木取りプランを分析中...</string>
+    <string name="shop_advisor_run">現在のリストを分析</string>
+    <string name="shop_advisor_unlock">Pro プランでアドバイザーを使う</string>
+
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_change">変更</string>
+    <string name="settings_language_dialog_title">言語を選択</string>
+    <string name="language_system_default">システムのデフォルト</string>
+
+    <string name="settings_offline_title">オフライン工房ストレージ</string>
+    <string name="settings_offline_channel">チャネル: %1$s · クラウド・追跡なし</string>
+    <string name="settings_offline_desc">プロジェクトは端末内にのみ保存されます。データ移行にはJSONバックアップをご利用ください。</string>
+    <string name="settings_export_backup">バックアップ出力</string>
+    <string name="settings_import">インポート</string>
+
+    <string name="settings_account_title">アカウント＆クラウド同期</string>
+    <string name="settings_account_desc" formatted="false">プロジェクト、端材、木材リストを端末間で同期します。完全任意 — オフラインで動作します。</string>
+    <string name="settings_sign_in_cta">ログイン / アカウント作成</string>
+    <string name="settings_sync_idle">同期準備完了</string>
+    <string name="settings_sync_syncing">同期中...</string>
+    <string name="settings_sync_last">最終同期 %1$s</string>
+    <string name="settings_sync_paused">同期一時停止</string>
+    <string name="settings_sync_now">今すぐ同期</string>
+    <string name="settings_restore">復元</string>
+    <string name="settings_log_out">ログアウト</string>
+    <string name="settings_delete_account">アカウント削除</string>
+
+    <string name="settings_subscription_title">サブスクリプション＆プラン</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft 無料版</string>
+    <string name="settings_plan_pro_desc">端材配置、切断手順、PDF図面、AIアドバイザーが利用可能です。</string>
+    <string name="settings_plan_free_desc">無制限の2D木取り図、カーフ設定、ボードフィート計算機を利用可能です。</string>
+    <string name="settings_manage_plan_cta">プラン管理と機能比較</string>
+
+    <string name="settings_units_kerf_title">単位・鋸刃カーフ・トリミング</string>
+    <string name="settings_measurement_units">計測単位</string>
+    <string name="settings_saw_blade_kerf">鋸刃カーフ幅 (%1$s)</string>
+    <string name="settings_edge_trim_margin">外周トリミング余白</string>
+    <string name="settings_default_grain_lock">既定の木目ロック</string>
+
+    <string name="settings_appearance_title">外観と操作感</string>
+    <string name="settings_dynamic_color_title">Material You ダイナミックカラー</string>
+    <string name="settings_dynamic_color_subtitle">白樺＆ブループリント配色を保つため、既定ではオフです。</string>
+    <string name="settings_haptics_title">触覚フィードバック</string>
+    <string name="settings_haptics_subtitle">パネル選択や切断工程チェック時の振動フィードバック。</string>
+
+    <string name="settings_data_privacy_title">データとプライバシー</string>
+    <string name="settings_export_json">ローカルバックアップ出力 (JSON)</string>
+    <string name="settings_import_json">ローカルバックアップから復元 (JSON)</string>
+    <string name="settings_clear_cache">出力キャッシュを削除</string>
+    <string name="settings_privacy_policy">プライバシーポリシー</string>
+    <string name="settings_terms_service">利用規約</string>
+
+    <string name="settings_about_title">KerfCraft について</string>
+    <string name="settings_rate_app">KerfCraft を評価</string>
+    <string name="settings_share_app">KerfCraft を共有</string>
+    <string name="settings_share_text">KerfCraft — オフライン2D合板木取り最適化＆カーフ計算アプリ: https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">フィードバックを送信</string>
+    <string name="settings_open_source_licenses">オープンソースライセンス</string>
+    <string name="settings_version_format">バージョン %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">プレビュー設定</string>
+    <string name="cd_collapse_preview">プレビュー設定を閉じる</string>
+    <string name="cd_expand_preview">プレビュー設定を開く</string>
+    <string name="settings_pro_tier_title">Pro Workshop ティア</string>
+    <string name="settings_pro_tier_subtitle">無料版と Pro Workshop 機能を切り替えます。</string>
+
+    <string name="backup_too_large">バックアップファイルが 2 MB を超えています。</string>
+    <string name="backup_unable_open">選択したファイルを開けません。</string>
+    <string name="backup_could_not_read">バックアップファイルを読み取れませんでした。</string>
+
+    <string name="dialog_logout_title">ログアウトしますか？</string>
+    <string name="dialog_logout_body">プロジェクト、パーツ、端材、木材リストは端末に安全に保持されます。再ログインまで同期は停止します。</string>
+    <string name="dialog_logout_confirm">ログアウト</string>
+
+    <string name="dialog_delete_step1_title">クラウドアカウントを削除しますか？</string>
+    <string name="dialog_delete_step1_body">クラウドアカウント（%1$s）と同期バックアップを完全に削除します。端末内データは保持されます。</string>
+    <string name="dialog_delete_keep">アカウントを残す</string>
+
+    <string name="dialog_delete_step2_title">完全削除の確認</string>
+    <string name="dialog_delete_step2_body">この操作は取り消せません。クラウドデータとアカウントを完全削除するには下に DELETE と入力してください。</string>
+    <string name="dialog_delete_type_label">DELETE と入力</string>
+    <string name="dialog_delete_forever">完全に削除</string>
+
+    <string name="dialog_reauth_title">削除前の本人確認</string>
+    <string name="dialog_reauth_password_body">セキュリティ保護のため、クラウドデータ削除前に %1$s のパスワードを入力してください。</string>
+    <string name="dialog_reauth_google_body">セキュリティ保護のため、クラウドデータ削除前に Google（%1$s）で再認証してください。</string>
+    <string name="dialog_reauth_password_label">アカウントパスワード</string>
+    <string name="dialog_reauth_verify_delete">確認して削除</string>
+    <string name="dialog_reauth_continue_google">Google で続行</string>
+
+    <string name="dialog_clear_cache_title">出力キャッシュを削除しますか？</string>
+    <string name="dialog_clear_cache_body">アプリキャッシュ内の一時的な PDF、PNG、CSV、TXT、バックアップファイルを削除します。保存済みプロジェクトは保持されます。</string>
+    <string name="dialog_clear_cache_confirm">キャッシュを削除</string>
+
+    <string name="legal_privacy_h1">オフラインファースト設計</string>
+    <string name="legal_privacy_b1">KerfCraft は木取りリスト、原板設定、端材、木材データを端末の Room データベースに保存します。アカウントやネット接続は不要です。</string>
+    <string name="legal_privacy_h2">広告ゼロ・トラッカーゼロ</string>
+    <string name="legal_privacy_b2_foss">KerfCraft は広告SDK、テレメトリ、追跡を一切含みません。FOSS版には Google Play Services や Firebase、通信権限が含まれません。</string>
+    <string name="legal_privacy_b2_play">KerfCraft は広告SDK、テレメトリ、追跡を一切含みません。クラウド機能はオフライン機能と完全に分離されています。</string>
+    <string name="legal_privacy_h3">任意のクラウド同期＆AI（Play版）</string>
+    <string name="legal_privacy_b3">Google Play版でログインすると、バックアップは専用の KerfCraft データベースに保存されます。Pro AI助言を実行すると、寸法データが Firebase AI Logic 経由で Gemini に送信されます。</string>
+    <string name="legal_privacy_h4">データの権利と削除</string>
+    <string name="legal_privacy_b4">いつでもJSONバックアップを出力できます。Play版では 設定 -&gt; アカウント＆クラウド同期 -&gt; アカウント削除 から完全削除できます。</string>
+
+    <string name="legal_terms_h1">1. 木工ツールに関する免責</string>
+    <string name="legal_terms_b1">KerfCraft は計画の利便性のために2D配置・カーフ・切断手順・材積を算出します。切断前に必ず実寸、刃厚、安全設備を確認してください。</string>
+    <string name="legal_terms_h2">2. 任意アカウントとプラン</string>
+    <string name="legal_terms_b2">基本の木取り最適化、計算機、TXT/CSV/JSON出力は無料でオフラインのまま利用できます。Proプランは Google Play で管理されいつでも解約可能です。</string>
+    <string name="legal_terms_h3">3. オープンソースライセンス</string>
+    <string name="legal_terms_b3">KerfCraft のソースコードは Apache License 2.0 の下でライセンスされています。</string>
+
+    <string name="legal_licenses_h1">KerfCraft アプリケーション</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">Jetpack ＆ Kotlin ライブラリ</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library, Coroutines, Serialization, AndroidX Core, Lifecycle, Room, DataStore, Navigation Compose, Material 3, Jetpack Glance — Apache License 2.0.</string>
+    <string name="legal_licenses_h3">同梱フォント</string>
+    <string name="legal_licenses_b3">Space Grotesk, Plus Jakarta Sans, JetBrains Mono — SIL Open Font License (OFL 1.1).</string>
+
+    <string name="auth_topbar_title">工房クラウド同期</string>
+    <string name="cd_auth_back">アプリに戻る</string>
+    <string name="auth_not_now">今はしない</string>
+    <string name="auth_hero_title">木取りリストをバックアップ</string>
+    <string name="auth_hero_subtitle">プロジェクト、端材、木材データを端末間で同期します。任意 — オフラインでも動作します。</string>
+    <string name="auth_hero_badge">任意同期</string>
+    <string name="auth_offline_preview_notice">オフラインプレビューセッション — アカウントと同期をローカルでテストできます。</string>
+    <string name="auth_continue_google">Google で続行</string>
+    <string name="auth_or_email">またはメールで</string>
+    <string name="auth_sign_in">ログイン</string>
+    <string name="auth_create_account">アカウント作成</string>
+    <string name="auth_workshop_name">工房名</string>
+    <string name="auth_workshop_name_placeholder">山田木工</string>
+    <string name="auth_email_label">メールアドレス</string>
+    <string name="auth_email_placeholder">you@workshop.jp</string>
+    <string name="auth_password_label">パスワード</string>
+    <string name="cd_hide_password">パスワードを隠す</string>
+    <string name="cd_show_password">パスワードを表示</string>
+    <string name="auth_confirm_password_label">パスワード確認</string>
+    <string name="auth_forgot_password">パスワードをお忘れですか？</string>
+    <string name="auth_continue_offline">アカウントなしで続行 (オフライン)</string>
+    <string name="auth_err_invalid_email">有効なメールアドレスを入力してください。</string>
+    <string name="auth_err_short_password">パスワードは6文字以上にしてください。</string>
+    <string name="auth_err_password_mismatch">パスワードが一致しません。</string>
+    <string name="auth_reset_title">パスワードの再設定</string>
+    <string name="auth_reset_body">登録メールアドレスを入力すると再設定リンクを送信します。</string>
+    <string name="auth_reset_send">リンクを送信</string>
+
+    <string name="sub_topbar_title">KerfCraft プラン</string>
+    <string name="cd_sub_back">設定に戻る</string>
+    <string name="sub_hero_title_pro">Pro Workshop 有効</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">端材優先配置、対話型切断手順、PDF図面で合板のムダを削減。</string>
+    <string name="sub_badge_pro_active">PRO 有効</string>
+    <string name="sub_badge_free_plan">無料プラン</string>
+    <string name="sub_choose_plan">プランを選択</string>
+
+    <string name="plan_monthly_title">月額</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_note">いつでも解約可能な柔軟プラン</string>
+    <string name="plan_yearly_title">年額</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_badge" formatted="false">44% お得</string>
+    <string name="plan_yearly_note">家具・木工職人におすすめの年額プラン</string>
+    <string name="plan_lifetime_title">買い切り</string>
+    <string name="plan_lifetime_price">$39.99 一回</string>
+    <string name="plan_lifetime_badge">永久所有</string>
+    <string name="plan_lifetime_note">1回払いで永続利用・月額なし</string>
+
+    <string name="sub_cta_foss">Pro Workshop を有効化</string>
+    <string name="sub_cta_billing_live">%1$s で続行 (%2$s)</string>
+    <string name="sub_cta_preview">Pro Workshop を解除 (%1$s)</string>
+    <string name="sub_note_foss">FOSS版ではすべての Pro ツールをオフラインで完全利用できます。</string>
+    <string name="sub_note_preview">ストア決済は近日公開 — 今すぐすべての Pro ツールを無料でお試しください。</string>
+    <string name="sub_return_free">無料プランに戻す</string>
+    <string name="sub_restore_purchases">購入を復元</string>
+    <string name="sub_manage_plan">プランを管理</string>
+
+    <string name="sub_compare_title">無料版 vs Pro Workshop</string>
+    <string name="sub_compare_col_free">無料</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">2D 木取り図＆鋸刃カーフ</string>
+    <string name="sub_feat_calculators">ボードフィート＆1/16\" 換算</string>
+    <string name="sub_feat_exports">TXT・CSV・JSON バックアップ</string>
+    <string name="sub_feat_offcuts">端材優先パッキング</string>
+    <string name="sub_feat_sequence">切断手順チェックリスト</string>
+    <string name="sub_feat_cost">木口テープ＆金物費用計算</string>
+    <string name="sub_feat_pdf">図面 PDF＆PNG 出力</string>
+    <string name="sub_feat_advisor">AI 工房カット＆仕口アドバイザー</string>
+    <string name="sub_val_unlimited">無制限</string>
+    <string name="sub_val_included">対応</string>
+    <string name="sub_val_preview">プレビュー</string>
+    <string name="sub_val_interactive">対話型</string>
+
+    <string name="msg_saved_offcut">端材「%1$s」を保存しました</string>
+    <string name="msg_banked_drop">端材を工房在庫に保存しました</string>
+    <string name="msg_added_lumber">%1$s を木材リストに追加しました</string>
+    <string name="msg_untitled_project">無題のカットプロジェクト</string>
+    <string name="msg_created_project">プロジェクト「%1$s」を作成しました</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop が有効になりました</string>
+    <string name="msg_switched_free">無料プランに切り替えました</string>
+    <string name="msg_plan_restored">Pro Workshop プランを復元しました。</string>
+    <string name="msg_offline_free_active">オフライン無料プランが有効です。</string>
+    <string name="msg_no_active_purchase">有効な購入が見つかりません — 現在無料プランです。</string>
+    <string name="msg_upgrade_for_advisor">AIアドバイザーを使うには Pro Workshop に切り替えてください</string>
+    <string name="msg_backup_share_title">KerfCraft データのバックアップ</string>
+    <string name="msg_exported_backup">ローカルバックアップを出力しました (%1$d プロジェクト)</string>
+    <string name="msg_restored_backup">バックアップから %1$d 件のプロジェクトを復元しました</string>
+    <string name="msg_backup_empty">バックアップファイルにプロジェクトが含まれていません</string>
+    <string name="msg_cleared_cache">%1$d 件のキャッシュファイルを削除しました</string>
+    <string name="msg_file_action_failed">ファイル操作を完了できませんでした。形式と空き容量を確認してください。</string>
+    <string name="msg_signed_in_as">%1$s としてログインしました</string>
+    <string name="msg_sign_in_cancelled">ログインがキャンセルされたか利用できません。</string>
+    <string name="msg_password_reset_sent">アカウントが存在する場合、再設定手順を送信しました。</string>
+    <string name="msg_password_reset_failed">再設定メールを送信できませんでした。</string>
+    <string name="msg_signed_out">ログアウトしました。ローカルのプロジェクトは端末内に安全に保存されています。</string>
+    <string name="msg_cloud_synced">工房バックアップをクラウドに同期しました。</string>
+    <string name="msg_cloud_sync_unavailable">クラウド同期を利用できません。</string>
+    <string name="msg_cloud_restored">クラウドから %1$d 件のプロジェクトを復元しました。</string>
+    <string name="msg_cloud_no_backup">クラウドバックアップがまだありません。</string>
+    <string name="msg_cloud_restore_failed">クラウドバックアップを復元できませんでした。</string>
+    <string name="msg_account_deleted">アカウントとクラウドバックアップを完全に削除しました。</string>
+    <string name="msg_share_txt_title">木取り表を共有 (TXT)</string>
+    <string name="msg_share_csv_title">木取り表を共有 (CSV)</string>
+    <string name="msg_share_pdf_title">図面 PDF を共有</string>
+    <string name="msg_share_png_title">シート PNG を共有</string>
+    <string name="msg_exported_file">%1$s を出力しました</string>
+    <string name="msg_pdf_requires_pro">PDF図面出力には Pro Workshop が必要です</string>
+    <string name="msg_pdf_needs_part">PDF出力の前にパーツを1つ以上追加してください</string>
+    <string name="msg_png_requires_pro">高解像度 PNG 出力には Pro Workshop が必要です</string>
+</resources>

@@ -1,0 +1,36 @@
+KerfCraft è lo strumento di precisione per falegnameria e ottimizzazione di pannelli 2D, pensato per falegnami, mobilieri e appassionati di bricolage. Che tu stia tagliando multistrato di betulla 4x8, MDF o nobilitato melaminico, KerfCraft calcola istantaneamente gli schemi di taglio più efficienti considerando lo spessore della lama (kerf), il verso della venatura e i margini di refilatura.
+
+100% offline, orientato alla privacy e completamente senza pubblicità.
+
+---
+
+### 🪵 Funzionalità Gratuite (100% Offline, Zero Pubblicità)
+- **Progetti di Taglio 2D Illimitati**: Pianifica multistrato, pannelli e fogli con misure personalizzabili.
+- **Precisione Kerf Lama**: Lo spessore lama configurabile garantisce tagli reali fedeli al progetto fino al millimetro o frazione di pollice.
+- **Mappa di Taglio 2D Interattiva**: Zooma, sposta e ispeziona i pezzi con etichette, quote, resa % e scarto.
+- **Doppia Unità di Misura**: Passa subito da pollici frazionari (es. 24 3/8") a millimetri metrici.
+- **Calcolatore Piedi-Tavola e Costi**: Stima volume del legname e costi del progetto all'istante.
+- **Libreria Pannelli Standard**: Include formati 4x8 ft, betulla baltica 5x5 e lastre metriche.
+- **Esportazione TXT e CSV**: Esporta distinte di taglio offline senza registrazione.
+- **Backup Locale JSON**: Esporta e ripristina l'intero database dei progetti sul dispositivo.
+
+---
+
+### 🪚 Strumenti Pro Workshop
+- **Multi-Pannello e Inventario Sfridi Riutilizzabili**: Posiziona i pezzi negli scarti di laboratorio prima di aprire nuovi pannelli.
+- **Sequenza di Taglio Passo-Passo**: Checklist interattiva per tagli longitudinali e trasversali su banco sega o sega a immersione.
+- **Calcolo Bordo Lineare**: Tieni traccia di metri o piedi di bordatura in PVC, impiallacciatura o melamina.
+- **Esportazione Tavole PDF e PNG Alta Risoluzione**: Genera schemi in scala professionali per il laboratorio o i clienti.
+- **Consulente AI Taglio e Giunzioni**: Suggerimenti contestuali (Gemini via Firebase AI Logic su Play, motore euristico offline su FOSS).
+
+---
+
+### ⚡ Funzionalità Native Android
+- **Widget Glance su Schermata Home**: Monitora pannelli attivi e % di scarto dalla home.
+- **Scorciatoie App**: Accesso diretto a Nuovo Progetto, Calcolo Legname e Convertitore Frazioni.
+- **UI Material 3 Edge-to-Edge**: Temi betulla chiaro e Shou-Sugi-Ban scuro con tipografia tecnica JetBrains Mono.
+
+---
+
+### 🔒 Privacy e Open Source
+KerfCraft non richiede accesso a internet nella versione FOSS, non contiene tracker né telemetria e lavora interamente sul dispositivo. Il backup cloud opzionale su Google Play è facoltativo e include l'eliminazione completa dell'account in-app.

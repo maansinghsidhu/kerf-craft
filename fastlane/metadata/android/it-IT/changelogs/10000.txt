@@ -1,0 +1,7 @@
+Prima versione di KerfCraft v1.0.0!
+- Ottimizzatore di taglio 2D Guillotine & MaxRects con kerf lama e blocco venatura.
+- Canvas interattivo mappa di taglio con zoom/pan, resa e scarto %.
+- Parser per pollici frazionari e millimetri metrici.
+- Calcolatore piedi-tavola e costi pannelli.
+- Widget Glance su schermata Home e scorciatoie app.
+- 100% offline, zero pubblicità, open source.

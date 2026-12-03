@@ -1,0 +1,1 @@
+Ottimizzatore taglio pannelli, kerf lama e calcolo legname offline. Zero pub.

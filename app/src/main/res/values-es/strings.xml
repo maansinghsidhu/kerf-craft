@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KerfCraft</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">GRATIS</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_create">Crear</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_continue">Continuar</string>
+
+    <string name="widget_label" formatted="false">Lista de Corte y % de Desperdicio</string>
+    <string name="widget_description" formatted="false">Muestra los tableros del proyecto activo, aprovechamiento % y desperdicio % con accesos rápidos.</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">Pies-Tab</string>
+    <string name="widget_sheets_suffix" formatted="false"> tableros</string>
+    <string name="widget_waste_suffix" formatted="false"> desperdicio</string>
+    <string name="widget_footer_summary">%1$s · %2$d piezas</string>
+    <string name="widget_default_material">Contrachapado 4×8 ft</string>
+    <string name="shortcut_new_project_short">Nuevo Corte</string>
+    <string name="shortcut_new_project_long">Iniciar un nuevo proyecto de corte</string>
+    <string name="shortcut_board_foot_short">Pies-Tablar</string>
+    <string name="shortcut_board_foot_long">Abrir calculadora de pies tablares</string>
+    <string name="shortcut_fraction_short">Fracciones</string>
+    <string name="shortcut_fraction_long">Abrir conversor de 1/16\" y mm</string>
+
+    <string name="nav_cutmap">Plano</string>
+    <string name="nav_lumber">Madera</string>
+    <string name="nav_shop">Taller</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="lumber_tab_board_foot">Pies-Tablar</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">Secuencia</string>
+    <string name="shop_tab_offcuts">Retales y Costo</string>
+    <string name="shop_tab_advisor">Asesor IA</string>
+
+    <string name="unit_imperial_label">Imperial (1/16\")</string>
+    <string name="unit_imperial_short">in</string>
+    <string name="unit_metric_label">Métrico (mm)</string>
+    <string name="unit_metric_short">mm</string>
+    <string name="grain_none">Rotación libre</string>
+    <string name="grain_length">A lo largo</string>
+    <string name="grain_width">A lo ancho</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Abedul Claro</string>
+    <string name="theme_dark">Shou-Sugi-Ban Oscuro</string>
+
+    <string name="preset_ply_4x8">Contrachapado 4×8 ft (3/4\")</string>
+    <string name="preset_baltic_5x5">Abedul Báltico 5×5 ft (18mm)</string>
+    <string name="preset_metric_2440">Abedul 2440×1220 mm</string>
+    <string name="preset_mdf_4x8">MDF 4×8 ft (3/4\")</string>
+    <string name="preset_melamine_4x8">Melamina Blanca 4×8 ft</string>
+
+    <string name="species_white_oak">Roble Blanco</string>
+    <string name="species_black_walnut">Nogal Negro</string>
+    <string name="species_hard_maple">Arce Duro</string>
+    <string name="species_american_cherry">Cerezo Americano</string>
+    <string name="species_poplar">Álamo</string>
+    <string name="species_red_oak">Roble Rojo</string>
+    <string name="species_baltic_birch">Abedul Báltico</string>
+    <string name="species_douglas_fir">Abeto Douglas</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · PLANO 4×8</string>
+
+    <string name="cutmap_welcome_title">Plano de Corte Sin Conexión Listo</string>
+    <string name="cutmap_welcome_subtitle">Pellizca o toca las piezas para ver veta, cortes kerf y retales reutilizables.</string>
+    <string name="cd_dismiss_welcome">Ocultar consejo</string>
+    <string name="cutmap_new_project">Nuevo Proyecto</string>
+    <string name="kpi_sheets">Tableros</string>
+    <string name="kpi_yield">Aprovech.</string>
+    <string name="kpi_waste">Desperd.</string>
+    <string name="kpi_kerf">Kerf</string>
+    <string name="cutmap_sheet_tab">Tablero %1$d</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">Plano PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">Tablero PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d pieza(s) superan el tamaño del tablero</string>
+    <string name="unplaced_warning_body">\"%1$s\" no cabe en el área útil del tablero. Prueba un tablero mayor o reduce el recorte de borde.</string>
+    <string name="empty_cutlist_title">Sin Piezas en Este Tablero</string>
+    <string name="empty_cutlist_body">Añade tu primer lateral, estante o frente de cajón para calcular un diseño óptimo con kerf.</string>
+    <string name="cutmap_add_first_part">Añadir Primera Pieza</string>
+    <string name="cutmap_parts_header">Piezas de Corte (%1$d uds.)</string>
+    <string name="cutmap_add_part">Añadir Pieza</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">Veta: %1$s · Canto: %2$s</string>
+    <string name="cd_edit_part">Editar %1$s</string>
+    <string name="cd_delete_part">Eliminar %1$s</string>
+
+    <string name="canvas_sheet_title">Tablero #%1$d · %2$s</string>
+    <string name="cd_canvas_zoom_out">Alejar plano</string>
+    <string name="cd_canvas_zoom_in">Acercar plano</string>
+    <string name="cd_canvas_zoom_reset">Restablecer zoom</string>
+    <string name="legend_saw_kerf">Kerf de Sierra</string>
+    <string name="legend_grain_lock">Bloqueo de Veta</string>
+    <string name="legend_reusable_offcut">Retal Reutilizable</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">Añadir Pieza</string>
+    <string name="dialog_edit_part_title">Editar Pieza</string>
+    <string name="dialog_save_part">Guardar Pieza</string>
+    <string name="dialog_part_validation_error">Introduce dimensiones positivas y cantidad válidas.</string>
+    <string name="dialog_part_default_label">Panel</string>
+    <string name="hint_imperial">ej. 24 3/8</string>
+    <string name="hint_metric">ej. 620</string>
+    <string name="label_part_label">Nombre de Pieza</string>
+    <string name="placeholder_part_label">Frente de cajón, estante...</string>
+    <string name="label_length_unit">Largo (%1$s)</string>
+    <string name="label_width_unit">Ancho (%1$s)</string>
+    <string name="label_quantity">Cantidad</string>
+    <string name="label_grain_lock">Dirección de Veta</string>
+    <string name="label_edge_banding">Tapacantos</string>
+    <string name="edge_top">Sup.</string>
+    <string name="edge_bottom">Inf.</string>
+    <string name="edge_left">Izq.</string>
+    <string name="edge_right">Der.</string>
+    <string name="edge_none">Ninguno</string>
+    <string name="edge_top_short">S</string>
+    <string name="edge_bottom_short">B</string>
+    <string name="edge_left_short">I</string>
+    <string name="edge_right_short">D</string>
+
+    <string name="dialog_new_project_title">Nuevo Proyecto de Corte</string>
+    <string name="label_project_name">Nombre del Proyecto</string>
+    <string name="placeholder_project_name">Módulo Despensa Cocina</string>
+    <string name="label_stock_sheet_preset">Tablero Predefinido</string>
+    <string name="default_new_project_name">Lista de Corte</string>
+
+    <string name="dialog_add_offcut_title">Añadir Retal de Taller</string>
+    <string name="default_offcut_label">Retal Taller</string>
+    <string name="default_offcut_fallback_label">Retal</string>
+    <string name="default_offcut_material">Contrachapado 3/4\"</string>
+    <string name="label_generic">Etiqueta</string>
+    <string name="dialog_offcut_validation_error">Introduce dimensiones válidas.</string>
+
+    <string name="lumber_gross_bf">Pies Tablares Brutos</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">Costo Est. Madera</string>
+    <string name="lumber_est_weight">≈ %.0f lbs</string>
+    <string name="lumber_default_label">Tablones de Mesa</string>
+    <string name="lumber_species_board_fallback">Tablón %1$s</string>
+    <string name="lumber_err_dimensions">Introduce ancho y largo positivos.</string>
+    <string name="lumber_err_qty">Introduce una cantidad de 1 o más.</string>
+    <string name="lumber_err_price">Introduce un precio válido por pie tablar.</string>
+    <string name="lumber_calc_title">Calculadora de Pies Tablares</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">Descripción</string>
+    <string name="lumber_qty_short">Cant.</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF neto · %2$.2f BF (+15%% desperdicio)</string>
+    <string name="lumber_line_total">Subtotal: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF bruto · %2$s</string>
+    <string name="cd_remove_lumber">Eliminar %1$s</string>
+
+    <string name="fraction_card_title">Fracción 1/16\" ↔ mm Métrico</string>
+    <string name="fraction_input_inches">En Pulgadas</string>
+    <string name="fraction_input_mm">En mm</string>
+    <string name="fraction_label_mm">Milímetros (ej. 619)</string>
+    <string name="fraction_label_in">Pulgadas fraccionarias (ej. 24 3/8)</string>
+    <string name="fraction_snap_result">Ajuste 1/16\": %1$s</string>
+    <string name="fraction_decimal_metric">Decimal: %1$s · Métrico: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">Desbloquea la lista interactiva de cortes, empaquetado prioritario en retales, calculadora de tapacantos y herrajes, planos PDF/PNG y el Asesor IA de Taller.</string>
+    <string name="shop_pro_gate_cta">Explorar Planes Pro Workshop</string>
+    <string name="shop_sequence_title">Secuencia de Sierra de Mesa / Carril</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">%1$d pasos de corte generados. Desbloquea Pro Workshop para marcarlos.</string>
+    <string name="shop_cut_rip">AL HILO</string>
+    <string name="shop_cut_crosscut">TRANSV.</string>
+    <string name="shop_cut_step_line">T%1$d #%2$d · %3$s · Guía %4$s</string>
+    <string name="shop_cost_title">Costo de Material, Cantos y Herrajes</string>
+    <string name="shop_cost_sheets">Tableros (%1$d)</string>
+    <string name="shop_cost_banding">Tapacantos (%1$s)</string>
+    <string name="shop_cost_hardware">Herrajes Estimados</string>
+    <string name="shop_cost_total">Total Estimado</string>
+    <string name="shop_offcut_toggle_title">Usar Retales Primero</string>
+    <string name="shop_offcut_toggle_subtitle">Encaja piezas pequeñas en sobrantes antes de abrir tableros nuevos.</string>
+    <string name="shop_add_scrap">Añadir Retal</string>
+    <string name="shop_reusable_drop_title">Retal Reutilizable Disponible</string>
+    <string name="cd_delete_offcut">Eliminar %1$s</string>
+    <string name="shop_advisor_title">Asesor IA de Corte y Ensamblaje</string>
+    <string name="shop_advisor_desc" formatted="false">Analiza % de desperdicio, ahorro por veta, sierra fina, reutilización de retales y consejos de ensamblaje.</string>
+    <string name="shop_advisor_analyzing">Analizando plano de corte...</string>
+    <string name="shop_advisor_run">Analizar Lista Activa</string>
+    <string name="shop_advisor_unlock">Ver Planes Pro para Usar el Asesor</string>
+
+    <string name="settings_language_title">Idioma de la App</string>
+    <string name="settings_language_change">Cambiar</string>
+    <string name="settings_language_dialog_title">Elegir Idioma de la App</string>
+    <string name="language_system_default">Predeterminado del Sistema</string>
+
+    <string name="settings_offline_title">Almacenamiento Local Sin Conexión</string>
+    <string name="settings_offline_channel">Canal: %1$s · Sin Nube ni Rastreadores</string>
+    <string name="settings_offline_desc">Tus proyectos permanecen estrictamente en el dispositivo. Usa copias JSON portátiles.</string>
+    <string name="settings_export_backup">Exportar Copia</string>
+    <string name="settings_import">Importar</string>
+
+    <string name="settings_account_title">Cuenta y Sincronización</string>
+    <string name="settings_account_desc" formatted="false">Respalda tus proyectos, retales y madera entre dispositivos. 100 % opcional — funciona sin conexión.</string>
+    <string name="settings_sign_in_cta">Iniciar Sesión / Crear Cuenta</string>
+    <string name="settings_sync_idle">Listo para sincronizar</string>
+    <string name="settings_sync_syncing">Sincronizando...</string>
+    <string name="settings_sync_last">Última sinc. %1$s</string>
+    <string name="settings_sync_paused">Sincronización pausada</string>
+    <string name="settings_sync_now">Sincronizar</string>
+    <string name="settings_restore">Restaurar</string>
+    <string name="settings_log_out">Cerrar Sesión</string>
+    <string name="settings_delete_account">Eliminar Cuenta</string>
+
+    <string name="settings_subscription_title">Suscripción y Plan</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft Gratis</string>
+    <string name="settings_plan_pro_desc">Retales, secuencia de corte, planos PDF y Asesor IA desbloqueados.</string>
+    <string name="settings_plan_free_desc">Planos 2D ilimitados, ajuste de kerf y calculadora de madera incluidos.</string>
+    <string name="settings_manage_plan_cta">Gestionar Plan y Comparar</string>
+
+    <string name="settings_units_kerf_title">Unidades, Kerf y Recorte</string>
+    <string name="settings_measurement_units">Unidades de Medida</string>
+    <string name="settings_saw_blade_kerf">Grosor de Sierra / Kerf (%1$s)</string>
+    <string name="settings_edge_trim_margin">Margen de Recorte Perimetral</string>
+    <string name="settings_default_grain_lock">Veta Predeterminada</string>
+
+    <string name="settings_appearance_title">Apariencia del Taller</string>
+    <string name="settings_dynamic_color_title">Color Dinámico Material You</string>
+    <string name="settings_dynamic_color_subtitle">Desactivado por defecto para conservar la paleta abedul y plano azul.</string>
+    <string name="settings_haptics_title">Respuesta Háptica</string>
+    <string name="settings_haptics_subtitle">Vibración táctil al seleccionar piezas o marcar pasos de corte.</string>
+
+    <string name="settings_data_privacy_title">Datos y Privacidad</string>
+    <string name="settings_export_json">Exportar Copia Local (JSON)</string>
+    <string name="settings_import_json">Restaurar desde Copia Local (JSON)</string>
+    <string name="settings_clear_cache">Limpiar Caché de Exportación</string>
+    <string name="settings_privacy_policy">Política de Privacidad</string>
+    <string name="settings_terms_service">Términos del Servicio</string>
+
+    <string name="settings_about_title">Acerca de KerfCraft</string>
+    <string name="settings_rate_app">Valorar KerfCraft</string>
+    <string name="settings_share_app">Compartir KerfCraft</string>
+    <string name="settings_share_text">Descubre KerfCraft — optimizador de corte 2D sin conexión y calculadora de kerf: https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">Enviar Comentarios</string>
+    <string name="settings_open_source_licenses">Licencias de Código Abierto</string>
+    <string name="settings_version_format">Versión %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">Controles de Vista Previa</string>
+    <string name="cd_collapse_preview">Contraer controles</string>
+    <string name="cd_expand_preview">Expandir controles</string>
+    <string name="settings_pro_tier_title">Nivel Pro Workshop</string>
+    <string name="settings_pro_tier_subtitle">Alternar entre las funciones Gratis y Pro Workshop.</string>
+
+    <string name="backup_too_large">El archivo de copia supera los 2 MB.</string>
+    <string name="backup_unable_open">No se puede abrir el archivo seleccionado.</string>
+    <string name="backup_could_not_read">No se pudo leer el archivo de copia.</string>
+
+    <string name="dialog_logout_title">¿Cerrar Sesión?</string>
+    <string name="dialog_logout_body">Tus proyectos, piezas, retales y madera siguen seguros en este dispositivo. La sincronización se pausará.</string>
+    <string name="dialog_logout_confirm">Cerrar Sesión</string>
+
+    <string name="dialog_delete_step1_title">¿Eliminar Cuenta en la Nube?</string>
+    <string name="dialog_delete_step1_body">Esto elimina permanentemente tu cuenta (%1$s) y todas las copias sincronizadas. Los proyectos locales permanecen en el dispositivo.</string>
+    <string name="dialog_delete_keep">Conservar Cuenta</string>
+
+    <string name="dialog_delete_step2_title">Confirmar Eliminación Permanente</string>
+    <string name="dialog_delete_step2_body">Esta acción no se puede deshacer. Escribe DELETE abajo para eliminar tus datos en la nube y tu cuenta.</string>
+    <string name="dialog_delete_type_label">Escribe DELETE</string>
+    <string name="dialog_delete_forever">Eliminar Para Siempre</string>
+
+    <string name="dialog_reauth_title">Verificar Identidad</string>
+    <string name="dialog_reauth_password_body">Por seguridad, introduce tu contraseña para %1$s antes de eliminar tus datos en la nube.</string>
+    <string name="dialog_reauth_google_body">Por seguridad, vuelve a confirmar con Google (%1$s) antes de eliminar tus datos en la nube.</string>
+    <string name="dialog_reauth_password_label">Contraseña de la Cuenta</string>
+    <string name="dialog_reauth_verify_delete">Verificar y Eliminar</string>
+    <string name="dialog_reauth_continue_google">Continuar con Google</string>
+
+    <string name="dialog_clear_cache_title">¿Limpiar Caché de Exportación?</string>
+    <string name="dialog_clear_cache_body">Elimina archivos temporales PDF, PNG, CSV, TXT y copias de la caché. Tus proyectos guardados no se tocan.</string>
+    <string name="dialog_clear_cache_confirm">Limpiar Caché</string>
+
+    <string name="legal_privacy_h1">Diseño Sin Conexión Primero</string>
+    <string name="legal_privacy_b1">KerfCraft guarda tus listas de corte, tableros, retales y madera localmente en tu dispositivo mediante Room. No se requiere cuenta ni internet.</string>
+    <string name="legal_privacy_h2">Cero Anuncios y Cero Rastreadores</string>
+    <string name="legal_privacy_b2_foss">KerfCraft no contiene redes publicitarias, telemetría ni rastreo. Esta versión FOSS no incluye Google Play Services ni Firebase ni permiso de internet.</string>
+    <string name="legal_privacy_b2_play">KerfCraft no contiene redes publicitarias, telemetría ni rastreo. Las funciones opcionales en la nube están separadas del modo sin conexión.</string>
+    <string name="legal_privacy_h3">Sincronización Opcional e IA (Play)</string>
+    <string name="legal_privacy_b3">Si eliges iniciar sesión en Google Play, tu sesión se aísla en el espacio KerfCraft y tus copias se guardan bajo tu ID de usuario. Si usas el Asesor IA Pro, las medidas activas se envían a Gemini vía Firebase AI Logic.</string>
+    <string name="legal_privacy_h4">Tus Derechos y Eliminación</string>
+    <string name="legal_privacy_b4">Puedes exportar una copia JSON en cualquier momento. Los usuarios de Play pueden eliminar su cuenta y copias en Ajustes -&gt; Cuenta y Sincronización -&gt; Eliminar Cuenta.</string>
+
+    <string name="legal_terms_h1">1. Aviso de Herramienta de Taller</string>
+    <string name="legal_terms_b1">KerfCraft calcula diseños 2D, holguras kerf, secuencias de corte y pies tablares para planificar. Verifica siempre medidas reales, grosor de hoja y seguridad antes de cortar.</string>
+    <string name="legal_terms_h2">2. Cuentas y Planes Opcionales</string>
+    <string name="legal_terms_b2">La optimización base, calculadoras y exportaciones TXT/CSV/JSON son gratuitas y sin conexión. Pro Workshop se gestiona vía Google Play y puede cancelarse en cualquier momento.</string>
+    <string name="legal_terms_h3">3. Licencia de Código Abierto</string>
+    <string name="legal_terms_b3">El código fuente de KerfCraft está bajo la licencia Apache License 2.0.</string>
+
+    <string name="legal_licenses_h1">Aplicación KerfCraft</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">Bibliotecas Jetpack y Kotlin</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library, Coroutines, Serialization, AndroidX Core, Lifecycle, Room, DataStore, Navigation Compose, Material 3 y Jetpack Glance — Apache License 2.0.</string>
+    <string name="legal_licenses_h3">Tipografía de Taller Incluida</string>
+    <string name="legal_licenses_b3">Space Grotesk, Plus Jakarta Sans y JetBrains Mono — SIL Open Font License (OFL 1.1).</string>
+
+    <string name="auth_topbar_title">Sincronización en la Nube</string>
+    <string name="cd_auth_back">Volver a la app</string>
+    <string name="auth_not_now">Ahora No</string>
+    <string name="auth_hero_title">Respalda tus Listas de Corte</string>
+    <string name="auth_hero_subtitle">Sincroniza proyectos, retales y madera entre dispositivos. Opcional — funciona sin conexión.</string>
+    <string name="auth_hero_badge">SINC. OPCIONAL</string>
+    <string name="auth_offline_preview_notice">Sesión previa sin conexión — prueba la cuenta y sincronización localmente.</string>
+    <string name="auth_continue_google">Continuar con Google</string>
+    <string name="auth_or_email">o con correo</string>
+    <string name="auth_sign_in">Iniciar Sesión</string>
+    <string name="auth_create_account">Crear Cuenta</string>
+    <string name="auth_workshop_name">Nombre del Taller</string>
+    <string name="auth_workshop_name_placeholder">Carlos Carpintero</string>
+    <string name="auth_email_label">Correo Electrónico</string>
+    <string name="auth_email_placeholder">tu@taller.com</string>
+    <string name="auth_password_label">Contraseña</string>
+    <string name="cd_hide_password">Ocultar contraseña</string>
+    <string name="cd_show_password">Mostrar contraseña</string>
+    <string name="auth_confirm_password_label">Confirmar Contraseña</string>
+    <string name="auth_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="auth_continue_offline">Continuar Sin Cuenta (Offline)</string>
+    <string name="auth_err_invalid_email">Introduce un correo electrónico válido.</string>
+    <string name="auth_err_short_password">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="auth_err_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="auth_reset_title">Restablecer Contraseña</string>
+    <string name="auth_reset_body">Introduce tu correo y te enviaremos un enlace para restablecerla.</string>
+    <string name="auth_reset_send">Enviar Enlace</string>
+
+    <string name="sub_topbar_title">Planes de KerfCraft</string>
+    <string name="cd_sub_back">Volver a Ajustes</string>
+    <string name="sub_hero_title_pro">Pro Workshop Activo</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">Ahorra tableros aprovechando retales, secuencias de corte y planos en PDF.</string>
+    <string name="sub_badge_pro_active">PRO ACTIVO</string>
+    <string name="sub_badge_free_plan">PLAN GRATIS</string>
+    <string name="sub_choose_plan">Elige Tu Plan</string>
+
+    <string name="plan_monthly_title">Mensual</string>
+    <string name="plan_monthly_price">$2.99 / mes</string>
+    <string name="plan_monthly_note">Acceso flexible al taller, cancela cuando quieras</string>
+    <string name="plan_yearly_title">Anual</string>
+    <string name="plan_yearly_price">$19.99 / año</string>
+    <string name="plan_yearly_badge" formatted="false">AHORRA 44%</string>
+    <string name="plan_yearly_note">Mejor valor para ebanistas y carpinteros</string>
+    <string name="plan_lifetime_title">Vitalicio</string>
+    <string name="plan_lifetime_price">$39.99 único</string>
+    <string name="plan_lifetime_badge">TUYO PARA SIEMPRE</string>
+    <string name="plan_lifetime_note">Pago único, sin cuotas recurrentes</string>
+
+    <string name="sub_cta_foss">Activar Pro Workshop</string>
+    <string name="sub_cta_billing_live">Continuar con %1$s (%2$s)</string>
+    <string name="sub_cta_preview">Desbloquear Pro Workshop (%1$s)</string>
+    <string name="sub_note_foss">La versión FOSS incluye acceso completo sin conexión a todas las funciones Pro.</string>
+    <string name="sub_note_preview">La compra en tienda llegará pronto — prueba Pro Workshop gratis ahora.</string>
+    <string name="sub_return_free">Volver al Plan Gratis</string>
+    <string name="sub_restore_purchases">Restaurar Compras</string>
+    <string name="sub_manage_plan">Gestionar Plan</string>
+
+    <string name="sub_compare_title">Gratis vs Pro Workshop</string>
+    <string name="sub_compare_col_free">Gratis</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">Plano 2D y Kerf de Sierra</string>
+    <string name="sub_feat_calculators">Pies-Tablar y Fracciones 1/16\"</string>
+    <string name="sub_feat_exports">Exportación TXT, CSV y JSON</string>
+    <string name="sub_feat_offcuts">Prioridad en Retales del Taller</string>
+    <string name="sub_feat_sequence">Lista Interactiva de Cortes</string>
+    <string name="sub_feat_cost">Costo de Cantos y Herrajes</string>
+    <string name="sub_feat_pdf">Planos PDF y PNG</string>
+    <string name="sub_feat_advisor">Asesor IA de Corte y Ensamblaje</string>
+    <string name="sub_val_unlimited">Ilimitado</string>
+    <string name="sub_val_included">Incluido</string>
+    <string name="sub_val_preview">Vista prev.</string>
+    <string name="sub_val_interactive">Interactivo</string>
+
+    <string name="msg_saved_offcut">Retal \"%1$s\" guardado</string>
+    <string name="msg_banked_drop">Retal guardado en Inventario del Taller</string>
+    <string name="msg_added_lumber">%1$s añadido a la lista de madera</string>
+    <string name="msg_untitled_project">Proyecto Sin Título</string>
+    <string name="msg_created_project">Proyecto \"%1$s\" creado</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop activo</string>
+    <string name="msg_switched_free">Cambiado al plan Gratis</string>
+    <string name="msg_plan_restored">Plan Pro Workshop restaurado.</string>
+    <string name="msg_offline_free_active">Plan Gratis sin conexión activo.</string>
+    <string name="msg_no_active_purchase">No se encontró compra activa — en plan Gratis.</string>
+    <string name="msg_upgrade_for_advisor">Actualiza a Pro Workshop para usar el Asesor IA</string>
+    <string name="msg_backup_share_title">Copia de Seguridad KerfCraft</string>
+    <string name="msg_exported_backup">Copia local exportada (%1$d proyectos)</string>
+    <string name="msg_restored_backup">%1$d proyecto(s) restaurado(s)</string>
+    <string name="msg_backup_empty">El archivo no contenía proyectos de corte</string>
+    <string name="msg_cleared_cache">%1$d archivo(s) temporal(es) eliminado(s)</string>
+    <string name="msg_file_action_failed">No se pudo completar la acción. Revisa el formato y almacenamiento.</string>
+    <string name="msg_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="msg_sign_in_cancelled">Inicio de sesión cancelado o no disponible.</string>
+    <string name="msg_password_reset_sent">Instrucciones enviadas si la cuenta existe.</string>
+    <string name="msg_password_reset_failed">No se pudo enviar el correo de recuperación.</string>
+    <string name="msg_signed_out">Sesión cerrada. Tus proyectos locales siguen a salvo.</string>
+    <string name="msg_cloud_synced">Copia del taller sincronizada en la nube.</string>
+    <string name="msg_cloud_sync_unavailable">Sincronización en la nube no disponible.</string>
+    <string name="msg_cloud_restored">%1$d proyecto(s) restaurado(s) de la nube.</string>
+    <string name="msg_cloud_no_backup">Aún no hay copia de seguridad en la nube.</string>
+    <string name="msg_cloud_restore_failed">No se pudo restaurar la copia de la nube.</string>
+    <string name="msg_account_deleted">Cuenta y copias en la nube eliminadas permanentemente.</string>
+    <string name="msg_share_txt_title">Compartir Lista de Corte (TXT)</string>
+    <string name="msg_share_csv_title">Compartir Lista de Corte (CSV)</string>
+    <string name="msg_share_pdf_title">Compartir Plano PDF</string>
+    <string name="msg_share_png_title">Compartir Imagen PNG</string>
+    <string name="msg_exported_file">Exportado %1$s</string>
+    <string name="msg_pdf_requires_pro">La exportación PDF requiere Pro Workshop</string>
+    <string name="msg_pdf_needs_part">Añade al menos una pieza antes de exportar PDF</string>
+    <string name="msg_png_requires_pro">La exportación PNG de alta resolución requiere Pro Workshop</string>
+</resources>

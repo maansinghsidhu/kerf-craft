@@ -1,8 +1,24 @@
 package io.appfactory.kerfcraft.domain.engine
 
+import androidx.annotation.StringRes
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 
-data class LumberSpeciesPreset(val name: String, val defaultPricePerBf: Double, val densityLbsPerBf: Double)
+data class LumberSpeciesPreset(val name: String, val defaultPricePerBf: Double, val densityLbsPerBf: Double) {
+    @get:StringRes
+    val labelRes: Int?
+        get() = when (name) {
+            "White Oak" -> R.string.species_white_oak
+            "Black Walnut" -> R.string.species_black_walnut
+            "Hard Maple" -> R.string.species_hard_maple
+            "American Cherry" -> R.string.species_american_cherry
+            "Poplar" -> R.string.species_poplar
+            "Red Oak" -> R.string.species_red_oak
+            "Baltic Birch" -> R.string.species_baltic_birch
+            "Douglas Fir" -> R.string.species_douglas_fir
+            else -> null
+        }
+}
 
 data class BoardFootSummary(
     val netBoardFeet: Double,

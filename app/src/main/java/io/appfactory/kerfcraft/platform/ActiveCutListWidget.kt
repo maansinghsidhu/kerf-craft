@@ -37,9 +37,18 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.kerfcraft.KerfCraftApplication
 import io.appfactory.kerfcraft.MainActivity
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.repository.WidgetCutSnapshot
 import kotlinx.coroutines.flow.first
 import java.util.Locale
+
+private data class WidgetStrings(
+    val header: String,
+    val boardFtChip: String,
+    val sheetsSuffix: String,
+    val wasteSuffix: String,
+    val footerText: String,
+)
 
 private val KerfCraftWidgetColors =
     ColorProviders(
@@ -77,6 +86,7 @@ class ActiveCutListWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, LARGE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val localizedContext = AppLocaleManager.wrapContext(context)
         val snapshot =
             runCatching {
                 val app = context.applicationContext as KerfCraftApplication
@@ -87,18 +97,31 @@ class ActiveCutListWidget : GlanceAppWidget() {
                 app.container.repository.snapshotForWidget(activeId)
             }.getOrElse {
                 WidgetCutSnapshot(
-                    projectName = "KerfCraft",
-                    materialName = "4×8 ft Plywood",
+                    projectName = localizedContext.getString(R.string.app_name),
+                    materialName = localizedContext.getString(R.string.widget_default_material),
                     sheetCount = 1,
                     partCount = 10,
                     yieldPercent = 82.4,
                     wastePercent = 17.6,
                 )
             }
+        val strings =
+            WidgetStrings(
+                header = localizedContext.getString(R.string.widget_header),
+                boardFtChip = localizedContext.getString(R.string.widget_board_ft_chip),
+                sheetsSuffix = localizedContext.getString(R.string.widget_sheets_suffix),
+                wasteSuffix = localizedContext.getString(R.string.widget_waste_suffix),
+                footerText =
+                localizedContext.getString(
+                    R.string.widget_footer_summary,
+                    snapshot.materialName,
+                    snapshot.partCount,
+                ),
+            )
 
         provideContent {
             GlanceTheme(colors = KerfCraftWidgetColors) {
-                WidgetContent(context = context, snapshot = snapshot)
+                WidgetContent(context = context, snapshot = snapshot, strings = strings)
             }
         }
     }
@@ -111,7 +134,7 @@ class ActiveCutListWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
+private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot, strings: WidgetStrings) {
     val size = LocalSize.current
     val openCutMap = buildWidgetIntent(context, MainActivity.ACTION_OPEN_CUTMAP)
     val openBoardFoot = buildWidgetIntent(context, MainActivity.ACTION_BOARD_FOOT)
@@ -127,7 +150,7 @@ private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "KERFCRAFT",
+                text = strings.header,
                 style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 11.sp),
                 modifier = GlanceModifier.defaultWeight(),
             )
@@ -141,7 +164,7 @@ private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
                         .clickable(actionStartActivity(openBoardFoot)),
                 ) {
                     Text(
-                        text = "Board-Ft",
+                        text = strings.boardFtChip,
                         style =
                         TextStyle(
                             color = GlanceTheme.colors.onSecondary,
@@ -165,7 +188,7 @@ private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
                 style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 22.sp),
             )
             Text(
-                text = " sheets",
+                text = strings.sheetsSuffix,
                 style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp),
             )
             Spacer(GlanceModifier.width(10.dp))
@@ -174,14 +197,14 @@ private fun WidgetContent(context: Context, snapshot: WidgetCutSnapshot) {
                 style = TextStyle(color = GlanceTheme.colors.tertiary, fontWeight = FontWeight.Bold, fontSize = 22.sp),
             )
             Text(
-                text = " waste",
+                text = strings.wasteSuffix,
                 style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp),
             )
         }
         if (size.height >= 150.dp) {
             Spacer(GlanceModifier.height(6.dp))
             Text(
-                text = "${snapshot.materialName} · ${snapshot.partCount} parts",
+                text = strings.footerText,
                 style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 11.sp),
                 maxLines = 1,
             )

@@ -44,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
 import io.appfactory.kerfcraft.domain.model.CutPart
@@ -58,6 +60,8 @@ import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.CutMapCanvasCard
 import io.appfactory.kerfcraft.ui.components.NewProjectDialog
 import io.appfactory.kerfcraft.ui.components.PartEditorDialog
+import io.appfactory.kerfcraft.ui.components.localizedEdgeBandingSummary
+import io.appfactory.kerfcraft.ui.components.localizedStockPresetName
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import io.appfactory.kerfcraft.ui.theme.MonoMetricStyle
 import java.util.Locale
@@ -233,7 +237,7 @@ private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Cut Parts ($totalCount pcs)",
+            text = stringResource(R.string.cutmap_parts_header, totalCount),
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -242,7 +246,7 @@ private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
         Button(onClick = onAddPart, modifier = Modifier.testTag("add_part_button")) {
             Icon(Icons.Outlined.Add, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Add Part", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.cutmap_add_part), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -260,14 +264,14 @@ private fun WorkshopWelcomeBanner(onDismiss: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Offline Plywood Cut-Map Ready",
+                    text = stringResource(R.string.cutmap_welcome_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Pinch or tap panels to inspect grain, kerf gaps, and reusable offcuts.",
+                    text = stringResource(R.string.cutmap_welcome_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                     maxLines = 2,
@@ -277,7 +281,7 @@ private fun WorkshopWelcomeBanner(onDismiss: () -> Unit) {
             IconButton(onClick = onDismiss, modifier = Modifier.testTag("dismiss_onboarding_button")) {
                 Icon(
                     Icons.Outlined.Close,
-                    contentDescription = "Dismiss welcome tip",
+                    contentDescription = stringResource(R.string.cd_dismiss_welcome),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
@@ -304,7 +308,9 @@ private fun ProjectSelectorBar(
         item(key = "new_project_chip") {
             AssistChip(
                 onClick = onNewProjectClick,
-                label = { Text("New Project", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(stringResource(R.string.cutmap_new_project), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
                 leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                 modifier = Modifier.testTag("new_project_chip"),
             )
@@ -316,25 +322,25 @@ private fun ProjectSelectorBar(
 private fun CutPlanKpiRow(plan: CutPlanResult, project: CutProject, unitSystem: UnitSystem) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         KpiTile(
-            label = "Sheets",
+            label = stringResource(R.string.kpi_sheets),
             value = "${plan.sheets.size}",
             accent = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f).testTag("kpi_sheets"),
         )
         KpiTile(
-            label = "Yield",
+            label = stringResource(R.string.kpi_yield),
             value = String.format(Locale.US, "%.1f%%", plan.yieldPercent),
             accent = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.weight(1f).testTag("kpi_yield"),
         )
         KpiTile(
-            label = "Waste",
+            label = stringResource(R.string.kpi_waste),
             value = String.format(Locale.US, "%.1f%%", plan.wastePercent),
             accent = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.weight(1f).testTag("kpi_waste"),
         )
         KpiTile(
-            label = "Kerf",
+            label = stringResource(R.string.kpi_kerf),
             value = DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
             accent = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f).testTag("kpi_kerf"),
@@ -375,7 +381,7 @@ private fun StockPresetStrip(activeMaterial: String?, onApplyPreset: (StockSheet
             FilterChip(
                 selected = activeMaterial == preset.name,
                 onClick = { onApplyPreset(preset) },
-                label = { Text(preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(localizedStockPresetName(preset), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag("preset_${preset.id}"),
             )
         }
@@ -389,7 +395,7 @@ private fun SheetPaginationStrip(sheetCount: Int, selectedIndex: Int, onSelectSh
             FilterChip(
                 selected = idx == selectedIndex,
                 onClick = { onSelectSheet(idx) },
-                label = { Text("Sheet ${idx + 1}", maxLines = 1) },
+                label = { Text(stringResource(R.string.cutmap_sheet_tab, idx + 1), maxLines = 1) },
                 modifier = Modifier.testTag("sheet_tab_${idx + 1}"),
             )
         }
@@ -408,7 +414,7 @@ private fun ExportActionStrip(
         item {
             AssistChip(
                 onClick = onExportText,
-                label = { Text("TXT", maxLines = 1) },
+                label = { Text(stringResource(R.string.export_txt), maxLines = 1) },
                 leadingIcon = { Icon(Icons.Outlined.Description, contentDescription = null) },
                 modifier = Modifier.testTag("export_txt_button"),
             )
@@ -416,7 +422,7 @@ private fun ExportActionStrip(
         item {
             AssistChip(
                 onClick = onExportCsv,
-                label = { Text("CSV", maxLines = 1) },
+                label = { Text(stringResource(R.string.export_csv), maxLines = 1) },
                 leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
                 modifier = Modifier.testTag("export_csv_button"),
             )
@@ -424,7 +430,12 @@ private fun ExportActionStrip(
         item {
             AssistChip(
                 onClick = onExportPdf,
-                label = { Text(if (isPro) "Blueprint PDF" else "PDF (Pro)", maxLines = 1) },
+                label = {
+                    Text(
+                        stringResource(if (isPro) R.string.export_pdf_pro else R.string.export_pdf_locked),
+                        maxLines = 1,
+                    )
+                },
                 leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
                 modifier = Modifier.testTag("export_pdf_button"),
             )
@@ -432,7 +443,12 @@ private fun ExportActionStrip(
         item {
             AssistChip(
                 onClick = onExportPng,
-                label = { Text(if (isPro) "Sheet PNG" else "PNG (Pro)", maxLines = 1) },
+                label = {
+                    Text(
+                        stringResource(if (isPro) R.string.export_png_pro else R.string.export_png_locked),
+                        maxLines = 1,
+                    )
+                },
                 leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null) },
                 modifier = Modifier.testTag("export_png_button"),
             )
@@ -459,16 +475,14 @@ private fun UnplacedPartsWarningCard(unplacedCount: Int, firstLabel: String) {
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$unplacedCount part(s) exceed stock sheet dimensions",
+                    text = stringResource(R.string.unplaced_warning_title, unplacedCount),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text =
-                    "\"$firstLabel\" does not fit within usable sheet bounds. " +
-                        "Try a larger sheet or reduce edge trim.",
+                    text = stringResource(R.string.unplaced_warning_body, firstLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     maxLines = 2,
@@ -491,21 +505,20 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "No Parts on This Sheet Yet",
+                text = stringResource(R.string.empty_cutlist_title),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text =
-                "Add your first cabinet panel, shelf, or drawer front to compute an optimal kerf-aware layout.",
+                text = stringResource(R.string.empty_cutlist_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onAddPart) {
                 Icon(Icons.Outlined.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Add First Part")
+                Text(stringResource(R.string.cutmap_add_first_part))
             }
         }
     }
@@ -524,7 +537,7 @@ private fun PartListItemCard(part: CutPart, unitSystem: UnitSystem, onEdit: () -
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "${part.label} ×${part.quantity}",
+                    text = stringResource(R.string.part_quantity_suffix, part.label, part.quantity),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -537,7 +550,12 @@ private fun PartListItemCard(part: CutPart, unitSystem: UnitSystem, onEdit: () -
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Grain: ${part.grainLock.label} · Banding: ${part.edgeBanding.summaryCode()}",
+                    text =
+                    stringResource(
+                        R.string.part_grain_banding,
+                        stringResource(part.grainLock.labelRes),
+                        localizedEdgeBandingSummary(part.edgeBanding),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -545,10 +563,13 @@ private fun PartListItemCard(part: CutPart, unitSystem: UnitSystem, onEdit: () -
                 )
             }
             IconButton(onClick = onEdit) {
-                Icon(Icons.Outlined.Edit, contentDescription = "Edit ${part.label}")
+                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.cd_edit_part, part.label))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${part.label}")
+                Icon(
+                    Icons.Outlined.DeleteOutline,
+                    contentDescription = stringResource(R.string.cd_delete_part, part.label),
+                )
             }
         }
     }

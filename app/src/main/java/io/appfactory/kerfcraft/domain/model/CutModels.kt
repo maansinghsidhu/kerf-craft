@@ -1,11 +1,28 @@
 package io.appfactory.kerfcraft.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.kerfcraft.R
 import kotlinx.serialization.Serializable
 
 @Serializable
 enum class UnitSystem(val label: String, val shortLabel: String) {
     IMPERIAL("Imperial (1/16\")", "in"),
     METRIC("Metric (mm)", "mm"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            IMPERIAL -> R.string.unit_imperial_label
+            METRIC -> R.string.unit_metric_label
+        }
+
+    @get:StringRes
+    val shortLabelRes: Int
+        get() = when (this) {
+            IMPERIAL -> R.string.unit_imperial_short
+            METRIC -> R.string.unit_metric_short
+        }
 }
 
 @Serializable
@@ -13,6 +30,15 @@ enum class GrainDirection(val label: String, val shortCode: String) {
     NONE("Free Rotate", "ANY"),
     LENGTH("Along Length", "LEN"),
     WIDTH("Along Width", "WID"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            NONE -> R.string.grain_none
+            LENGTH -> R.string.grain_length
+            WIDTH -> R.string.grain_width
+        }
 }
 
 @Serializable

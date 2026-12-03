@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">锯艺排料</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">免费版</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">创建</string>
+    <string name="action_add">添加</string>
+    <string name="action_continue">继续</string>
+
+    <string name="widget_label" formatted="false">当前下料单与损耗率 %</string>
+    <string name="widget_description" formatted="false">显示当前项目的板材张数、利用率 % 与损耗 %，并提供快速工坊入口。</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">材积计算</string>
+    <string name="widget_sheets_suffix" formatted="false"> 张板</string>
+    <string name="widget_waste_suffix" formatted="false"> 损耗</string>
+    <string name="widget_footer_summary">%1$s · %2$d 个零件</string>
+    <string name="widget_default_material">4×8 英尺胶合板</string>
+    <string name="shortcut_new_project_short">新建下料</string>
+    <string name="shortcut_new_project_long">新建胶合板排料项目</string>
+    <string name="shortcut_board_foot_short">板英尺</string>
+    <string name="shortcut_board_foot_long">打开板英尺木材计算器</string>
+    <string name="shortcut_fraction_short">分数换算</string>
+    <string name="shortcut_fraction_long">打开 1/16\" 与毫米换算器</string>
+
+    <string name="nav_cutmap">排料图</string>
+    <string name="nav_lumber">板材</string>
+    <string name="nav_shop">工坊</string>
+    <string name="nav_settings">设置</string>
+    <string name="lumber_tab_board_foot">板英尺</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">开料步骤</string>
+    <string name="shop_tab_offcuts">余料与成本</string>
+    <string name="shop_tab_advisor">AI 顾问</string>
+
+    <string name="unit_imperial_label">英制 (1/16\")</string>
+    <string name="unit_imperial_short">in</string>
+    <string name="unit_metric_label">公制 (mm)</string>
+    <string name="unit_metric_short">mm</string>
+    <string name="grain_none">自由旋转</string>
+    <string name="grain_length">沿长度木纹</string>
+    <string name="grain_width">沿宽度木纹</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">桦木浅色</string>
+    <string name="theme_dark">烧杉深色</string>
+
+    <string name="preset_ply_4x8">4×8 ft 胶合板 (3/4\")</string>
+    <string name="preset_baltic_5x5">5×5 ft 桦木多层板 (18mm)</string>
+    <string name="preset_metric_2440">2440×1220 mm 桦木板</string>
+    <string name="preset_mdf_4x8">4×8 ft 中纤板 (3/4\")</string>
+    <string name="preset_melamine_4x8">4×8 ft 白色三聚氰胺板</string>
+
+    <string name="species_white_oak">白橡木</string>
+    <string name="species_black_walnut">黑胡桃木</string>
+    <string name="species_hard_maple">硬枫木</string>
+    <string name="species_american_cherry">美国樱桃木</string>
+    <string name="species_poplar">杨木</string>
+    <string name="species_red_oak">红橡木</string>
+    <string name="species_baltic_birch">波罗的海桦木</string>
+    <string name="species_douglas_fir">花旗松</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · 4×8 蓝图</string>
+
+    <string name="cutmap_welcome_title">离线胶合板排料图已就绪</string>
+    <string name="cutmap_welcome_subtitle">双指缩放或点击零件即可查看木纹、锯缝间隙和可复用余料。</string>
+    <string name="cd_dismiss_welcome">关闭提示</string>
+    <string name="cutmap_new_project">新建项目</string>
+    <string name="kpi_sheets">板数</string>
+    <string name="kpi_yield">利用率</string>
+    <string name="kpi_waste">损耗</string>
+    <string name="kpi_kerf">锯缝</string>
+    <string name="cutmap_sheet_tab">第 %1$d 张</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">蓝图 PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">排料 PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d 个零件超出原料大板尺寸</string>
+    <string name="unplaced_warning_body">“%1$s”无法放入可用板面范围内。请改用更大板材或减小修边余量。</string>
+    <string name="empty_cutlist_title">此板材暂无零件</string>
+    <string name="empty_cutlist_body">添加您的第一个柜体侧板、层板或抽屉面板，以计算含锯缝的最优排料。</string>
+    <string name="cutmap_add_first_part">添加第一个零件</string>
+    <string name="cutmap_parts_header">切割零件 (%1$d 件)</string>
+    <string name="cutmap_add_part">添加零件</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">木纹: %1$s · 封边: %2$s</string>
+    <string name="cd_edit_part">编辑 %1$s</string>
+    <string name="cd_delete_part">删除 %1$s</string>
+
+    <string name="canvas_sheet_title">第 #%1$d 张 · %2$s</string>
+    <string name="cd_canvas_zoom_out">缩小排料图</string>
+    <string name="cd_canvas_zoom_in">放大排料图</string>
+    <string name="cd_canvas_zoom_reset">重置缩放</string>
+    <string name="legend_saw_kerf">锯片锯路</string>
+    <string name="legend_grain_lock">木纹方向</string>
+    <string name="legend_reusable_offcut">可复用余料</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">添加切割零件</string>
+    <string name="dialog_edit_part_title">编辑切割零件</string>
+    <string name="dialog_save_part">保存零件</string>
+    <string name="dialog_part_validation_error">请输入有效的正数尺寸和数量。</string>
+    <string name="dialog_part_default_label">板件</string>
+    <string name="hint_imperial">例如 24 3/8</string>
+    <string name="hint_metric">例如 620</string>
+    <string name="label_part_label">零件名称</string>
+    <string name="placeholder_part_label">抽屉面板、层板...</string>
+    <string name="label_length_unit">长度 (%1$s)</string>
+    <string name="label_width_unit">宽度 (%1$s)</string>
+    <string name="label_quantity">数量</string>
+    <string name="label_grain_lock">木纹锁定</string>
+    <string name="label_edge_banding">封边位置</string>
+    <string name="edge_top">上</string>
+    <string name="edge_bottom">下</string>
+    <string name="edge_left">左</string>
+    <string name="edge_right">右</string>
+    <string name="edge_none">无</string>
+    <string name="edge_top_short">上</string>
+    <string name="edge_bottom_short">下</string>
+    <string name="edge_left_short">左</string>
+    <string name="edge_right_short">右</string>
+
+    <string name="dialog_new_project_title">新建排料项目</string>
+    <string name="label_project_name">项目名称</string>
+    <string name="placeholder_project_name">厨房高柜柜体</string>
+    <string name="label_stock_sheet_preset">原料大板预设</string>
+    <string name="default_new_project_name">工坊下料单</string>
+
+    <string name="dialog_add_offcut_title">添加工坊余料</string>
+    <string name="default_offcut_label">工坊边角料</string>
+    <string name="default_offcut_fallback_label">余料</string>
+    <string name="default_offcut_material">3/4\" 胶合板</string>
+    <string name="label_generic">标签</string>
+    <string name="dialog_offcut_validation_error">请输入有效尺寸。</string>
+
+    <string name="lumber_gross_bf">毛板英尺</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">预计木材成本</string>
+    <string name="lumber_est_weight">≈ %.0f lbs</string>
+    <string name="lumber_default_label">桌面实木板</string>
+    <string name="lumber_species_board_fallback">%1$s 木板</string>
+    <string name="lumber_err_dimensions">请输入正数的板宽与板长。</string>
+    <string name="lumber_err_qty">请输入至少为 1 的数量。</string>
+    <string name="lumber_err_price">请输入有效的每板英尺单价。</string>
+    <string name="lumber_calc_title">板英尺计算器</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">条目名称</string>
+    <string name="lumber_qty_short">数量</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF 净 · %2$.2f BF (+15%% 损耗)</string>
+    <string name="lumber_line_total">条目小计: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF 毛重 · %2$s</string>
+    <string name="cd_remove_lumber">移除 %1$s</string>
+
+    <string name="fraction_card_title">1/16\" 分数 ↔ 公制 mm</string>
+    <string name="fraction_input_inches">输入英寸</string>
+    <string name="fraction_input_mm">输入毫米</string>
+    <string name="fraction_label_mm">毫米 (如 619)</string>
+    <string name="fraction_label_in">分数英寸 (如 24 3/8)</string>
+    <string name="fraction_snap_result">1/16\" 近似: %1$s</string>
+    <string name="fraction_decimal_metric">小数: %1$s · 公制: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">解锁交互式纵切/横截工序勾选、余料优先排料、封边条与五金成本估算、蓝图 PDF/PNG 导出及 AI 工坊顾问。</string>
+    <string name="shop_pro_gate_cta">了解 Pro Workshop 方案</string>
+    <string name="shop_sequence_title">台锯 / 轨道锯开料顺序</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">已生成 %1$d 步开料工序。解锁 Pro Workshop 即可逐项勾选。</string>
+    <string name="shop_cut_rip">纵切</string>
+    <string name="shop_cut_crosscut">横截</string>
+    <string name="shop_cut_step_line">S%1$d #%2$d · %3$s · 靠山 %4$s</string>
+    <string name="shop_cost_title">板材、封边与五金成本</string>
+    <string name="shop_cost_sheets">大板材料 (%1$d)</string>
+    <string name="shop_cost_banding">封边条 (%1$s)</string>
+    <string name="shop_cost_hardware">五金配件预算</string>
+    <string name="shop_cost_total">预计总成本</string>
+    <string name="shop_offcut_toggle_title">优先使用工坊余料</string>
+    <string name="shop_offcut_toggle_subtitle">在启用全新整板前，优先将小零件排入剩余边角料。</string>
+    <string name="shop_add_scrap">添加边角料</string>
+    <string name="shop_reusable_drop_title">有可复用的大块余料</string>
+    <string name="cd_delete_offcut">删除 %1$s</string>
+    <string name="shop_advisor_title">AI 木工排料与榫卯顾问</string>
+    <string name="shop_advisor_desc" formatted="false">评估板材损耗 %、释放木纹节省、薄锯片收益、余料再利用及木工连接建议。</string>
+    <string name="shop_advisor_analyzing">正在分析排料方案...</string>
+    <string name="shop_advisor_run">分析当前下料单</string>
+    <string name="shop_advisor_unlock">查看 Pro 方案以运行顾问</string>
+
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_language_dialog_title">选择应用语言</string>
+    <string name="language_system_default">跟随系统</string>
+
+    <string name="settings_offline_title">离线工坊存储</string>
+    <string name="settings_offline_channel">渠道: %1$s · 零云端零追踪</string>
+    <string name="settings_offline_desc">您的项目仅保存在本机。可使用便携 JSON 备份迁移数据。</string>
+    <string name="settings_export_backup">导出备份</string>
+    <string name="settings_import">导入</string>
+
+    <string name="settings_account_title">账号与云同步</string>
+    <string name="settings_account_desc" formatted="false">跨设备备份您的排料项目、余料和板材清单。100% 可选 — 随时离线使用。</string>
+    <string name="settings_sign_in_cta">登录 / 创建账号</string>
+    <string name="settings_sync_idle">准备就绪</string>
+    <string name="settings_sync_syncing">正在同步...</string>
+    <string name="settings_sync_last">上次同步 %1$s</string>
+    <string name="settings_sync_paused">同步已暂停</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_restore">恢复</string>
+    <string name="settings_log_out">退出登录</string>
+    <string name="settings_delete_account">删除账号</string>
+
+    <string name="settings_subscription_title">订阅与方案</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft 免费版</string>
+    <string name="settings_plan_pro_desc">已解锁余料排料、开料顺序、PDF 蓝图与 AI 顾问。</string>
+    <string name="settings_plan_free_desc">包含无限 2D 排料图、锯路设置与板英尺计算器。</string>
+    <string name="settings_manage_plan_cta">管理方案与功能对比</string>
+
+    <string name="settings_units_kerf_title">单位、锯路宽度与修边</string>
+    <string name="settings_measurement_units">测量单位</string>
+    <string name="settings_saw_blade_kerf">锯片锯路宽度 (%1$s)</string>
+    <string name="settings_edge_trim_margin">四边修边余量</string>
+    <string name="settings_default_grain_lock">默认木纹锁定</string>
+
+    <string name="settings_appearance_title">工坊外观与触感</string>
+    <string name="settings_dynamic_color_title">Material You 动态配色</string>
+    <string name="settings_dynamic_color_subtitle">默认关闭，以保留桦木与工程蓝图主题配色。</string>
+    <string name="settings_haptics_title">触觉反馈</string>
+    <string name="settings_haptics_subtitle">选择板件或勾选开料步骤时提供震动反馈。</string>
+
+    <string name="settings_data_privacy_title">数据与隐私</string>
+    <string name="settings_export_json">导出本地备份 (JSON)</string>
+    <string name="settings_import_json">从本地备份恢复 (JSON)</string>
+    <string name="settings_clear_cache">清理导出文件缓存</string>
+    <string name="settings_privacy_policy">隐私政策</string>
+    <string name="settings_terms_service">服务条款</string>
+
+    <string name="settings_about_title">关于 KerfCraft</string>
+    <string name="settings_rate_app">评价 KerfCraft</string>
+    <string name="settings_share_app">分享 KerfCraft</string>
+    <string name="settings_share_text">推荐 KerfCraft — 离线二维胶合板排料优化与锯路计算器：https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">发送反馈</string>
+    <string name="settings_open_source_licenses">开源许可</string>
+    <string name="settings_version_format">版本 %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">预览控制</string>
+    <string name="cd_collapse_preview">收起预览控制</string>
+    <string name="cd_expand_preview">展开预览控制</string>
+    <string name="settings_pro_tier_title">Pro Workshop 版本</string>
+    <string name="settings_pro_tier_subtitle">在免费版与 Pro Workshop 功能之间切换。</string>
+
+    <string name="backup_too_large">备份文件超过 2 MB。</string>
+    <string name="backup_unable_open">无法打开所选文件。</string>
+    <string name="backup_could_not_read">无法读取备份文件。</string>
+
+    <string name="dialog_logout_title">退出登录？</string>
+    <string name="dialog_logout_body">您的项目、零件、余料和板材记录仍安全保留在本机。云同步将在下次登录前暂停。</string>
+    <string name="dialog_logout_confirm">退出登录</string>
+
+    <string name="dialog_delete_step1_title">删除云端账号？</string>
+    <string name="dialog_delete_step1_body">这将永久删除您的云端账号（%1$s）及所有同步备份。本地项目仍会保留在设备上。</string>
+    <string name="dialog_delete_keep">保留账号</string>
+
+    <string name="dialog_delete_step2_title">确认永久删除</string>
+    <string name="dialog_delete_step2_body">此操作无法撤销。请在下方输入 DELETE 以永久移除您的云端数据与账号。</string>
+    <string name="dialog_delete_type_label">输入 DELETE</string>
+    <string name="dialog_delete_forever">永久删除</string>
+
+    <string name="dialog_reauth_title">验证身份以删除</string>
+    <string name="dialog_reauth_password_body">为保障安全，请在删除云端数据前输入 %1$s 的密码。</string>
+    <string name="dialog_reauth_google_body">为保障安全，请在删除云端数据前通过 Google（%1$s）重新验证。</string>
+    <string name="dialog_reauth_password_label">账号密码</string>
+    <string name="dialog_reauth_verify_delete">验证并删除</string>
+    <string name="dialog_reauth_continue_google">使用 Google 继续</string>
+
+    <string name="dialog_clear_cache_title">清理导出缓存？</string>
+    <string name="dialog_clear_cache_body">清除应用缓存中的临时 PDF、PNG、CSV、TXT 与备份文件。已保存的项目不受影响。</string>
+    <string name="dialog_clear_cache_confirm">清理缓存</string>
+
+    <string name="legal_privacy_h1">离线优先设计</string>
+    <string name="legal_privacy_b1">KerfCraft 将您的下料单、板材预设、余料和木材数据保存在本地 Room 数据库中，无需账号或网络即可使用核心功能。</string>
+    <string name="legal_privacy_h2">零广告与零追踪</string>
+    <string name="legal_privacy_b2_foss">KerfCraft 不含任何广告 SDK、遥测或跨应用追踪。此 FOSS 发行版不含 Google Play 服务或 Firebase 代码，亦无网络权限。</string>
+    <string name="legal_privacy_b2_play">KerfCraft 不含任何广告 SDK、遥测或跨应用追踪。可选云端功能与核心离线功能严格隔离。</string>
+    <string name="legal_privacy_h3">可选云同步与 AI（Play 版）</string>
+    <string name="legal_privacy_b3">若在 Google Play 版登录，您的备份将存储在隔离的 KerfCraft 数据库中。调用 Pro AI 顾问时，当前排料尺寸会通过 Firebase AI Logic 发送至 Gemini。</string>
+    <string name="legal_privacy_h4">数据权利与账号注销</string>
+    <string name="legal_privacy_b4">您随时可以导出 JSON 备份。Play 版用户可在 设置 -&gt; 账号与云同步 -&gt; 删除账号 中永久删除云端数据与账号。</string>
+
+    <string name="legal_terms_h1">1. 工坊工具免责声明</string>
+    <string name="legal_terms_b1">KerfCraft 计算 2D 排料、锯缝余量、开料顺序和板英尺估算仅供规划参考。实际锯切前请务必核对卷尺尺寸、锯片厚度与操作安全。</string>
+    <string name="legal_terms_h2">2. 可选账号与订阅</string>
+    <string name="legal_terms_b2">核心排料优化、计算器及 TXT/CSV/JSON 导出永久免费且支持离线。Pro 订阅由 Google Play 管理，可随时取消。</string>
+    <string name="legal_terms_h3">3. 开源协议</string>
+    <string name="legal_terms_b3">KerfCraft 源代码基于 Apache License 2.0 开源发布。</string>
+
+    <string name="legal_licenses_h1">KerfCraft 应用程序</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">Jetpack 与 Kotlin 库</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library, Coroutines, Serialization, AndroidX Core, Lifecycle, Room, DataStore, Navigation Compose, Material 3 与 Jetpack Glance — Apache License 2.0。</string>
+    <string name="legal_licenses_h3">内置工坊字体</string>
+    <string name="legal_licenses_b3">Space Grotesk、Plus Jakarta Sans 与 JetBrains Mono — SIL Open Font License (OFL 1.1)。</string>
+
+    <string name="auth_topbar_title">工坊云同步</string>
+    <string name="cd_auth_back">返回应用</string>
+    <string name="auth_not_now">暂不登录</string>
+    <string name="auth_hero_title">备份您的下料单</string>
+    <string name="auth_hero_subtitle">跨设备同步项目、余料与板材记录。完全可选 — 离线同样可用。</string>
+    <string name="auth_hero_badge">可选同步</string>
+    <string name="auth_offline_preview_notice">离线预览会话 — 在本地测试账号与同步控制。</string>
+    <string name="auth_continue_google">使用 Google 继续</string>
+    <string name="auth_or_email">或使用邮箱</string>
+    <string name="auth_sign_in">登录</string>
+    <string name="auth_create_account">创建账号</string>
+    <string name="auth_workshop_name">工坊名称</string>
+    <string name="auth_workshop_name_placeholder">张木匠工坊</string>
+    <string name="auth_email_label">电子邮箱</string>
+    <string name="auth_email_placeholder">you@workshop.cn</string>
+    <string name="auth_password_label">密码</string>
+    <string name="cd_hide_password">隐藏密码</string>
+    <string name="cd_show_password">显示密码</string>
+    <string name="auth_confirm_password_label">确认密码</string>
+    <string name="auth_forgot_password">忘记密码？</string>
+    <string name="auth_continue_offline">无账号继续使用 (离线)</string>
+    <string name="auth_err_invalid_email">请输入有效的电子邮箱地址。</string>
+    <string name="auth_err_short_password">密码至少需要 6 个字符。</string>
+    <string name="auth_err_password_mismatch">两次输入的密码不一致。</string>
+    <string name="auth_reset_title">重置密码</string>
+    <string name="auth_reset_body">输入您的账号邮箱，我们将发送密码重置链接。</string>
+    <string name="auth_reset_send">发送链接</string>
+
+    <string name="sub_topbar_title">KerfCraft 方案</string>
+    <string name="cd_sub_back">返回设置</string>
+    <string name="sub_hero_title_pro">Pro Workshop 已激活</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">通过余料优先排料、交互式开料步骤和 PDF 蓝图节省板材。</string>
+    <string name="sub_badge_pro_active">PRO 已激活</string>
+    <string name="sub_badge_free_plan">免费方案</string>
+    <string name="sub_choose_plan">选择您的方案</string>
+
+    <string name="plan_monthly_title">月度</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_note">灵活工坊会员，随时取消</string>
+    <string name="plan_yearly_title">年度</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_badge" formatted="false">省 44%</string>
+    <string name="plan_yearly_note">橱柜与家具木工的最佳选择</string>
+    <string name="plan_lifetime_title">终身</string>
+    <string name="plan_lifetime_price">$39.99 买断</string>
+    <string name="plan_lifetime_badge">永久拥有</string>
+    <string name="plan_lifetime_note">一次购买，零续费压力</string>
+
+    <string name="sub_cta_foss">激活 Pro Workshop</string>
+    <string name="sub_cta_billing_live">使用 %1$s 继续 (%2$s)</string>
+    <string name="sub_cta_preview">解锁 Pro Workshop (%1$s)</string>
+    <string name="sub_note_foss">FOSS 版本包含所有 Pro Workshop 工具的完整离线使用权。</string>
+    <string name="sub_note_preview">商店结算即将上线 — 现可免费体验所有 Pro Workshop 工具。</string>
+    <string name="sub_return_free">返回免费方案</string>
+    <string name="sub_restore_purchases">恢复购买</string>
+    <string name="sub_manage_plan">管理方案</string>
+
+    <string name="sub_compare_title">免费版 vs Pro Workshop</string>
+    <string name="sub_compare_col_free">免费</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">2D 排料图与锯路补偿</string>
+    <string name="sub_feat_calculators">板英尺与 1/16\" 工具</string>
+    <string name="sub_feat_exports">TXT、CSV 与 JSON 备份</string>
+    <string name="sub_feat_offcuts">余料优先排料</string>
+    <string name="sub_feat_sequence">开料工序清单</string>
+    <string name="sub_feat_cost">封边与五金成本计算</string>
+    <string name="sub_feat_pdf">蓝图 PDF 与 PNG 导出</string>
+    <string name="sub_feat_advisor">AI 木工排料与榫卯顾问</string>
+    <string name="sub_val_unlimited">无限制</string>
+    <string name="sub_val_included">已包含</string>
+    <string name="sub_val_preview">预览</string>
+    <string name="sub_val_interactive">交互式</string>
+
+    <string name="msg_saved_offcut">已保存余料“%1$s”</string>
+    <string name="msg_banked_drop">已将余料板存入工坊库存</string>
+    <string name="msg_added_lumber">已将 %1$s 添加到板材清单</string>
+    <string name="msg_untitled_project">未命名排料项目</string>
+    <string name="msg_created_project">已创建项目“%1$s”</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop 已激活</string>
+    <string name="msg_switched_free">已切换至免费方案</string>
+    <string name="msg_plan_restored">Pro Workshop 方案已恢复。</string>
+    <string name="msg_offline_free_active">离线免费方案已启用。</string>
+    <string name="msg_no_active_purchase">未找到有效购买记录 — 当前为免费方案。</string>
+    <string name="msg_upgrade_for_advisor">升级至 Pro Workshop 即可运行 AI 工坊顾问</string>
+    <string name="msg_backup_share_title">备份 KerfCraft 数据</string>
+    <string name="msg_exported_backup">已导出本地备份 (%1$d 个项目)</string>
+    <string name="msg_restored_backup">已从备份恢复 %1$d 个项目</string>
+    <string name="msg_backup_empty">备份文件中未包含任何排料项目</string>
+    <string name="msg_cleared_cache">已清理 %1$d 个缓存导出文件</string>
+    <string name="msg_file_action_failed">无法完成文件操作，请检查文件格式与存储空间。</string>
+    <string name="msg_signed_in_as">已登录为 %1$s</string>
+    <string name="msg_sign_in_cancelled">登录已取消或不可用。</string>
+    <string name="msg_password_reset_sent">若账号存在，已发送密码重置说明。</string>
+    <string name="msg_password_reset_failed">无法发送密码重置邮件。</string>
+    <string name="msg_signed_out">已退出登录。您的本地项目仍安全保存在设备上。</string>
+    <string name="msg_cloud_synced">工坊备份已同步至云端。</string>
+    <string name="msg_cloud_sync_unavailable">云端同步不可用。</string>
+    <string name="msg_cloud_restored">已从云端恢复 %1$d 个项目。</string>
+    <string name="msg_cloud_no_backup">尚未找到云端备份。</string>
+    <string name="msg_cloud_restore_failed">无法恢复云端备份。</string>
+    <string name="msg_account_deleted">账号与云端备份已永久删除。</string>
+    <string name="msg_share_txt_title">分享下料单 (TXT)</string>
+    <string name="msg_share_csv_title">分享下料单 (CSV)</string>
+    <string name="msg_share_pdf_title">分享蓝图 PDF</string>
+    <string name="msg_share_png_title">分享排料 PNG</string>
+    <string name="msg_exported_file">已导出 %1$s</string>
+    <string name="msg_pdf_requires_pro">PDF 导出需要 Pro Workshop</string>
+    <string name="msg_pdf_needs_part">导出 PDF 前请至少添加一个零件</string>
+    <string name="msg_png_requires_pro">高清 PNG 导出需要 Pro Workshop</string>
+</resources>

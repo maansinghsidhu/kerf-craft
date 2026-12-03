@@ -62,9 +62,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.BuildConfig
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.preferences.ThemeMode
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferences
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
@@ -81,6 +83,8 @@ import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.ClearCacheConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.DeleteAccountStepOneDialog
 import io.appfactory.kerfcraft.ui.components.DeleteAccountStepTwoDialog
+import io.appfactory.kerfcraft.ui.components.LanguagePickerDialog
+import io.appfactory.kerfcraft.ui.components.LanguageSectionCard
 import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
 import io.appfactory.kerfcraft.ui.components.LogoutConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.ReauthenticateForDeleteDialog
@@ -106,6 +110,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var legalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -122,6 +127,7 @@ fun SettingsScreen(
         onRequestDelete = { deleteStep = 1 },
         onRequestClearCache = { showClearCacheDialog = true },
         onLaunchImport = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onOpenLegal = { legalDoc = it },
         modifier = modifier,
     )
@@ -132,10 +138,12 @@ fun SettingsScreen(
         showLogoutDialog = showLogoutDialog,
         deleteStep = deleteStep,
         showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
         legalDoc = legalDoc,
         onDismissLogout = { showLogoutDialog = false },
         onSetDeleteStep = { deleteStep = it },
         onDismissClearCache = { showClearCacheDialog = false },
+        onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { legalDoc = null },
         onAction = onAction,
     )
@@ -152,6 +160,7 @@ private fun SettingsLazyList(
     onRequestDelete: () -> Unit,
     onRequestClearCache: () -> Unit,
     onLaunchImport: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onOpenLegal: (LegalDocumentType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -192,6 +201,9 @@ private fun SettingsLazyList(
                 onSetHaptics = { onAction(WorkshopAction.SetHapticsEnabled(it)) },
             )
         }
+        item(key = "language_card") {
+            LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
+        }
         item(key = "data_privacy_card") {
             DataPrivacyCard(
                 onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
@@ -222,19 +234,19 @@ private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (Worksho
             var count = stream.read(chunk)
             while (count != -1) {
                 if (output.size() + count > MAX_IMPORT_BYTES) {
-                    error("Backup file is larger than 2 MB.")
+                    error(context.getString(R.string.backup_too_large))
                 }
                 output.write(chunk, 0, count)
                 count = stream.read(chunk)
             }
             output.toByteArray()
-        } ?: error("Unable to open selected file.")
+        } ?: error(context.getString(R.string.backup_unable_open))
         bytes.toString(Charsets.UTF_8)
     }
     result
         .onSuccess { raw -> onAction(WorkshopAction.ImportBackupJson(raw)) }
         .onFailure { err ->
-            onAction(WorkshopAction.ShowMessage(err.message ?: "Could not read backup file."))
+            onAction(WorkshopAction.ShowMessage(err.message ?: context.getString(R.string.backup_could_not_read)))
         }
 }
 
@@ -245,10 +257,12 @@ private fun SettingsDialogsHost(
     showLogoutDialog: Boolean,
     deleteStep: Int,
     showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
     legalDoc: LegalDocumentType?,
     onDismissLogout: () -> Unit,
     onSetDeleteStep: (Int) -> Unit,
     onDismissClearCache: () -> Unit,
+    onDismissLanguage: () -> Unit,
     onDismissLegal: () -> Unit,
     onAction: (WorkshopAction) -> Unit,
 ) {
@@ -300,6 +314,10 @@ private fun SettingsDialogsHost(
         )
     }
 
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
+    }
+
     legalDoc?.let { doc -> LegalDocumentDialog(docType = doc, onDismiss = onDismissLegal) }
 }
 
@@ -315,35 +333,38 @@ private fun AccountOrOfflineCard(
     onImportJson: () -> Unit,
 ) {
     if (!state.supportsCloudAuth) {
-        SettingsCard(title = "Offline Workshop Storage") {
+        SettingsCard(title = stringResource(R.string.settings_offline_title)) {
             Text(
-                text = "Channel: ${DistributionInfo.CHANNEL} · Zero Cloud or Trackers",
+                text = stringResource(R.string.settings_offline_channel, DistributionInfo.CHANNEL),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.tertiary,
             )
             Text(
-                text = "Your projects stay strictly on-device. Use portable JSON backups to transfer data.",
+                text = stringResource(R.string.settings_offline_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onExportJson, modifier = Modifier.weight(1f)) {
-                    Text("Export Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_export_backup),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(onClick = onImportJson, modifier = Modifier.weight(1f)) {
-                    Text("Import", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_import), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         return
     }
 
-    SettingsCard(title = "Account & Cloud Sync") {
+    SettingsCard(title = stringResource(R.string.settings_account_title)) {
         when (val acc = state.accountState) {
             AccountState.SignedOut -> {
                 Text(
-                    text = "Back up your cut projects, shop offcuts, and lumber tallies across devices. " +
-                        "100% optional — KerfCraft works offline anytime.",
+                    text = stringResource(R.string.settings_account_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -351,7 +372,7 @@ private fun AccountOrOfflineCard(
                     onClick = onOpenAuth,
                     modifier = Modifier.fillMaxWidth().testTag("open_auth_button"),
                 ) {
-                    Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_sign_in_cta), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             is AccountState.SignedIn -> SignedInAccountSection(
@@ -428,13 +449,14 @@ private fun SignedInAccountSection(
 @Composable
 private fun CloudSyncStatusBanner(syncState: CloudSyncState) {
     val syncLabel = when (syncState.status) {
-        CloudSyncStatus.IDLE -> "Ready to sync"
-        CloudSyncStatus.SYNCING -> "Syncing..."
+        CloudSyncStatus.IDLE -> stringResource(R.string.settings_sync_idle)
+        CloudSyncStatus.SYNCING -> stringResource(R.string.settings_sync_syncing)
         CloudSyncStatus.SYNCED -> {
-            val timeStr = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(syncState.lastSyncedAtMillis))
-            "Last synced $timeStr"
+            val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+            val timeStr = fmt.format(Date(syncState.lastSyncedAtMillis))
+            stringResource(R.string.settings_sync_last, timeStr)
         }
-        CloudSyncStatus.ERROR -> syncState.statusDetail.ifBlank { "Sync paused" }
+        CloudSyncStatus.ERROR -> syncState.statusDetail.ifBlank { stringResource(R.string.settings_sync_paused) }
     }
     Surface(
         shape = MaterialTheme.shapes.small,
@@ -468,7 +490,7 @@ private fun AccountSyncActionButtons(
         ) {
             Icon(Icons.Outlined.CloudSync, contentDescription = null)
             Spacer(Modifier.width(4.dp))
-            Text("Sync Now", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_sync_now), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onRestoreCloud,
@@ -477,7 +499,7 @@ private fun AccountSyncActionButtons(
         ) {
             Icon(Icons.Outlined.CloudDownload, contentDescription = null)
             Spacer(Modifier.width(4.dp))
-            Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -486,7 +508,7 @@ private fun AccountSyncActionButtons(
             enabled = !isBusy,
             modifier = Modifier.testTag("logout_button"),
         ) {
-            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_log_out), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         TextButton(
             onClick = onRequestDelete,
@@ -496,14 +518,14 @@ private fun AccountSyncActionButtons(
         ) {
             Icon(Icons.Outlined.DeleteForever, contentDescription = null)
             Spacer(Modifier.width(4.dp))
-            Text("Delete Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_delete_account), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
 private fun SubscriptionSummaryCard(state: WorkshopUiState, onOpenSubscription: () -> Unit) {
-    SettingsCard(title = "Subscription & Plan") {
+    SettingsCard(title = stringResource(R.string.settings_subscription_title)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -511,17 +533,19 @@ private fun SubscriptionSummaryCard(state: WorkshopUiState, onOpenSubscription: 
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = if (state.isPro) "KerfCraft Pro Workshop" else "KerfCraft Free",
+                    text =
+                    stringResource(
+                        if (state.isPro) R.string.settings_plan_pro_title else R.string.settings_plan_free_title,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = if (state.isPro) {
-                        "Offcut packing, cut sequences, PDF blueprints & AI Advisor unlocked."
-                    } else {
-                        "Unlimited 2D cut-maps, saw kerf & board-foot calculator included."
-                    },
+                    text =
+                    stringResource(
+                        if (state.isPro) R.string.settings_plan_pro_desc else R.string.settings_plan_free_desc,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -538,7 +562,7 @@ private fun SubscriptionSummaryCard(state: WorkshopUiState, onOpenSubscription: 
                 },
             ) {
                 Text(
-                    text = if (state.isPro) "PRO" else "FREE",
+                    text = stringResource(if (state.isPro) R.string.badge_pro else R.string.badge_free),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (state.isPro) {
                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -555,7 +579,7 @@ private fun SubscriptionSummaryCard(state: WorkshopUiState, onOpenSubscription: 
         ) {
             Icon(Icons.Outlined.WorkspacePremium, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_manage_plan_cta), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -569,20 +593,26 @@ private fun UnitsAndKerfCard(
     onSetEdgeTrimMm: (Double) -> Unit,
     onSetDefaultGrain: (GrainDirection) -> Unit,
 ) {
-    SettingsCard(title = "Units, Blade Kerf & Trim") {
-        Text("Measurement Units", style = MaterialTheme.typography.labelLarge)
+    SettingsCard(title = stringResource(R.string.settings_units_kerf_title)) {
+        Text(stringResource(R.string.settings_measurement_units), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             UnitSystem.entries.forEach { unit ->
                 FilterChip(
                     selected = prefs.unitSystem == unit,
                     onClick = { onSetUnitSystem(unit) },
-                    label = { Text(unit.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(stringResource(unit.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("unit_chip_${unit.name.lowercase(Locale.US)}"),
                 )
             }
         }
         Text(
-            text = "Saw Blade Kerf (${DimensionFormatter.formatKerf(prefs.defaultKerfMm, prefs.unitSystem)})",
+            text =
+            stringResource(
+                R.string.settings_saw_blade_kerf,
+                DimensionFormatter.formatKerf(prefs.defaultKerfMm, prefs.unitSystem),
+            ),
             style = MaterialTheme.typography.labelLarge,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -596,7 +626,7 @@ private fun UnitsAndKerfCard(
                 )
             }
         }
-        Text("Perimeter Edge Trim Margin", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.settings_edge_trim_margin), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TrimPresetsMm.forEachIndexed { idx, trimMm ->
                 val label = DimensionFormatter.formatDimension(trimMm, prefs.unitSystem)
@@ -608,13 +638,15 @@ private fun UnitsAndKerfCard(
                 )
             }
         }
-        Text("Default Grain Lock", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.settings_default_grain_lock), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GrainDirection.entries.forEach { grain ->
                 FilterChip(
                     selected = prefs.defaultGrainLock == grain,
                     onClick = { onSetDefaultGrain(grain) },
-                    label = { Text(grain.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(stringResource(grain.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                 )
             }
         }
@@ -629,27 +661,29 @@ private fun AppearanceSettingsCard(
     onSetDynamicColor: (Boolean) -> Unit,
     onSetHaptics: (Boolean) -> Unit,
 ) {
-    SettingsCard(title = "Workshop Appearance & Feel") {
+    SettingsCard(title = stringResource(R.string.settings_appearance_title)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 FilterChip(
                     selected = prefs.themeMode == mode,
                     onClick = { onSetThemeMode(mode) },
-                    label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(stringResource(mode.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("theme_chip_${mode.name.lowercase(Locale.US)}"),
                 )
             }
         }
         SettingsToggleRow(
-            title = "Material You Dynamic Color",
-            subtitle = "Off by default to preserve KerfCraft's birch & blueprint palette.",
+            title = stringResource(R.string.settings_dynamic_color_title),
+            subtitle = stringResource(R.string.settings_dynamic_color_subtitle),
             checked = prefs.dynamicColor,
             onCheckedChange = onSetDynamicColor,
             testTag = "dynamic_color_switch",
         )
         SettingsToggleRow(
-            title = "Workshop Haptic Feedback",
-            subtitle = "Tactile pulse when selecting panels or checking off cut steps.",
+            title = stringResource(R.string.settings_haptics_title),
+            subtitle = stringResource(R.string.settings_haptics_subtitle),
             checked = prefs.hapticsEnabled,
             onCheckedChange = onSetHaptics,
             testTag = "haptics_switch",
@@ -665,38 +699,38 @@ private fun DataPrivacyCard(
     onOpenPrivacy: () -> Unit,
     onOpenTerms: () -> Unit,
 ) {
-    SettingsCard(title = "Data & Privacy") {
+    SettingsCard(title = stringResource(R.string.settings_data_privacy_title)) {
         SettingsActionRow(
             icon = Icons.Outlined.Download,
-            label = "Export Local Backup (JSON)",
+            label = stringResource(R.string.settings_export_json),
             onClick = onExportJson,
             testTag = "export_json_backup_row",
         )
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.UploadFile,
-            label = "Restore from Local Backup (JSON)",
+            label = stringResource(R.string.settings_import_json),
             onClick = onImportJson,
             testTag = "import_json_backup_row",
         )
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.DeleteForever,
-            label = "Clear Export File Cache",
+            label = stringResource(R.string.settings_clear_cache),
             onClick = onClearCache,
             testTag = "clear_cache_row",
         )
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Lock,
-            label = "Privacy Policy",
+            label = stringResource(R.string.settings_privacy_policy),
             onClick = onOpenPrivacy,
             testTag = "privacy_policy_row",
         )
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Description,
-            label = "Terms of Service",
+            label = stringResource(R.string.settings_terms_service),
             onClick = onOpenTerms,
             testTag = "terms_service_row",
         )
@@ -705,10 +739,12 @@ private fun DataPrivacyCard(
 
 @Composable
 private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
-    SettingsCard(title = "About KerfCraft") {
+    val shareTitle = stringResource(R.string.settings_share_app)
+    val shareText = stringResource(R.string.settings_share_text)
+    SettingsCard(title = stringResource(R.string.settings_about_title)) {
         SettingsActionRow(
             icon = Icons.Outlined.StarOutline,
-            label = "Rate KerfCraft",
+            label = stringResource(R.string.settings_rate_app),
             onClick = {
                 val target = if (DistributionInfo.IS_FOSS) {
                     "https://github.com/maansinghsidhu/kerf-craft"
@@ -726,19 +762,15 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Share,
-            label = "Share KerfCraft",
+            label = shareTitle,
             onClick = {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(
-                        Intent.EXTRA_TEXT,
-                        "Check out KerfCraft — offline 2D plywood cut list optimizer & kerf calculator: " +
-                            "https://github.com/maansinghsidhu/kerf-craft",
-                    )
+                    putExtra(Intent.EXTRA_TEXT, shareText)
                 }
                 runCatching {
                     context.startActivity(
-                        Intent.createChooser(share, "Share KerfCraft").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        Intent.createChooser(share, shareTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
             },
@@ -747,7 +779,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Feedback,
-            label = "Send Feedback",
+            label = stringResource(R.string.settings_send_feedback),
             onClick = {
                 runCatching {
                     context.startActivity(
@@ -763,12 +795,18 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
         HorizontalDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Description,
-            label = "Open-Source Licenses",
+            label = stringResource(R.string.settings_open_source_licenses),
             onClick = onOpenLicenses,
             testTag = "licenses_row",
         )
         Text(
-            text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${DistributionInfo.CHANNEL}",
+            text =
+            stringResource(
+                R.string.settings_version_format,
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE,
+                DistributionInfo.CHANNEL,
+            ),
             style = MonoDimensionStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -795,19 +833,22 @@ private fun DeveloperPreviewSection(isPro: Boolean, onSetPreviewTier: (AppTier) 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Workshop Preview Controls",
+                    text = stringResource(R.string.settings_preview_controls_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = if (expanded) "Collapse preview controls" else "Expand preview controls",
+                    contentDescription =
+                    stringResource(
+                        if (expanded) R.string.cd_collapse_preview else R.string.cd_expand_preview,
+                    ),
                 )
             }
             AnimatedVisibility(visible = expanded) {
                 SettingsToggleRow(
-                    title = "Pro Workshop Tier",
-                    subtitle = "Switch between Free and Pro Workshop features.",
+                    title = stringResource(R.string.settings_pro_tier_title),
+                    subtitle = stringResource(R.string.settings_pro_tier_subtitle),
                     checked = isPro,
                     onCheckedChange = { enabled -> onSetPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE) },
                     testTag = "tier_pro_switch",

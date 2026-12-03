@@ -1,11 +1,13 @@
 package io.appfactory.kerfcraft.ui
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.kerfcraft.AppContainer
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferences
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
 import io.appfactory.kerfcraft.domain.model.AdvisorReport
@@ -16,6 +18,7 @@ import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.PlacedPart
 import io.appfactory.kerfcraft.platform.AccountState
 import io.appfactory.kerfcraft.platform.ActiveCutListWidget
+import io.appfactory.kerfcraft.platform.AppLocaleManager
 import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
@@ -308,7 +311,14 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
             is WorkshopAction.AddOffcut ->
                 viewModelScope.launch {
                     deps.repository.inventory.addOffcut(action.offcut)
-                    postMessage("Saved offcut \"${action.offcut.label}\"")
+                    val msg =
+                        resolveWorkshopText(
+                            deps.appContext,
+                            R.string.msg_saved_offcut,
+                            "Saved offcut \"${action.offcut.label}\"",
+                            action.offcut.label,
+                        )
+                    postMessage(msg)
                 }
             is WorkshopAction.SaveReusableDrop ->
                 uiState.value.activeProject?.let { project ->
@@ -326,7 +336,13 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                                 estimatedValue = value,
                             ),
                         )
-                        postMessage("Banked drop panel to Shop Offcuts")
+                        val msg =
+                            resolveWorkshopText(
+                                deps.appContext,
+                                R.string.msg_banked_drop,
+                                "Banked drop panel to Shop Offcuts",
+                            )
+                        postMessage(msg)
                     }
                 }
             is WorkshopAction.DeleteOffcut ->
@@ -334,7 +350,14 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
             is WorkshopAction.AddLumberItem ->
                 viewModelScope.launch {
                     deps.repository.inventory.addLumberItem(action.item)
-                    postMessage("Added ${action.item.label} to lumber tally")
+                    val msg =
+                        resolveWorkshopText(
+                            deps.appContext,
+                            R.string.msg_added_lumber,
+                            "Added ${action.item.label} to lumber tally",
+                            action.item.label,
+                        )
+                    postMessage(msg)
                 }
             is WorkshopAction.DeleteLumberItem ->
                 viewModelScope.launch { deps.repository.inventory.deleteLumberItem(action.itemId) }
@@ -345,7 +368,9 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
     private fun createNewProject(action: WorkshopAction.CreateProject) {
         viewModelScope.launch {
             val prefs = uiState.value.preferences
-            val cleanName = action.name.trim().ifBlank { "Untitled Cut Project" }
+            val fallbackTitle =
+                resolveWorkshopText(deps.appContext, R.string.msg_untitled_project, "Untitled Cut Project")
+            val cleanName = action.name.trim().ifBlank { fallbackTitle }
             val newId =
                 deps.repository.createProject(
                     CutProject(
@@ -365,7 +390,13 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                     selectedPlacedPart = null,
                     completedCutStepIds = emptySet(),
                     advisorReport = null,
-                    statusMessage = "Created project \"$cleanName\"",
+                    statusMessage =
+                    resolveWorkshopText(
+                        deps.appContext,
+                        R.string.msg_created_project,
+                        "Created project \"$cleanName\"",
+                        cleanName,
+                    ),
                 )
             }
             refreshWidgetSafe()
@@ -429,7 +460,15 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                         }
                     }
                     postMessage(
-                        if (action.tier == AppTier.PRO) "KerfCraft Pro Workshop active" else "Switched to Free plan",
+                        if (action.tier == AppTier.PRO) {
+                            resolveWorkshopText(
+                                deps.appContext,
+                                R.string.msg_pro_active,
+                                "KerfCraft Pro Workshop active",
+                            )
+                        } else {
+                            resolveWorkshopText(deps.appContext, R.string.msg_switched_free, "Switched to Free plan")
+                        },
                     )
                 }
             WorkshopAction.RestorePurchases ->
@@ -438,9 +477,24 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                     val currentTier = deps.entitlementRepository.tier.value
                     val msg =
                         when {
-                            currentTier == AppTier.PRO -> "Pro Workshop plan restored."
-                            !deps.accountAuthRepository.supportsCloudAuth -> "Offline Free plan active."
-                            else -> "No active purchase found — currently on Free plan."
+                            currentTier == AppTier.PRO ->
+                                resolveWorkshopText(
+                                    deps.appContext,
+                                    R.string.msg_plan_restored,
+                                    "Pro Workshop plan restored.",
+                                )
+                            !deps.accountAuthRepository.supportsCloudAuth ->
+                                resolveWorkshopText(
+                                    deps.appContext,
+                                    R.string.msg_offline_free_active,
+                                    "Offline Free plan active.",
+                                )
+                            else ->
+                                resolveWorkshopText(
+                                    deps.appContext,
+                                    R.string.msg_no_active_purchase,
+                                    "No active purchase found — currently on Free plan.",
+                                )
                         }
                     postMessage(msg)
                 }
@@ -453,7 +507,13 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
         val project = state.activeProject
         val plan = state.plan
         if (!state.isPro) {
-            postMessage("Upgrade to Pro Workshop to run the AI Shop Advisor")
+            postMessage(
+                resolveWorkshopText(
+                    deps.appContext,
+                    R.string.msg_upgrade_for_advisor,
+                    "Upgrade to Pro Workshop to run the AI Shop Advisor",
+                ),
+            )
         } else if (project != null && plan != null) {
             viewModelScope.launch {
                 overrides.update { it.copy(isAnalyzingAdvisor = true) }
@@ -502,4 +562,9 @@ class WorkshopViewModel(private val deps: WorkshopViewModelDeps) : ViewModel() {
                 ) as T
             }
     }
+}
+
+private fun resolveWorkshopText(context: Context?, @StringRes resId: Int, fallback: String, vararg args: Any): String {
+    val ctx = context ?: return fallback
+    return AppLocaleManager.wrapContext(ctx).getString(resId, *args)
 }

@@ -1,0 +1,36 @@
+KerfCraft est l'outil de précision dédié à la menuiserie, à l'ébénisterie et au débit de panneaux. Que vous débitiez du contreplaqué bouleau 4x8, du MDF ou du mélaminé, KerfCraft calcule instantanément les calepinages 2D optimaux en tenant compte de l'épaisseur du trait de scie (kerf), du sens du fil du bois et des marges de délignage.
+
+100 % hors ligne, respectueux de votre vie privée et sans aucune publicité.
+
+---
+
+### 🪵 Fonctionnalités Gratuites (100 % Hors Ligne, Zéro Pub)
+- **Projets de Débit 2D Illimités** : Planifiez contreplaqué, panneaux massifs et feuilles avec dimensions de stock personnalisables.
+- **Précision du Trait de Scie (Kerf)** : L'épaisseur de lame réglable garantit des coupes fidèles au millimètre ou au seizième de pouce près.
+- **Plan de Coupe 2D Interactif** : Zoomez, déplacez la vue et inspectez chaque pièce avec libellés, cotes, rendement % et pertes.
+- **Double Système d'Unités** : Basculez instantanément entre pouces fractionnaires impériaux (ex. 24 3/8") et millimètres métriques.
+- **Calculateur de Pied-Planche & Coût** : Estimez le volume de bois massif et le budget matière instantanément.
+- **Bibliothèque de Panneaux** : Formats standard 4x8 pi, bouleau balte 5x5 et panneaux métriques inclus.
+- **Export TXT & CSV** : Exportez vos fiches de débit hors ligne sans créer de compte.
+- **Sauvegarde JSON Locale** : Exportez et restaurez toute votre base de projets directement sur votre appareil.
+
+---
+
+### 🪚 Outils Pro Workshop
+- **Multi-Panneaux & Stock de Chutes Réutilisables** : Place automatiquement les petites pièces dans vos chutes d'atelier avant d'entamer un panneau neuf.
+- **Séquence de Coupe Étape par Étape** : Liste de contrôle interactive pour scie sur table ou scie plongeante.
+- **Métrage Linéaire de Chant** : Estimez la longueur de bande de chant PVC, placage bois ou mélaminé.
+- **Export Plan PDF & PNG Haute Définition** : Générez des plans à l'échelle pour l'atelier ou la validation client.
+- **Conseiller IA Débit & Assemblage** : Recommandations contextuelles (Gemini via Firebase AI Logic sur Play, moteur heuristique local sur FOSS).
+
+---
+
+### ⚡ Atouts Natifs Android
+- **Widget Glance sur l'Écran d'Accueil** : Suivez les panneaux actifs et le taux de chute d'un coup d'œil.
+- **Raccourcis d'Application** : Accès direct à Nouveau Projet, Pied-Planche et Convertisseur de Fractions.
+- **Interface Material 3 Edge-to-Edge** : Thèmes bouleau clair et Shou-Sugi-Ban sombre avec typographie technique JetBrains Mono.
+
+---
+
+### 🔒 Confidentialité & Open Source
+La version FOSS de KerfCraft n'utilise aucune permission réseau, ne contient aucun traceur et fonctionne entièrement en local. La sauvegarde cloud optionnelle sur Google Play reste facultative avec suppression complète du compte intégrée.

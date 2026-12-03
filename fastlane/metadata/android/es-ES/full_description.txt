@@ -1,0 +1,36 @@
+KerfCraft es el instrumento de precisión definitivo para carpintería y optimización de tableros, diseñado para ebanistas, carpinteros y aficionados al bricolaje. Ya sea cortando tableros de contrachapado de abedul 4x8, MDF o melamina, KerfCraft calcula al instante los diseños de corte 2D más eficientes considerando el grosor de la sierra (kerf), la dirección de la veta y los márgenes de recorte.
+
+100 % sin conexión, centrado en la privacidad y completamente libre de anuncios.
+
+---
+
+### 🪵 Funciones del Plan Gratuito (100 % Offline y Sin Anuncios)
+- **Proyectos de Corte 2D Ilimitados**: Planifica tableros de contrachapado, madera maciza y láminas con medidas de stock personalizables.
+- **Precisión de Kerf de Sierra**: El grosor configurable de la hoja garantiza que tus cortes reales coincidan con el plano digital al milímetro o fracción de pulgada.
+- **Mapa de Corte 2D Interactivo**: Haz zoom, desplázate e inspecciona piezas con etiquetas, cotas, porcentaje de aprovechamiento y cálculo de desperdicio.
+- **Modo de Unidades Dual**: Cambia al instante entre pulgadas fraccionarias imperiales (ej. 24 3/8") y milímetros métricos.
+- **Calculadora de Pies Tablares y Costo**: Estima el volumen total de madera y los costos del proyecto al instante.
+- **Biblioteca de Tableros Predefinidos**: Incluye formatos estándar 4x8 pies, abedul báltico 5x5 y medidas métricas.
+- **Exportación TXT y CSV**: Exporta listas de corte sin conexión y sin crear cuenta.
+- **Copia de Seguridad JSON Local**: Exporta y restaura toda tu base de datos de proyectos localmente en tu dispositivo.
+
+---
+
+### 🪚 Herramientas Pro Workshop
+- **Multitablero e Inventario de Retales Reutilizables**: Aprovecha automáticamente los sobrantes del taller antes de abrir tableros nuevos.
+- **Secuencia de Corte Paso a Paso**: Lista interactiva de cortes al hilo y transversales para sierra de mesa o sierra de inmersión.
+- **Metraje Lineal de Tapacantos**: Calcula los metros o pies de cinta PVC, chapa de madera o melamina por proyecto.
+- **Exportación de Planos PDF y PNG de Alta Resolución**: Genera planos profesionales a escala para el taller o tus clientes.
+- **Asesor Inteligente de Corte y Ensamblaje**: Inteligencia contextual de carpintería (Gemini vía Firebase AI Logic en Play, motor heurístico local sin conexión en FOSS) para reducir el desperdicio.
+
+---
+
+### ⚡ Superpoderes Nativos de Android
+- **Widget Glance en Pantalla de Inicio**: Supervisa tus listas de corte activas y porcentaje de desperdicio al instante.
+- **Accesos Directos**: Abre directamente Nuevo Proyecto, Calculadora de Pies Tablares o Conversor de Fracciones.
+- **Interfaz Material 3 Edge-to-Edge**: Temas abedul claro y Shou-Sugi-Ban oscuro con tipografía técnica JetBrains Mono.
+
+---
+
+### 🔒 Privacidad y Código Abierto
+KerfCraft no requiere permiso de internet en su versión FOSS, no contiene telemetría ni rastreadores, y funciona completamente en el dispositivo. La copia de seguridad opcional en la nube en Google Play es 100 % voluntaria e incluye eliminación completa de cuenta dentro de la app.

@@ -1,0 +1,36 @@
+KerfCraft é o instrumento definitivo de precisão para marcenaria e otimização de chapas, feito para marceneiros, montadores de móveis e entusiastas de faça-você-mesmo. Seja cortando compensado naval 4x8, MDF ou melamina, o KerfCraft calcula instantaneamente os planos de corte 2D mais eficientes considerando a espessura do disco de serra (kerf), direção dos veios e margens de refilo.
+
+100% offline, foco total em privacidade e totalmente livre de anúncios.
+
+---
+
+### 🪵 Recursos Gratuitos (100% Offline e Zero Anúncios)
+- **Projetos de Corte 2D Ilimitados**: Planeje chapas de compensado, MDF e painéis com dimensões de estoque personalizáveis.
+- **Precisão de Kerf da Serra**: Espessura da lâmina configurável garante que os cortes reais correspondam ao plano digital no milímetro ou polegada fracionária.
+- **Mapa de Corte 2D Interativo**: Dê zoom, arraste e inspecione peças com rótulos, cotas, % de aproveitamento e cálculo de perda.
+- **Modos Duplos de Unidade**: Alterne facilmente entre polegadas fracionárias (ex.: 24 3/8") e milímetros métricos.
+- **Calculadora de Pés-Tábua e Custo**: Estime o volume de madeira maciça e o custo do projeto na hora.
+- **Biblioteca de Chapas Padrão**: Inclui chapas 4x8 pés, compensado báltico 5x5 e painéis métricos.
+- **Exportação TXT e CSV**: Exporte listas de corte offline sem precisar criar conta.
+- **Backup Local em JSON**: Exporte e restaure todo o seu banco de projetos diretamente no aparelho.
+
+---
+
+### 🪚 Ferramentas Pro Workshop
+- **Múltiplas Chapas e Estoque de Sobras Reutilizáveis**: Encaixa peças menores nas sobras da oficina antes de abrir uma chapa nova.
+- **Sequência de Corte Passo a Passo**: Checklist interativo de cortes longitudinais e transversais para serra de bancada ou trilho.
+- **Metragem Linear de Fita de Borda**: Acompanhe a metragem de fita PVC, lâmina de madeira ou melamina por projeto.
+- **Exportação de Planta PDF e PNG em Alta Resolução**: Gere plantas em escala profissionais para a parede da oficina ou aprovação do cliente.
+- **Consultor de Corte e Marcenaria com IA**: Inteligência contextual para marcenaria (Gemini via Firebase AI Logic na Play, motor heurístico offline no FOSS) para reduzir perdas.
+
+---
+
+### ⚡ Recursos Nativos do Android
+- **Widget Glance na Tela Inicial**: Acompanhe chapas ativas e % de perda direto da tela inicial.
+- **Atalhos de App**: Acesso rápido para Novo Projeto, Calculadora de Pés-Tábua e Conversor de Frações.
+- **Interface Material 3 Edge-to-Edge**: Temas claros de bétula e escuros Shou-Sugi-Ban com tipografia técnica JetBrains Mono.
+
+---
+
+### 🔒 Garantia de Privacidade e Código Aberto
+O KerfCraft não usa permissão de internet na edição FOSS, possui zero rastreadores ou telemetria e opera inteiramente no dispositivo. A sincronização opcional em nuvem na Google Play é voluntária e oferece exclusão completa da conta no app.

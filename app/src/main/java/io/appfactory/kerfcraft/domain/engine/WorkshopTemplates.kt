@@ -1,5 +1,7 @@
 package io.appfactory.kerfcraft.domain.engine
 
+import androidx.annotation.StringRes
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.EdgeBandingSpec
@@ -7,6 +9,17 @@ import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.StockSheetPreset
+
+@get:StringRes
+val StockSheetPreset.labelRes: Int?
+    get() = when (id) {
+        "ply_4x8" -> R.string.preset_ply_4x8
+        "baltic_5x5" -> R.string.preset_baltic_5x5
+        "metric_2440" -> R.string.preset_metric_2440
+        "mdf_4x8" -> R.string.preset_mdf_4x8
+        "melamine_4x8" -> R.string.preset_melamine_4x8
+        else -> null
+    }
 
 /**
  * Bundled standard sheet presets, starter projects, and starter offcuts so

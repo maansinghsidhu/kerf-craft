@@ -2,12 +2,14 @@ package io.appfactory.kerfcraft.ui
 
 import android.app.Activity
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.ui.graphics.vector.ImageVector
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.preferences.ThemeMode
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferences
@@ -41,6 +43,16 @@ enum class KerfDestination(val label: String, val icon: ImageVector, val testTag
     LUMBER("Lumber", Icons.Outlined.Straighten, "nav_lumber"),
     SHOP("Shop", Icons.Outlined.Build, "nav_shop"),
     SETTINGS("Settings", Icons.Outlined.Settings, "nav_settings"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            CUT_MAP -> R.string.nav_cutmap
+            LUMBER -> R.string.nav_lumber
+            SHOP -> R.string.nav_shop
+            SETTINGS -> R.string.nav_settings
+        }
 }
 
 enum class WorkshopModalRoute {
@@ -58,12 +70,29 @@ enum class LegalDocumentType {
 enum class LumberSubTab(val label: String) {
     BOARD_FOOT("Board-Foot"),
     FRACTIONS("1/16\" ↔ mm"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            BOARD_FOOT -> R.string.lumber_tab_board_foot
+            FRACTIONS -> R.string.lumber_tab_fractions
+        }
 }
 
 enum class ShopSubTab(val label: String) {
     SEQUENCE("Cut Steps"),
     OFFCUTS("Offcuts & Cost"),
     ADVISOR("AI Advisor"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SEQUENCE -> R.string.shop_tab_sequence
+            OFFCUTS -> R.string.shop_tab_offcuts
+            ADVISOR -> R.string.shop_tab_advisor
+        }
 }
 
 data class WorkshopViewModelDeps(

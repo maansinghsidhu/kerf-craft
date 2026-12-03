@@ -44,9 +44,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.model.AdvisorRecommendation
 import io.appfactory.kerfcraft.domain.model.CutPlanResult
@@ -57,6 +59,7 @@ import io.appfactory.kerfcraft.domain.model.UnitSystem
 import io.appfactory.kerfcraft.ui.ShopSubTab
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.AddOffcutDialog
+import io.appfactory.kerfcraft.ui.components.localizedMaterialName
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import io.appfactory.kerfcraft.ui.theme.MonoMetricStyle
 import java.util.Locale
@@ -124,7 +127,7 @@ private fun ShopSubTabRow(activeTab: ShopSubTab, onSelect: (ShopSubTab) -> Unit)
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
                 modifier = Modifier.testTag("shop_subtab_${tab.name.lowercase(Locale.US)}"),
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -227,21 +230,19 @@ private fun ProWorkshopGateCard(onOpenSubscription: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "KerfCraft Pro Workshop",
+                text = stringResource(R.string.shop_pro_gate_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text =
-                "Unlock interactive rip/crosscut sequence check-off, offcut-first sheet packing, " +
-                    "edge-banding & hardware cost estimator, Blueprint PDF/PNG export, and the AI Shop Advisor.",
+                text = stringResource(R.string.shop_pro_gate_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
             Button(onClick = onOpenSubscription, modifier = Modifier.testTag("unlock_pro_preview_button")) {
                 Icon(Icons.Outlined.LockOpen, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Explore Pro Workshop Plans", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.shop_pro_gate_cta), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -258,7 +259,7 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    text = "Table-Saw / Track-Saw Sequence",
+                    text = stringResource(R.string.shop_sequence_title),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -266,7 +267,7 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "$doneCount / $totalSteps",
+                    text = stringResource(R.string.shop_sequence_progress, doneCount, totalSteps),
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -275,7 +276,7 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             if (!isPro) {
                 Text(
-                    text = "$totalSteps rip & crosscut steps generated. Unlock Pro Workshop to check off cuts.",
+                    text = stringResource(R.string.shop_sequence_locked_note, totalSteps),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -299,6 +300,8 @@ private fun CutStepCheckRow(
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         }
+    val cutKind = stringResource(if (step.isRip) R.string.shop_cut_rip else R.string.shop_cut_crosscut)
+    val fenceStr = DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = bgColor,
@@ -319,9 +322,7 @@ private fun CutStepCheckRow(
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text =
-                    "S${step.sheetIndex} #${step.order} · ${if (step.isRip) "RIP" else "CROSSCUT"} · " +
-                        "Fence ${DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)}",
+                    text = stringResource(R.string.shop_cut_step_line, step.sheetIndex, step.order, cutKind, fenceStr),
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
@@ -349,21 +350,30 @@ private fun CostAndEdgeBandingCard(plan: CutPlanResult, unitSystem: UnitSystem) 
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Material, Edge-Banding & Hardware Cost",
+                text = stringResource(R.string.shop_cost_title),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            CostLine("Sheet Goods (${plan.sheets.size})", DimensionFormatter.formatCurrency(plan.estimatedSheetCost))
             CostLine(
-                "Edge Banding (${DimensionFormatter.formatLinearLength(plan.totalEdgeBandingMm, unitSystem)})",
+                stringResource(R.string.shop_cost_sheets, plan.sheets.size),
+                DimensionFormatter.formatCurrency(plan.estimatedSheetCost),
+            )
+            CostLine(
+                stringResource(
+                    R.string.shop_cost_banding,
+                    DimensionFormatter.formatLinearLength(plan.totalEdgeBandingMm, unitSystem),
+                ),
                 DimensionFormatter.formatCurrency(plan.estimatedEdgeBandingCost),
             )
-            CostLine("Hardware Allowance", DimensionFormatter.formatCurrency(plan.estimatedHardwareCost))
+            CostLine(
+                stringResource(R.string.shop_cost_hardware),
+                DimensionFormatter.formatCurrency(plan.estimatedHardwareCost),
+            )
             HorizontalDivider()
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    text = "Estimated Total",
+                    text = stringResource(R.string.shop_cost_total),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -414,9 +424,13 @@ private fun OffcutPackingControlCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Pack Shop Offcuts First", style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     Text(
-                        text = "Fit smaller parts onto leftover scraps before opening fresh sheets.",
+                        stringResource(R.string.shop_offcut_toggle_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = stringResource(R.string.shop_offcut_toggle_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -435,7 +449,7 @@ private fun OffcutPackingControlCard(
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Add Shop Scrap", maxLines = 1)
+                Text(stringResource(R.string.shop_add_scrap), maxLines = 1)
             }
         }
     }
@@ -455,7 +469,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Reusable Drop Available",
+                    stringResource(R.string.shop_reusable_drop_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
@@ -468,7 +482,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
             OutlinedButton(onClick = onBank) {
                 Icon(Icons.Outlined.Recycling, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
-                Text("Save", maxLines = 1)
+                Text(stringResource(R.string.action_save), maxLines = 1)
             }
         }
     }
@@ -477,6 +491,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
 @Composable
 private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, canDelete: Boolean, onDelete: () -> Unit) {
     val sizeText = DimensionFormatter.formatPair(offcut.lengthMm, offcut.widthMm, unitSystem)
+    val matName = localizedMaterialName(offcut.materialName)
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -494,7 +509,7 @@ private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, canDe
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "$sizeText · ${offcut.materialName}",
+                    text = "$sizeText · $matName",
                     style = MonoDimensionStyle,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -503,7 +518,10 @@ private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, canDe
             }
             if (canDelete) {
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${offcut.label}")
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = stringResource(R.string.cd_delete_offcut, offcut.label),
+                    )
                 }
             }
         }
@@ -521,14 +539,14 @@ private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Uni
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
-                    text = "AI Shop Cut & Joinery Advisor",
+                    text = stringResource(R.string.shop_advisor_title),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
-                text = "Reviews sheet waste %, grain-lock savings, thin-kerf gains, scrap reuse, and joinery tips.",
+                text = stringResource(R.string.shop_advisor_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -538,17 +556,21 @@ private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Uni
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
-                    Text("Analyzing cut plan...", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.shop_advisor_analyzing), style = MaterialTheme.typography.bodyMedium)
                 }
             } else if (state.isPro) {
                 Button(onClick = onRunAdvisor, modifier = Modifier.testTag("run_ai_advisor_button")) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Analyze Active Cut List", maxLines = 1)
+                    Text(stringResource(R.string.shop_advisor_run), maxLines = 1)
                 }
             } else {
                 OutlinedButton(onClick = onUnlockPro) {
-                    Text("View Pro Plans to Run Advisor", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.shop_advisor_unlock),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             state.advisorReport?.let { report ->

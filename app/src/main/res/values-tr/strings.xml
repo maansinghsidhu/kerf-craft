@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KerfCraft</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">ÜCRETSİZ</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_add">Ekle</string>
+    <string name="action_continue">Devam Et</string>
+
+    <string name="widget_label" formatted="false">Aktif Kesim Listesi ve Fire %</string>
+    <string name="widget_description" formatted="false">Aktif levha sayısını, verim % ve fire % oranını hızlı atölye bağlantılarıyla gösterir.</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">Kereste</string>
+    <string name="widget_sheets_suffix" formatted="false"> levha</string>
+    <string name="widget_waste_suffix" formatted="false"> fire</string>
+    <string name="widget_footer_summary">%1$s · %2$d parça</string>
+    <string name="widget_default_material">4×8 ft Kontraplak</string>
+    <string name="shortcut_new_project_short">Yeni Kesim</string>
+    <string name="shortcut_new_project_long">Yeni Kontraplak Kesim Projesi Başlat</string>
+    <string name="shortcut_board_foot_short">Board-Foot</string>
+    <string name="shortcut_board_foot_long">Board-Foot Kereste Hesaplayıcıyı Aç</string>
+    <string name="shortcut_fraction_short">Kesirler</string>
+    <string name="shortcut_fraction_long">1/16\" ve mm Dönüştürücüyü Aç</string>
+
+    <string name="nav_cutmap">Kesim</string>
+    <string name="nav_lumber">Kereste</string>
+    <string name="nav_shop">Atölye</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="lumber_tab_board_foot">Board-Foot</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">Adımlar</string>
+    <string name="shop_tab_offcuts">Artık &amp; Maliyet</string>
+    <string name="shop_tab_advisor">YZ Danışmanı</string>
+
+    <string name="unit_imperial_label">Emperyal (1/16\")</string>
+    <string name="unit_imperial_short">inç</string>
+    <string name="unit_metric_label">Metrik (mm)</string>
+    <string name="unit_metric_short">mm</string>
+    <string name="grain_none">Serbest Döndür</string>
+    <string name="grain_length">Boyuna Damar</string>
+    <string name="grain_width">Enine Damar</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Huş Açık</string>
+    <string name="theme_dark">Shou-Sugi-Ban Koyu</string>
+
+    <string name="preset_ply_4x8">4×8 ft Kontraplak (3/4\")</string>
+    <string name="preset_baltic_5x5">5×5 ft Baltık Huş (18mm)</string>
+    <string name="preset_metric_2440">2440×1220 mm Huş Kontr.</string>
+    <string name="preset_mdf_4x8">4×8 ft MDF (3/4\")</string>
+    <string name="preset_melamine_4x8">4×8 ft Beyaz Melamin</string>
+
+    <string name="species_white_oak">Beyaz Meşe</string>
+    <string name="species_black_walnut">Kara Ceviz</string>
+    <string name="species_hard_maple">Sert Akçaağaç</string>
+    <string name="species_american_cherry">Amerikan Kirazı</string>
+    <string name="species_poplar">Kavak</string>
+    <string name="species_red_oak">Kızıl Meşe</string>
+    <string name="species_baltic_birch">Baltık Huş</string>
+    <string name="species_douglas_fir">Duglas Göknarı</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · 4×8 PLAN</string>
+
+    <string name="cutmap_welcome_title">Çevrimdışı Kesim Haritası Hazır</string>
+    <string name="cutmap_welcome_subtitle">Damar yönü, testere payı ve artık parçalar için yakınlaştırın veya parçalara dokunun.</string>
+    <string name="cd_dismiss_welcome">İpucunu kapat</string>
+    <string name="cutmap_new_project">Yeni Proje</string>
+    <string name="kpi_sheets">Levha</string>
+    <string name="kpi_yield">Verim</string>
+    <string name="kpi_waste">Fire</string>
+    <string name="kpi_kerf">Kerf</string>
+    <string name="cutmap_sheet_tab">Levha %1$d</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">Plan PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">Levha PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d parça levha boyutunu aşıyor</string>
+    <string name="unplaced_warning_body">\"%1$s\" kullanılabilir levha sınırlarına sığmıyor. Daha büyük levha seçin veya kenar payını azaltın.</string>
+    <string name="empty_cutlist_title">Bu Levhada Henüz Parça Yok</string>
+    <string name="empty_cutlist_body">Testere payına duyarlı en verimli yerleşimi hesaplamak için ilk dolap veya raf parçasını ekleyin.</string>
+    <string name="cutmap_add_first_part">İlk Parçayı Ekle</string>
+    <string name="cutmap_parts_header">Kesim Parçaları (%1$d ad.)</string>
+    <string name="cutmap_add_part">Parça Ekle</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">Damar: %1$s · Bant: %2$s</string>
+    <string name="cd_edit_part">%1$s düzenle</string>
+    <string name="cd_delete_part">%1$s sil</string>
+
+    <string name="canvas_sheet_title">Levha #%1$d · %2$s</string>
+    <string name="cd_canvas_zoom_out">Uzaklaştır</string>
+    <string name="cd_canvas_zoom_in">Yakınlaştır</string>
+    <string name="cd_canvas_zoom_reset">Yakınlaştırmayı sıfırla</string>
+    <string name="legend_saw_kerf">Testere Payı</string>
+    <string name="legend_grain_lock">Damar Kilidi</string>
+    <string name="legend_reusable_offcut">Artık Parça</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">Kesim Parçası Ekle</string>
+    <string name="dialog_edit_part_title">Parçayı Düzenle</string>
+    <string name="dialog_save_part">Parçayı Kaydet</string>
+    <string name="dialog_part_validation_error">Geçerli pozitif ölçüler ve adet girin.</string>
+    <string name="dialog_part_default_label">Panel</string>
+    <string name="hint_imperial">örn. 24 3/8</string>
+    <string name="hint_metric">örn. 620</string>
+    <string name="label_part_label">Parça Adı</string>
+    <string name="placeholder_part_label">Çekmece Önü, Raf...</string>
+    <string name="label_length_unit">Uzunluk (%1$s)</string>
+    <string name="label_width_unit">Genişlik (%1$s)</string>
+    <string name="label_quantity">Adet</string>
+    <string name="label_grain_lock">Damar Kilidi</string>
+    <string name="label_edge_banding">Kenar Bandı</string>
+    <string name="edge_top">Üst</string>
+    <string name="edge_bottom">Alt</string>
+    <string name="edge_left">Sol</string>
+    <string name="edge_right">Sağ</string>
+    <string name="edge_none">Yok</string>
+    <string name="edge_top_short">Ü</string>
+    <string name="edge_bottom_short">A</string>
+    <string name="edge_left_short">Sl</string>
+    <string name="edge_right_short">Sğ</string>
+
+    <string name="dialog_new_project_title">Yeni Kesim Projesi</string>
+    <string name="label_project_name">Proje Adı</string>
+    <string name="placeholder_project_name">Mutfak Kiler Gövdesi</string>
+    <string name="label_stock_sheet_preset">Hazır Levha Ölçüsü</string>
+    <string name="default_new_project_name">Kesim Listesi</string>
+
+    <string name="dialog_add_offcut_title">Atölye Artığı Ekle</string>
+    <string name="default_offcut_label">Atölye Artığı</string>
+    <string name="default_offcut_fallback_label">Artık</string>
+    <string name="default_offcut_material">3/4\" Kontraplak</string>
+    <string name="label_generic">Etiket</string>
+    <string name="dialog_offcut_validation_error">Geçerli ölçüler girin.</string>
+
+    <string name="lumber_gross_bf">Brüt Board-Foot</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">Tahmini Maliyet</string>
+    <string name="lumber_est_weight">≈ %.0f lbs</string>
+    <string name="lumber_default_label">Masa Tablası Kalasları</string>
+    <string name="lumber_species_board_fallback">%1$s Kalas</string>
+    <string name="lumber_err_dimensions">Pozitif genişlik ve uzunluk girin.</string>
+    <string name="lumber_err_qty">En az 1 adet girin.</string>
+    <string name="lumber_err_price">Geçerli bir board-foot fiyatı girin.</string>
+    <string name="lumber_calc_title">Board-Foot Hesaplayıcı</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">Kalem Açıklaması</string>
+    <string name="lumber_qty_short">Adet</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF net · %2$.2f BF (+15%% fire)</string>
+    <string name="lumber_line_total">Kalem Toplamı: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF brüt · %2$s</string>
+    <string name="cd_remove_lumber">%1$s kaldır</string>
+
+    <string name="fraction_card_title">1/16\" Kesir ↔ Metrik mm</string>
+    <string name="fraction_input_inches">İnç Girişi</string>
+    <string name="fraction_input_mm">mm Girişi</string>
+    <string name="fraction_label_mm">Milimetre (örn. 619)</string>
+    <string name="fraction_label_in">Kesirli İnç (örn. 24 3/8)</string>
+    <string name="fraction_snap_result">1/16\" Yuvarlama: %1$s</string>
+    <string name="fraction_decimal_metric">Ondalık: %1$s · Metrik: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">Etkileşimli kesim sırası işaretleme, artık parçaları önceliklendirme, kenar bandı ve hırdavat maliyeti, PDF/PNG plan ve YZ Atölye Danışmanını açın.</string>
+    <string name="shop_pro_gate_cta">Pro Planları İncele</string>
+    <string name="shop_sequence_title">Yatar Daire / Dalma Testere Sırası</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">%1$d kesim adımı oluşturuldu. İşaretlemek için Pro Workshop açın.</string>
+    <string name="shop_cut_rip">BOYUNA</string>
+    <string name="shop_cut_crosscut">ENİNE</string>
+    <string name="shop_cut_step_line">L%1$d #%2$d · %3$s · Siper %4$s</string>
+    <string name="shop_cost_title">Malzeme, Bant ve Hırdavat Maliyeti</string>
+    <string name="shop_cost_sheets">Levhalar (%1$d)</string>
+    <string name="shop_cost_banding">Kenar Bandı (%1$s)</string>
+    <string name="shop_cost_hardware">Hırdavat Payı</string>
+    <string name="shop_cost_total">Tahmini Toplam</string>
+    <string name="shop_offcut_toggle_title">Önce Artık Parçaları Kullan</string>
+    <string name="shop_offcut_toggle_subtitle">Yeni levha açmadan önce küçük parçaları atölye artığına yerleştirir.</string>
+    <string name="shop_add_scrap">Artık Ekle</string>
+    <string name="shop_reusable_drop_title">Kullanılabilir Artık Parça</string>
+    <string name="cd_delete_offcut">%1$s sil</string>
+    <string name="shop_advisor_title">YZ Kesim ve Birleştirme Danışmanı</string>
+    <string name="shop_advisor_desc" formatted="false">Fire %, damar kilidi tasarrufu, ince bıçak kazancı, artık kullanımı ve birleştirme ipuçlarını inceler.</string>
+    <string name="shop_advisor_analyzing">Kesim planı analiz ediliyor...</string>
+    <string name="shop_advisor_run">Aktif Listeyi Analiz Et</string>
+    <string name="shop_advisor_unlock">Danışman İçin Pro Planları Gör</string>
+
+    <string name="settings_language_title">Uygulama Dili</string>
+    <string name="settings_language_change">Değiştir</string>
+    <string name="settings_language_dialog_title">Uygulama Dilini Seç</string>
+    <string name="language_system_default">Sistem Varsayılanı</string>
+
+    <string name="settings_offline_title">Çevrimdışı Atölye Depolama</string>
+    <string name="settings_offline_channel">Kanal: %1$s · Sıfır Bulut ve İzleyici</string>
+    <string name="settings_offline_desc">Projeleriniz cihazda kalır. Veri aktarımı için taşınabilir JSON yedeği kullanın.</string>
+    <string name="settings_export_backup">Yedek Dışa Aktar</string>
+    <string name="settings_import">İçe Aktar</string>
+
+    <string name="settings_account_title">Hesap ve Bulut Eşitleme</string>
+    <string name="settings_account_desc" formatted="false">Projeleri, artıkları ve kereste listesini cihazlar arasında yedekleyin. %100 isteğe bağlı — çevrimdışı çalışır.</string>
+    <string name="settings_sign_in_cta">Giriş Yap / Hesap Oluştur</string>
+    <string name="settings_sync_idle">Eşitlemeye hazır</string>
+    <string name="settings_sync_syncing">Eşitleniyor...</string>
+    <string name="settings_sync_last">Son eşitleme %1$s</string>
+    <string name="settings_sync_paused">Eşitleme duraklatıldı</string>
+    <string name="settings_sync_now">Şimdi Eşitle</string>
+    <string name="settings_restore">Geri Yükle</string>
+    <string name="settings_log_out">Çıkış Yap</string>
+    <string name="settings_delete_account">Hesabı Sil</string>
+
+    <string name="settings_subscription_title">Abonelik ve Plan</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft Ücretsiz</string>
+    <string name="settings_plan_pro_desc">Artık yerleşimi, kesim sırası, PDF planları ve YZ Danışmanı açık.</string>
+    <string name="settings_plan_free_desc">Sınırsız 2D kesim planı, kerf ve board-foot hesaplayıcı dahil.</string>
+    <string name="settings_manage_plan_cta">Planı Yönet ve Karşılaştır</string>
+
+    <string name="settings_units_kerf_title">Birimler, Testere Payı ve Kenar</string>
+    <string name="settings_measurement_units">Ölçü Birimleri</string>
+    <string name="settings_saw_blade_kerf">Testere Bıçağı Kerf Payı (%1$s)</string>
+    <string name="settings_edge_trim_margin">Çevre Kenar Düzeltme Payı</string>
+    <string name="settings_default_grain_lock">Varsayılan Damar Kilidi</string>
+
+    <string name="settings_appearance_title">Görünüm ve His</string>
+    <string name="settings_dynamic_color_title">Material You Dinamik Renk</string>
+    <string name="settings_dynamic_color_subtitle">Huş ve mavi plan paletini korumak için varsayılan olarak kapalıdır.</string>
+    <string name="settings_haptics_title">Dokunsal Geri Bildirim</string>
+    <string name="settings_haptics_subtitle">Parça seçerken veya kesim adımlarını işaretlerken titreşim.</string>
+
+    <string name="settings_data_privacy_title">Veri ve Gizlilik</string>
+    <string name="settings_export_json">Yerel Yedek Dışa Aktar (JSON)</string>
+    <string name="settings_import_json">Yerel Yedekten Geri Yükle (JSON)</string>
+    <string name="settings_clear_cache">Dışa Aktarma Önbelleğini Temizle</string>
+    <string name="settings_privacy_policy">Gizlilik Politikası</string>
+    <string name="settings_terms_service">Hizmet Koşulları</string>
+
+    <string name="settings_about_title">KerfCraft Hakkında</string>
+    <string name="settings_rate_app">KerfCraft\'ı Değerlendir</string>
+    <string name="settings_share_app">KerfCraft\'ı Paylaş</string>
+    <string name="settings_share_text">KerfCraft\'ı deneyin — çevrimdışı 2D kontraplak kesim optimizasyonu ve kerf hesaplayıcı: https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">Geri Bildirim Gönder</string>
+    <string name="settings_open_source_licenses">Açık Kaynak Lisansları</string>
+    <string name="settings_version_format">Sürüm %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">Önizleme Kontrolleri</string>
+    <string name="cd_collapse_preview">Daralt</string>
+    <string name="cd_expand_preview">Genişlet</string>
+    <string name="settings_pro_tier_title">Pro Workshop Katmanı</string>
+    <string name="settings_pro_tier_subtitle">Ücretsiz ve Pro Workshop özellikleri arasında geçiş yapın.</string>
+
+    <string name="backup_too_large">Yedek dosyası 2 MB\'tan büyük.</string>
+    <string name="backup_unable_open">Seçilen dosya açılamadı.</string>
+    <string name="backup_could_not_read">Yedek dosyası okunamadı.</string>
+
+    <string name="dialog_logout_title">Çıkış Yapılsın mı?</string>
+    <string name="dialog_logout_body">Projeleriniz, parçalarınız, artıklarınız ve kereste kayıtlarınız cihazda güvende kalır. Bulut eşitleme duraklatılır.</string>
+    <string name="dialog_logout_confirm">Çıkış Yap</string>
+
+    <string name="dialog_delete_step1_title">Bulut Hesabı Silinsin mi?</string>
+    <string name="dialog_delete_step1_body">Bu işlem bulut hesabınızı (%1$s) ve eşitlenen yedekleri kalıcı olarak siler. Yerel projeler cihazda kalır.</string>
+    <string name="dialog_delete_keep">Hesabı Koru</string>
+
+    <string name="dialog_delete_step2_title">Kalıcı Silmeyi Onayla</string>
+    <string name="dialog_delete_step2_body">Bu işlem geri alınamaz. Bulut verilerinizi ve hesabınızı kalıcı olarak silmek için aşağıya DELETE yazın.</string>
+    <string name="dialog_delete_type_label">DELETE yazın</string>
+    <string name="dialog_delete_forever">Kalıcı Olarak Sil</string>
+
+    <string name="dialog_reauth_title">Kimliği Doğrula</string>
+    <string name="dialog_reauth_password_body">Güvenliğiniz için bulut verilerini silmeden önce %1$s şifresini girin.</string>
+    <string name="dialog_reauth_google_body">Güvenliğiniz için silmeden önce Google (%1$s) ile yeniden doğrulayın.</string>
+    <string name="dialog_reauth_password_label">Hesap Şifresi</string>
+    <string name="dialog_reauth_verify_delete">Doğrula ve Sil</string>
+    <string name="dialog_reauth_continue_google">Google ile Devam Et</string>
+
+    <string name="dialog_clear_cache_title">Önbellek Temizlensin mi?</string>
+    <string name="dialog_clear_cache_body">Geçici PDF, PNG, CSV, TXT ve yedek dosyalarını önbellekten temizler. Kayıtlı projeleriniz korunur.</string>
+    <string name="dialog_clear_cache_confirm">Önbelleği Temizle</string>
+
+    <string name="legal_privacy_h1">Önce Çevrimdışı Tasarım</string>
+    <string name="legal_privacy_b1">KerfCraft kesim listelerini, şablonları, artıkları ve keresteleri cihazınızda Room veritabanında yerel olarak saklar. Hesap veya internet gerekmez.</string>
+    <string name="legal_privacy_h2">Sıfır Reklam ve Sıfır İzleyici</string>
+    <string name="legal_privacy_b2_foss">KerfCraft reklam ağı, telemetri veya izleyici içermez. Bu FOSS sürümü Google Play Services, Firebase veya internet izni içermez.</string>
+    <string name="legal_privacy_b2_play">KerfCraft reklam ağı, telemetri veya izleyici içermez. İsteğe bağlı bulut özellikleri çevrimdışı çekirdekten tamamen ayrıdır.</string>
+    <string name="legal_privacy_h3">İsteğe Bağlı Bulut ve YZ (Play)</string>
+    <string name="legal_privacy_b3">Google Play sürümünde giriş yaparsanız yedekleriniz izole KerfCraft veritabanında kullanıcı kimliğiniz altında saklanır. Pro YZ Danışmanı çalıştırıldığında aktif ölçüler Firebase AI Logic üzerinden Gemini\'ye gönderilir.</string>
+    <string name="legal_privacy_h4">Veri Haklarınız ve Hesap Silme</string>
+    <string name="legal_privacy_b4">İstediğiniz zaman JSON yedeği dışa aktarabilirsiniz. Play kullanıcıları Ayarlar -&gt; Hesap ve Bulut Eşitleme -&gt; Hesabı Sil üzerinden hesaplarını silebilir.</string>
+
+    <string name="legal_terms_h1">1. Atölye Aracı Uyarısı</string>
+    <string name="legal_terms_b1">KerfCraft planlama kolaylığı için 2D yerleşim, kerf ve kesim sırası hesaplar. Kesim öncesi fiziksel ölçüleri, bıçak kalınlığını ve güvenliği daima doğrulayın.</string>
+    <string name="legal_terms_h2">2. İsteğe Bağlı Hesaplar ve Planlar</string>
+    <string name="legal_terms_b2">Temel optimizasyon, hesaplayıcılar ve TXT/CSV/JSON dışa aktarma ücretsiz ve çevrimdışıdır. Pro abonelikler Google Play üzerinden yönetilir ve istenildiği zaman iptal edilebilir.</string>
+    <string name="legal_terms_h3">3. Açık Kaynak Lisansı</string>
+    <string name="legal_terms_b3">KerfCraft kaynak kodu Apache License 2.0 altında lisanslanmıştır.</string>
+
+    <string name="legal_licenses_h1">KerfCraft Uygulaması</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">Jetpack ve Kotlin Kütüphaneleri</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library, Coroutines, Serialization, AndroidX Core, Lifecycle, Room, DataStore, Navigation Compose, Material 3 ve Jetpack Glance — Apache License 2.0.</string>
+    <string name="legal_licenses_h3">Paketli Yazı Tipleri</string>
+    <string name="legal_licenses_b3">Space Grotesk, Plus Jakarta Sans ve JetBrains Mono — SIL Open Font License (OFL 1.1).</string>
+
+    <string name="auth_topbar_title">Atölye Bulut Eşitleme</string>
+    <string name="cd_auth_back">Uygulamaya dön</string>
+    <string name="auth_not_now">Şimdi Değil</string>
+    <string name="auth_hero_title">Kesim Listelerini Yedekle</string>
+    <string name="auth_hero_subtitle">Projeleri, artıkları ve kereste kayıtlarını cihazlar arası eşitleyin. İsteğe bağlı — çevrimdışı çalışır.</string>
+    <string name="auth_hero_badge">İSTEĞE BAĞLI</string>
+    <string name="auth_offline_preview_notice">Çevrimdışı önizleme oturumu — hesabı ve eşitlemeyi yerelde test edin.</string>
+    <string name="auth_continue_google">Google ile Devam Et</string>
+    <string name="auth_or_email">veya e-posta ile</string>
+    <string name="auth_sign_in">Giriş Yap</string>
+    <string name="auth_create_account">Hesap Oluştur</string>
+    <string name="auth_workshop_name">Atölye Adı</string>
+    <string name="auth_workshop_name_placeholder">Ahmet Marangoz</string>
+    <string name="auth_email_label">E-posta Adresi</string>
+    <string name="auth_email_placeholder">siz@atolye.com</string>
+    <string name="auth_password_label">Şifre</string>
+    <string name="cd_hide_password">Şifreyi gizle</string>
+    <string name="cd_show_password">Şifreyi göster</string>
+    <string name="auth_confirm_password_label">Şifreyi Onayla</string>
+    <string name="auth_forgot_password">Şifremi Unuttum?</string>
+    <string name="auth_continue_offline">Hesapsız Devam Et (Çevrimdışı)</string>
+    <string name="auth_err_invalid_email">Geçerli bir e-posta adresi girin.</string>
+    <string name="auth_err_short_password">Şifre en az 6 karakter olmalıdır.</string>
+    <string name="auth_err_password_mismatch">Şifreler eşleşmiyor.</string>
+    <string name="auth_reset_title">Şifreyi Sıfırla</string>
+    <string name="auth_reset_body">Hesap e-postanızı girin, sıfırlama bağlantısı gönderelim.</string>
+    <string name="auth_reset_send">Bağlantı Gönder</string>
+
+    <string name="sub_topbar_title">KerfCraft Planları</string>
+    <string name="cd_sub_back">Ayarlara dön</string>
+    <string name="sub_hero_title_pro">Pro Workshop Aktif</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">Artıkları kullanarak levha tasarrufu yapın, kesim sırası ve PDF planları açın.</string>
+    <string name="sub_badge_pro_active">PRO AKTİF</string>
+    <string name="sub_badge_free_plan">ÜCRETSİZ PLAN</string>
+    <string name="sub_choose_plan">Planınızı Seçin</string>
+
+    <string name="plan_monthly_title">Aylık</string>
+    <string name="plan_monthly_price">$2.99 / ay</string>
+    <string name="plan_monthly_note">Esnek atölye erişimi, istediğiniz zaman iptal edin</string>
+    <string name="plan_yearly_title">Yıllık</string>
+    <string name="plan_yearly_price">$19.99 / yıl</string>
+    <string name="plan_yearly_badge" formatted="false">%44 TASARRUF</string>
+    <string name="plan_yearly_note">Mobilya ve marangozluk ustaları için en avantajlısı</string>
+    <string name="plan_lifetime_title">Ömür Boyu</string>
+    <string name="plan_lifetime_price">$39.99 tek sefer</string>
+    <string name="plan_lifetime_badge">SONSUZA DEK</string>
+    <string name="plan_lifetime_note">Tek ödeme, yinelenen ücret yok</string>
+
+    <string name="sub_cta_foss">Pro Workshop\'u Etkinleştir</string>
+    <string name="sub_cta_billing_live">%1$s ile Devam Et (%2$s)</string>
+    <string name="sub_cta_preview">Pro Workshop\'u Aç (%1$s)</string>
+    <string name="sub_note_foss">FOSS sürümü tüm Pro araçlara tam çevrimdışı erişim içerir.</string>
+    <string name="sub_note_preview">Mağaza ödemesi yakında — tüm Pro araçları hemen ücretsiz deneyin.</string>
+    <string name="sub_return_free">Ücretsiz Plana Dön</string>
+    <string name="sub_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="sub_manage_plan">Planı Yönet</string>
+
+    <string name="sub_compare_title">Ücretsiz vs Pro Workshop</string>
+    <string name="sub_compare_col_free">Ücretsiz</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">2D Kesim Haritası ve Kerf</string>
+    <string name="sub_feat_calculators">Board-Foot ve 1/16\" Araçları</string>
+    <string name="sub_feat_exports">TXT, CSV ve JSON Yedekleme</string>
+    <string name="sub_feat_offcuts">Artık Parça Öncelikli Yerleşim</string>
+    <string name="sub_feat_sequence">Kesim Sırası İşaretleme</string>
+    <string name="sub_feat_cost">Kenar Bandı ve Hırdavat Maliyeti</string>
+    <string name="sub_feat_pdf">Plan PDF ve PNG Dışa Aktarma</string>
+    <string name="sub_feat_advisor">YZ Kesim ve Birleştirme Danışmanı</string>
+    <string name="sub_val_unlimited">Sınırsız</string>
+    <string name="sub_val_included">Dahil</string>
+    <string name="sub_val_preview">Önizleme</string>
+    <string name="sub_val_interactive">Etkileşimli</string>
+
+    <string name="msg_saved_offcut">\"%1$s\" artığı kaydedildi</string>
+    <string name="msg_banked_drop">Artık parça Atölye Envanterine eklendi</string>
+    <string name="msg_added_lumber">%1$s kereste listesine eklendi</string>
+    <string name="msg_untitled_project">Adsız Kesim Projesi</string>
+    <string name="msg_created_project">\"%1$s\" projesi oluşturuldu</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop aktif</string>
+    <string name="msg_switched_free">Ücretsiz plana geçildi</string>
+    <string name="msg_plan_restored">Pro Workshop planı geri yüklendi.</string>
+    <string name="msg_offline_free_active">Çevrimdışı Ücretsiz plan aktif.</string>
+    <string name="msg_no_active_purchase">Aktif satın alım bulunamadı — Ücretsiz plan aktif.</string>
+    <string name="msg_upgrade_for_advisor">YZ Atölye Danışmanı için Pro Workshop\'a geçin</string>
+    <string name="msg_backup_share_title">KerfCraft Verilerini Yedekle</string>
+    <string name="msg_exported_backup">Yerel yedek dışa aktarıldı (%1$d proje)</string>
+    <string name="msg_restored_backup">Yedekten %1$d proje geri yüklendi</string>
+    <string name="msg_backup_empty">Yedek dosyasında kesim projesi bulunamadı</string>
+    <string name="msg_cleared_cache">%1$d önbellek dosyası temizlendi</string>
+    <string name="msg_file_action_failed">Dosya işlemi tamamlanamadı. Format ve depolamayı kontrol edin.</string>
+    <string name="msg_signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="msg_sign_in_cancelled">Giriş iptal edildi veya kullanılamıyor.</string>
+    <string name="msg_password_reset_sent">Hesap varsa şifre sıfırlama talimatları gönderildi.</string>
+    <string name="msg_password_reset_failed">Şifre sıfırlama e-postası gönderilemedi.</string>
+    <string name="msg_signed_out">Çıkış yapıldı. Yerel projeleriniz cihazda güvende.</string>
+    <string name="msg_cloud_synced">Atölye yedeği buluta eşitlendi.</string>
+    <string name="msg_cloud_sync_unavailable">Bulut eşitleme kullanılamıyor.</string>
+    <string name="msg_cloud_restored">Buluttan %1$d proje geri yüklendi.</string>
+    <string name="msg_cloud_no_backup">Henüz bulut yedeği bulunamadı.</string>
+    <string name="msg_cloud_restore_failed">Bulut yedeği geri yüklenemedi.</string>
+    <string name="msg_account_deleted">Hesap ve bulut yedekleri kalıcı olarak silindi.</string>
+    <string name="msg_share_txt_title">Kesim Listesini Paylaş (TXT)</string>
+    <string name="msg_share_csv_title">Kesim Listesini Paylaş (CSV)</string>
+    <string name="msg_share_pdf_title">Plan PDF\'i Paylaş</string>
+    <string name="msg_share_png_title">Levha PNG\'yi Paylaş</string>
+    <string name="msg_exported_file">%1$s dışa aktarıldı</string>
+    <string name="msg_pdf_requires_pro">PDF dışa aktarma Pro Workshop gerektirir</string>
+    <string name="msg_pdf_needs_part">PDF dışa aktarmadan önce en az bir parça ekleyin</string>
+    <string name="msg_png_requires_pro">Yüksek çözünürlüklü PNG Pro Workshop gerektirir</string>
+</resources>

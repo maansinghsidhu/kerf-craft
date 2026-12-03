@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">كيرف كرافت</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">مجاني</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_continue">متابعة</string>
+
+    <string name="widget_label" formatted="false">قائمة القص النشطة ونسبة الهدر %</string>
+    <string name="widget_description" formatted="false">يعرض عدد الألواح النشطة ونسبة الاستفادة % ونسبة الهدر % مع روابط سريعة للورشة.</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">قدم لوحي</string>
+    <string name="widget_sheets_suffix" formatted="false"> ألواح</string>
+    <string name="widget_waste_suffix" formatted="false"> هدر</string>
+    <string name="widget_footer_summary">%1$s · %2$d قطعة</string>
+    <string name="widget_default_material">خشب رقائقي 4×8 قدم</string>
+    <string name="shortcut_new_project_short">قائمة قص جديدة</string>
+    <string name="shortcut_new_project_long">بدء مشروع قص خشب جديد</string>
+    <string name="shortcut_board_foot_short">القدم اللوحي</string>
+    <string name="shortcut_board_foot_long">فتح حاسبة القدم اللوحي</string>
+    <string name="shortcut_fraction_short">الكسور</string>
+    <string name="shortcut_fraction_long">فتح محول كسور 1/16\" والملم</string>
+
+    <string name="nav_cutmap">مخطط القص</string>
+    <string name="nav_lumber">الأخشاب</string>
+    <string name="nav_shop">الورشة</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="lumber_tab_board_foot">القدم اللوحي</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">خطوات القص</string>
+    <string name="shop_tab_offcuts">الفضلات والتكلفة</string>
+    <string name="shop_tab_advisor">مستشار AI</string>
+
+    <string name="unit_imperial_label">إمبراطوري (1/16\")</string>
+    <string name="unit_imperial_short">بوصة</string>
+    <string name="unit_metric_label">متري (mm)</string>
+    <string name="unit_metric_short">ملم</string>
+    <string name="grain_none">تدوير حر</string>
+    <string name="grain_length">باتجاه الطول</string>
+    <string name="grain_width">باتجاه العرض</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">البتولا الفاتح</string>
+    <string name="theme_dark">شوسوغي-بان الداكن</string>
+
+    <string name="preset_ply_4x8">رقائقي 4×8 قدم (3/4\")</string>
+    <string name="preset_baltic_5x5">بتولا بلطيق 5×5 قدم (18mm)</string>
+    <string name="preset_metric_2440">بتولا 2440×1220 ملم</string>
+    <string name="preset_mdf_4x8">MDF 4×8 قدم (3/4\")</string>
+    <string name="preset_melamine_4x8">ميلامين أبيض 4×8 قدم</string>
+
+    <string name="species_white_oak">بلوط أبيض</string>
+    <string name="species_black_walnut">جوز أسود</string>
+    <string name="species_hard_maple">قيقب صلب</string>
+    <string name="species_american_cherry">كرز أمريكي</string>
+    <string name="species_poplar">حور</string>
+    <string name="species_red_oak">بلوط أحمر</string>
+    <string name="species_baltic_birch">بتولا بلطيق</string>
+    <string name="species_douglas_fir">تنوب دوغلاس</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · مخطط 4×8</string>
+
+    <string name="cutmap_welcome_title">مخطط القص بدون إنترنت جاهز</string>
+    <string name="cutmap_welcome_subtitle">كبّر أو انقر على الأجزاء لمعاينة اتجاه الألياف وعرض الشفرة والفضلات القابلة للاستخدام.</string>
+    <string name="cd_dismiss_welcome">إغلاق التلميح</string>
+    <string name="cutmap_new_project">مشروع جديد</string>
+    <string name="kpi_sheets">الألواح</string>
+    <string name="kpi_yield">الاستفادة</string>
+    <string name="kpi_waste">الهدر</string>
+    <string name="kpi_kerf">الشفرة</string>
+    <string name="cutmap_sheet_tab">لوح %1$d</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">مخطط PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">لوح PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d قطعة تتجاوز أبعاد اللوح</string>
+    <string name="unplaced_warning_body">\"%1$s\" لا يتسع ضمن الحدود القابلة للاستخدام. جرّب لوحاً أكبر أو قلّل هامش التشذيب.</string>
+    <string name="empty_cutlist_title">لا توجد قطع في هذا اللوح بعد</string>
+    <string name="empty_cutlist_body">أضف أول لوحة خزانة أو رف أو واجهة درج لحساب أفضل تخطيط مع عرض الشفرة.</string>
+    <string name="cutmap_add_first_part">إضافة أول قطعة</string>
+    <string name="cutmap_parts_header">قطع القص (%1$d قطعة)</string>
+    <string name="cutmap_add_part">إضافة قطعة</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">الألياف: %1$s · الشريط: %2$s</string>
+    <string name="cd_edit_part">تعديل %1$s</string>
+    <string name="cd_delete_part">حذف %1$s</string>
+
+    <string name="canvas_sheet_title">لوح #%1$d · %2$s</string>
+    <string name="cd_canvas_zoom_out">تصغير المخطط</string>
+    <string name="cd_canvas_zoom_in">تكبير المخطط</string>
+    <string name="cd_canvas_zoom_reset">إعادة ضبط التكبير</string>
+    <string name="legend_saw_kerf">عرض الشفرة</string>
+    <string name="legend_grain_lock">قفل الألياف</string>
+    <string name="legend_reusable_offcut">فضلة قابلة للاستخدام</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">إضافة قطعة قص</string>
+    <string name="dialog_edit_part_title">تعديل قطعة قص</string>
+    <string name="dialog_save_part">حفظ القطعة</string>
+    <string name="dialog_part_validation_error">أدخل أبعاداً موجبة وكمية صالحة.</string>
+    <string name="dialog_part_default_label">لوح</string>
+    <string name="hint_imperial">مثال: 24 3/8</string>
+    <string name="hint_metric">مثال: 620</string>
+    <string name="label_part_label">اسم القطعة</string>
+    <string name="placeholder_part_label">واجهة درج، رف...</string>
+    <string name="label_length_unit">الطول (%1$s)</string>
+    <string name="label_width_unit">العرض (%1$s)</string>
+    <string name="label_quantity">الكمية</string>
+    <string name="label_grain_lock">اتجاه الألياف</string>
+    <string name="label_edge_banding">شريط الحواف</string>
+    <string name="edge_top">أعلى</string>
+    <string name="edge_bottom">أسفل</string>
+    <string name="edge_left">يسار</string>
+    <string name="edge_right">يمين</string>
+    <string name="edge_none">بدون</string>
+    <string name="edge_top_short">أ</string>
+    <string name="edge_bottom_short">س</string>
+    <string name="edge_left_short">ي</string>
+    <string name="edge_right_short">م</string>
+
+    <string name="dialog_new_project_title">مشروع قص جديد</string>
+    <string name="label_project_name">اسم المشروع</string>
+    <string name="placeholder_project_name">هيكل خزانة المطبخ</string>
+    <string name="label_stock_sheet_preset">مقاس اللوح الجاهز</string>
+    <string name="default_new_project_name">قائمة قص الورشة</string>
+
+    <string name="dialog_add_offcut_title">إضافة فضلة ورشة</string>
+    <string name="default_offcut_label">فضلة ورشة</string>
+    <string name="default_offcut_fallback_label">فضلة</string>
+    <string name="default_offcut_material">خشب رقائقي 3/4\"</string>
+    <string name="label_generic">التسمية</string>
+    <string name="dialog_offcut_validation_error">أدخل أبعاداً صالحة.</string>
+
+    <string name="lumber_gross_bf">إجمالي القدم اللوحي</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">التكلفة التقديرية</string>
+    <string name="lumber_est_weight">≈ %.0f رطل</string>
+    <string name="lumber_default_label">ألواح سطح الطاولة</string>
+    <string name="lumber_species_board_fallback">لوح %1$s</string>
+    <string name="lumber_err_dimensions">أدخل عرضاً وطولاً موجبين للوح.</string>
+    <string name="lumber_err_qty">أدخل كمية 1 أو أكثر.</string>
+    <string name="lumber_err_price">أدخل سعراً صالحاً للقدم اللوحي.</string>
+    <string name="lumber_calc_title">حاسبة القدم اللوحي</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">اسم البند</string>
+    <string name="lumber_qty_short">الكمية</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF صافي · %2$.2f BF (+15%% هدر)</string>
+    <string name="lumber_line_total">إجمالي البند: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF إجمالي · %2$s</string>
+    <string name="cd_remove_lumber">إزالة %1$s</string>
+
+    <string name="fraction_card_title">كسور 1/16\" ↔ ملم متري</string>
+    <string name="fraction_input_inches">إدخال بالبوصة</string>
+    <string name="fraction_input_mm">إدخال بالملم</string>
+    <string name="fraction_label_mm">ملليمتر (مثال: 619)</string>
+    <string name="fraction_label_in">بوصة كسرية (مثال: 24 3/8)</string>
+    <string name="fraction_snap_result">تقريب 1/16\": %1$s</string>
+    <string name="fraction_decimal_metric">عشري: %1$s · متري: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">افتح قائمة التحقق التفاعلية للقص، واستخدام الفضلات أولاً، وحاسبة شريط الحواف والمفصلات، وتصدير PDF/PNG، ومستشار الورشة الذكي.</string>
+    <string name="shop_pro_gate_cta">استكشف خطط Pro Workshop</string>
+    <string name="shop_sequence_title">تسلسل منشار الطاولة / المسار</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">تم إنشاء %1$d خطوة قص. افتح Pro Workshop للتأشير على الخطوات.</string>
+    <string name="shop_cut_rip">قص طولي</string>
+    <string name="shop_cut_crosscut">قص عرضي</string>
+    <string name="shop_cut_step_line">ل%1$d #%2$d · %3$s · المسطرة %4$s</string>
+    <string name="shop_cost_title">تكلفة المواد والحواف والإكسسوارات</string>
+    <string name="shop_cost_sheets">الألواح (%1$d)</string>
+    <string name="shop_cost_banding">شريط الحواف (%1$s)</string>
+    <string name="shop_cost_hardware">مخصص الإكسسوارات</string>
+    <string name="shop_cost_total">الإجمالي التقديري</string>
+    <string name="shop_offcut_toggle_title">استخدام فضلات الورشة أولاً</string>
+    <string name="shop_offcut_toggle_subtitle">ترتيب القطع الصغيرة على البقايا المتوفرة قبل فتح ألواح جديدة.</string>
+    <string name="shop_add_scrap">إضافة فضلة</string>
+    <string name="shop_reusable_drop_title">تتوفر فضلة قابلة لإعادة الاستخدام</string>
+    <string name="cd_delete_offcut">حذف %1$s</string>
+    <string name="shop_advisor_title">مستشار AI للقص والنجارة</string>
+    <string name="shop_advisor_desc" formatted="false">يراجع نسبة الهدر %، وتوفير فك قفل الألياف، والشفرة الرفيعة، وإعادة استخدام الفضلات ونصائح الوصلات.</string>
+    <string name="shop_advisor_analyzing">جارٍ تحليل مخطط القص...</string>
+    <string name="shop_advisor_run">تحليل قائمة القص النشطة</string>
+    <string name="shop_advisor_unlock">عرض خطط Pro لتشغيل المستشار</string>
+
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_change">تغيير</string>
+    <string name="settings_language_dialog_title">اختر لغة التطبيق</string>
+    <string name="language_system_default">لغة النظام الافتراضية</string>
+
+    <string name="settings_offline_title">تخزين الورشة بدون إنترنت</string>
+    <string name="settings_offline_channel">القناة: %1$s · بدون سحابة أو تتبع</string>
+    <string name="settings_offline_desc">تبقى مشاريعك على جهازك فقط. استخدم النسخ الاحتياطي JSON لنقل البيانات.</string>
+    <string name="settings_export_backup">تصدير نسخة</string>
+    <string name="settings_import">استيراد</string>
+
+    <string name="settings_account_title">الحساب والمزامنة السحابية</string>
+    <string name="settings_account_desc" formatted="false">انسخ مشاريع القص والفضلات والأخشاب احتياطياً عبر الأجهزة. اختياري 100% — يعمل بدون إنترنت.</string>
+    <string name="settings_sign_in_cta">تسجيل الدخول / إنشاء حساب</string>
+    <string name="settings_sync_idle">جاهز للمزامنة</string>
+    <string name="settings_sync_syncing">جارٍ المزامنة...</string>
+    <string name="settings_sync_last">آخر مزامنة %1$s</string>
+    <string name="settings_sync_paused">المزامنة متوقفة</string>
+    <string name="settings_sync_now">مزامنة الآن</string>
+    <string name="settings_restore">استعادة</string>
+    <string name="settings_log_out">تسجيل الخروج</string>
+    <string name="settings_delete_account">حذف الحساب</string>
+
+    <string name="settings_subscription_title">الاشتراك والخطة</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft المجاني</string>
+    <string name="settings_plan_pro_desc">استغلال الفضلات وتسلسل القص ومخططات PDF ومستشار AI مفعّلة.</string>
+    <string name="settings_plan_free_desc">مخططات قص ثنائية الأبعاد غير محدودة، عرض الشفرة وحاسبة القدم اللوحي مشمولة.</string>
+    <string name="settings_manage_plan_cta">إدارة الخطة ومقارنة الميزات</string>
+
+    <string name="settings_units_kerf_title">الوحدات وعرض الشفرة والهامش</string>
+    <string name="settings_measurement_units">وحدات القياس</string>
+    <string name="settings_saw_blade_kerf">عرض شفرة المنشار (%1$s)</string>
+    <string name="settings_edge_trim_margin">هامش تشذيب الحواف المحيطي</string>
+    <string name="settings_default_grain_lock">قفل الألياف الافتراضي</string>
+
+    <string name="settings_appearance_title">مظهر الورشة والشعور</string>
+    <string name="settings_dynamic_color_title">ألوان Material You الديناميكية</string>
+    <string name="settings_dynamic_color_subtitle">معطلة افتراضياً للحفاظ على ألوان خشب البتولا والمخطط الأزرق.</string>
+    <string name="settings_haptics_title">الاستجابة اللمسية للورشة</string>
+    <string name="settings_haptics_subtitle">نبضة لمسية عند تحديد الألواح أو تأشير خطوات القص.</string>
+
+    <string name="settings_data_privacy_title">البيانات والخصوصية</string>
+    <string name="settings_export_json">تصدير نسخة احتياطية محلية (JSON)</string>
+    <string name="settings_import_json">استعادة من نسخة محلية (JSON)</string>
+    <string name="settings_clear_cache">مسح ذاكرة ملفات التصدير</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="settings_terms_service">شروط الخدمة</string>
+
+    <string name="settings_about_title">حول KerfCraft</string>
+    <string name="settings_rate_app">تقييم KerfCraft</string>
+    <string name="settings_share_app">مشاركة KerfCraft</string>
+    <string name="settings_share_text">جرّب KerfCraft — مُحسِّن قص ألواح الخشب ثنائي الأبعاد بدون إنترنت وحاسبة عرض الشفرة: https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">إرسال ملاحظات</string>
+    <string name="settings_open_source_licenses">تراخيص المصدر المفتوح</string>
+    <string name="settings_version_format">الإصدار %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">عناصر تحكم المعاينة</string>
+    <string name="cd_collapse_preview">طي عناصر تحكم المعاينة</string>
+    <string name="cd_expand_preview">توسيع عناصر تحكم المعاينة</string>
+    <string name="settings_pro_tier_title">مستوى Pro Workshop</string>
+    <string name="settings_pro_tier_subtitle">التبديل بين ميزات المجاني وPro Workshop.</string>
+
+    <string name="backup_too_large">حجم ملف النسخ الاحتياطي يتجاوز 2 ميجابايت.</string>
+    <string name="backup_unable_open">تعذر فتح الملف المحدد.</string>
+    <string name="backup_could_not_read">تعذرت قراءة ملف النسخ الاحتياطي.</string>
+
+    <string name="dialog_logout_title">تسجيل الخروج؟</string>
+    <string name="dialog_logout_body">تبقى مشاريعك وقطعك وفضلاتك وقوائم الأخشاب بأمان على هذا الجهاز. تتوقف المزامنة السحابية حتى تعيد تسجيل الدخول.</string>
+    <string name="dialog_logout_confirm">تسجيل الخروج</string>
+
+    <string name="dialog_delete_step1_title">حذف الحساب السحابي؟</string>
+    <string name="dialog_delete_step1_body">سيتم حذف حسابك السحابي (%1$s) وجميع النسخ المتزامنة نهائياً. تبقى المشاريع المحلية على الجهاز.</string>
+    <string name="dialog_delete_keep">الاحتفاظ بالحساب</string>
+
+    <string name="dialog_delete_step2_title">تأكيد الحذف النهائي</string>
+    <string name="dialog_delete_step2_body">لا يمكن التراجع عن هذا الإجراء. اكتب DELETE أدناه لإزالة بياناتك السحابية وحسابك نهائياً.</string>
+    <string name="dialog_delete_type_label">اكتب DELETE</string>
+    <string name="dialog_delete_forever">حذف للأبد</string>
+
+    <string name="dialog_reauth_title">التحقق من الهوية للحذف</string>
+    <string name="dialog_reauth_password_body">لأمانك، أدخل كلمة مرور %1$s قبل حذف بياناتك السحابية.</string>
+    <string name="dialog_reauth_google_body">لأمانك، أعد التأكيد عبر Google (%1$s) قبل حذف بياناتك السحابية.</string>
+    <string name="dialog_reauth_password_label">كلمة مرور الحساب</string>
+    <string name="dialog_reauth_verify_delete">تحقق واحذف</string>
+    <string name="dialog_reauth_continue_google">المتابعة عبر Google</string>
+
+    <string name="dialog_clear_cache_title">مسح ذاكرة التصدير؟</string>
+    <string name="dialog_clear_cache_body">يزيل ملفات PDF وPNG وCSV وTXT والنسخ المؤقتة من ذاكرة التطبيق. تبقى مشاريعك المحفوظة دون مساس.</string>
+    <string name="dialog_clear_cache_confirm">مسح الذاكرة</string>
+
+    <string name="legal_privacy_h1">تصميم يعمل بدون إنترنت أولاً</string>
+    <string name="legal_privacy_b1">يحفظ KerfCraft قوائم القص وإعدادات الألواح والفضلات والأخشاب محلياً على جهازك في قاعدة بيانات Room. لا يلزم حساب أو إنترنت لاستخدام الأدوات الأساسية.</string>
+    <string name="legal_privacy_h2">بدون إعلانات وبدون تتبع</string>
+    <string name="legal_privacy_b2_foss">لا يحتوي KerfCraft على أي شبكات إعلانية أو قياسات عن بُعد أو تتبع. تخلو نسخة FOSS من خدمات Google Play أو Firebase ومن إذن الإنترنت.</string>
+    <string name="legal_privacy_b2_play">لا يحتوي KerfCraft على أي شبكات إعلانية أو قياسات عن بُعد أو تتبع. الميزات السحابية الاختيارية مفصولة تماماً عن الوظائف المحلية.</string>
+    <string name="legal_privacy_h3">مزامنة سحابية اختيارية وAI (نسخة Play)</string>
+    <string name="legal_privacy_b3">عند تسجيل الدخول في نسخة Google Play، تُحفظ نسخك الاحتياطية في قاعدة بيانات KerfCraft المعزولة. عند تشغيل مستشار AI، تُرسل أبعاد مخطط القص النشط إلى Gemini عبر Firebase AI Logic.</string>
+    <string name="legal_privacy_h4">حقوقك في البيانات وحذف الحساب</string>
+    <string name="legal_privacy_b4">يمكنك تصدير نسخة JSON في أي وقت. يمكن لمستخدمي Play حذف حسابهم نهائياً من الإعدادات -&gt; الحساب والمزامنة السحابية -&gt; حذف الحساب.</string>
+
+    <string name="legal_terms_h1">1. إخلاء مسؤولية أداة الورشة</string>
+    <string name="legal_terms_b1">يحسب KerfCraft المخططات ثنائية الأبعاد والخلوص وتسلسل القص وتقديرات القدم اللوحي للتخطيط. تحقق دائماً من القياسات الفعلية وسُمك الشفرة وإعدادات السلامة قبل القص.</string>
+    <string name="legal_terms_h2">2. الحسابات والخطط الاختيارية</string>
+    <string name="legal_terms_b2">يبقى التحسين الأساسي والحاسبات وتصدير TXT/CSV/JSON مجانياً وبدون إنترنت. تُدار اشتراكات Pro عبر Google Play ويمكن إلغاؤها في أي وقت.</string>
+    <string name="legal_terms_h3">3. ترخيص المصدر المفتوح</string>
+    <string name="legal_terms_b3">الكود المصدري لتطبيق KerfCraft مرخص بموجب Apache License 2.0.</string>
+
+    <string name="legal_licenses_h1">تطبيق KerfCraft</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">مكتبات Jetpack وKotlin</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library وCoroutines وSerialization وAndroidX Core وLifecycle وRoom وDataStore وNavigation Compose وMaterial 3 وJetpack Glance — Apache License 2.0.</string>
+    <string name="legal_licenses_h3">الخطوط المضمنة</string>
+    <string name="legal_licenses_b3">Space Grotesk وPlus Jakarta Sans وJetBrains Mono — SIL Open Font License (OFL 1.1).</string>
+
+    <string name="auth_topbar_title">المزامنة السحابية للورشة</string>
+    <string name="cd_auth_back">العودة إلى التطبيق</string>
+    <string name="auth_not_now">ليس الآن</string>
+    <string name="auth_hero_title">انسخ قوائم القص احتياطياً</string>
+    <string name="auth_hero_subtitle">زامن المشاريع والفضلات والأخشاب عبر الأجهزة. اختياري — يعمل بدون إنترنت.</string>
+    <string name="auth_hero_badge">مزامنة اختيارية</string>
+    <string name="auth_offline_preview_notice">جلسة معاينة بدون إنترنت — اختبر الحساب والمزامنة محلياً.</string>
+    <string name="auth_continue_google">المتابعة باستخدام Google</string>
+    <string name="auth_or_email">أو بالبريد الإلكتروني</string>
+    <string name="auth_sign_in">تسجيل الدخول</string>
+    <string name="auth_create_account">إنشاء حساب</string>
+    <string name="auth_workshop_name">اسم الورشة</string>
+    <string name="auth_workshop_name_placeholder">ورشة أحمد للنجارة</string>
+    <string name="auth_email_label">البريد الإلكتروني</string>
+    <string name="auth_email_placeholder">you@workshop.com</string>
+    <string name="auth_password_label">كلمة المرور</string>
+    <string name="cd_hide_password">إخفاء كلمة المرور</string>
+    <string name="cd_show_password">إظهار كلمة المرور</string>
+    <string name="auth_confirm_password_label">تأكيد كلمة المرور</string>
+    <string name="auth_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="auth_continue_offline">المتابعة بدون حساب (بدون إنترنت)</string>
+    <string name="auth_err_invalid_email">أدخل عنوان بريد إلكتروني صالحاً.</string>
+    <string name="auth_err_short_password">يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.</string>
+    <string name="auth_err_password_mismatch">كلمتا المرور غير متطابقتين.</string>
+    <string name="auth_reset_title">إعادة تعيين كلمة المرور</string>
+    <string name="auth_reset_body">أدخل بريد حسابك وسنرسل لك رابط إعادة التعيين.</string>
+    <string name="auth_reset_send">إرسال الرابط</string>
+
+    <string name="sub_topbar_title">خطط KerfCraft</string>
+    <string name="cd_sub_back">العودة إلى الإعدادات</string>
+    <string name="sub_hero_title_pro">Pro Workshop مفعّل</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">وفّر الألواح عبر استخدام الفضلات أولاً وتسلسل القص التفاعلي ومخططات PDF.</string>
+    <string name="sub_badge_pro_active">PRO مفعّل</string>
+    <string name="sub_badge_free_plan">الخطة المجانية</string>
+    <string name="sub_choose_plan">اختر خطتك</string>
+
+    <string name="plan_monthly_title">شهري</string>
+    <string name="plan_monthly_price">$2.99 / شهر</string>
+    <string name="plan_monthly_note">وصول مرن للورشة، يمكنك الإلغاء في أي وقت</string>
+    <string name="plan_yearly_title">سنوي</string>
+    <string name="plan_yearly_price">$19.99 / سنة</string>
+    <string name="plan_yearly_badge" formatted="false">وفر 44%</string>
+    <string name="plan_yearly_note">أفضل قيمة لصانعي الخزائن والأثاث</string>
+    <string name="plan_lifetime_title">مدى الحياة</string>
+    <string name="plan_lifetime_price">$39.99 مرة واحدة</string>
+    <string name="plan_lifetime_badge">امتلاك للأبد</string>
+    <string name="plan_lifetime_note">دفعة واحدة، بدون رسوم متكررة</string>
+
+    <string name="sub_cta_foss">تفعيل Pro Workshop</string>
+    <string name="sub_cta_billing_live">المتابعة مع %1$s (%2$s)</string>
+    <string name="sub_cta_preview">فتح Pro Workshop (%1$s)</string>
+    <string name="sub_note_foss">يتضمن إصدار FOSS وصولاً كاملاً بدون إنترنت إلى جميع أدوات Pro Workshop.</string>
+    <string name="sub_note_preview">الدفع عبر المتجر قريباً — جرّب جميع أدوات Pro Workshop مجاناً الآن.</string>
+    <string name="sub_return_free">العودة إلى الخطة المجانية</string>
+    <string name="sub_restore_purchases">استعادة المشتريات</string>
+    <string name="sub_manage_plan">إدارة الخطة</string>
+
+    <string name="sub_compare_title">المجاني مقابل Pro Workshop</string>
+    <string name="sub_compare_col_free">مجاني</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">مخطط قص 2D وعرض الشفرة</string>
+    <string name="sub_feat_calculators">أدوات القدم اللوحي و1/16\"</string>
+    <string name="sub_feat_exports">نسخ TXT وCSV وJSON</string>
+    <string name="sub_feat_offcuts">ترتيب الفضلات أولاً</string>
+    <string name="sub_feat_sequence">قائمة تحقق خطوات القص</string>
+    <string name="sub_feat_cost">تكلفة الحواف والإكسسوارات</string>
+    <string name="sub_feat_pdf">تصدير مخططات PDF وPNG</string>
+    <string name="sub_feat_advisor">مستشار AI للقص والنجارة</string>
+    <string name="sub_val_unlimited">غير محدود</string>
+    <string name="sub_val_included">مشمول</string>
+    <string name="sub_val_preview">معاينة</string>
+    <string name="sub_val_interactive">تفاعلي</string>
+
+    <string name="msg_saved_offcut">تم حفظ الفضلة \"%1$s\"</string>
+    <string name="msg_banked_drop">تم حفظ قطعة الفضلة في مخزون الورشة</string>
+    <string name="msg_added_lumber">تمت إضافة %1$s إلى سجل الأخشاب</string>
+    <string name="msg_untitled_project">مشروع قص بدون عنوان</string>
+    <string name="msg_created_project">تم إنشاء المشروع \"%1$s\"</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop مفعّل</string>
+    <string name="msg_switched_free">تم التبديل إلى الخطة المجانية</string>
+    <string name="msg_plan_restored">تمت استعادة خطة Pro Workshop.</string>
+    <string name="msg_offline_free_active">الخطة المجانية بدون إنترنت نشطة.</string>
+    <string name="msg_no_active_purchase">لا يوجد شراء نشط — الخطة المجانية نشطة حالياً.</string>
+    <string name="msg_upgrade_for_advisor">قم بالترقية إلى Pro Workshop لتشغيل مستشار AI</string>
+    <string name="msg_backup_share_title">نسخ بيانات KerfCraft احتياطياً</string>
+    <string name="msg_exported_backup">تم تصدير النسخة المحلية (%1$d مشروع)</string>
+    <string name="msg_restored_backup">تمت استعادة %1$d مشروع من النسخة الاحتياطية</string>
+    <string name="msg_backup_empty">لم يحتوِ ملف النسخة الاحتياطية على أي مشاريع</string>
+    <string name="msg_cleared_cache">تم مسح %1$d ملف تصدير مؤقت</string>
+    <string name="msg_file_action_failed">تعذر إتمام إجراء الملف. تحقق من التنسيق ومساحة التخزين.</string>
+    <string name="msg_signed_in_as">تم تسجيل الدخول باسم %1$s</string>
+    <string name="msg_sign_in_cancelled">تم إلغاء تسجيل الدخول أو غير متاح.</string>
+    <string name="msg_password_reset_sent">تم إرسال تعليمات إعادة تعيين كلمة المرور إذا كان الحساب موجوداً.</string>
+    <string name="msg_password_reset_failed">تعذر إرسال بريد إعادة تعيين كلمة المرور.</string>
+    <string name="msg_signed_out">تم تسجيل الخروج. مشاريعك المحلية آمنة على الجهاز.</string>
+    <string name="msg_cloud_synced">تمت مزامنة النسخة الاحتياطية مع السحابة.</string>
+    <string name="msg_cloud_sync_unavailable">المزامنة السحابية غير متاحة.</string>
+    <string name="msg_cloud_restored">تمت استعادة %1$d مشروع من السحابة.</string>
+    <string name="msg_cloud_no_backup">لم يتم العثور على نسخة سحابية بعد.</string>
+    <string name="msg_cloud_restore_failed">تعذرت استعادة النسخة السحابية.</string>
+    <string name="msg_account_deleted">تم حذف الحساب والنسخ السحابية نهائياً.</string>
+    <string name="msg_share_txt_title">مشاركة قائمة القص (TXT)</string>
+    <string name="msg_share_csv_title">مشاركة قائمة القص (CSV)</string>
+    <string name="msg_share_pdf_title">مشاركة مخطط PDF</string>
+    <string name="msg_share_png_title">مشاركة صورة اللوح PNG</string>
+    <string name="msg_exported_file">تم تصدير %1$s</string>
+    <string name="msg_pdf_requires_pro">يتطلب تصدير PDF خطة Pro Workshop</string>
+    <string name="msg_pdf_needs_part">أضف قطعة واحدة على الأقل قبل تصدير PDF</string>
+    <string name="msg_png_requires_pro">يتطلب تصدير PNG عالي الدقة خطة Pro Workshop</string>
+</resources>

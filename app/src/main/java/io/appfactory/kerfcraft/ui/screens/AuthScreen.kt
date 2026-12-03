@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft.ui.screens
 
 import android.app.Activity
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,11 +52,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.WorkshopBlueprintHero
 
@@ -134,9 +137,9 @@ private fun AuthFormBody(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         WorkshopBlueprintHero(
-            title = "Back Up Your Cut Lists",
-            subtitle = "Sync projects, shop offcuts, and lumber tallies across devices. Optional — works offline.",
-            badgeText = "OPTIONAL SYNC",
+            title = stringResource(R.string.auth_hero_title),
+            subtitle = stringResource(R.string.auth_hero_subtitle),
+            badgeText = stringResource(R.string.auth_hero_badge),
         )
         if (!state.isFirebaseConfigured) OfflinePreviewNoticeBanner()
         GoogleSignInButton(
@@ -185,6 +188,7 @@ private fun AuthEmailFormSection(
     onOpenForgotDialog: (String) -> Unit,
     onContinueOffline: () -> Unit,
 ) {
+    val context = LocalContext.current
     var displayName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -218,7 +222,7 @@ private fun AuthEmailFormSection(
         onSubmit = {
             onClearError()
             val cleanEmail = email.trim()
-            val validation = validateAuthInputs(cleanEmail, password, confirmPassword, isCreateAccount)
+            val validation = validateAuthInputs(context, cleanEmail, password, confirmPassword, isCreateAccount)
             onLocalError(validation)
             if (validation == null) {
                 if (isCreateAccount) {
@@ -233,14 +237,15 @@ private fun AuthEmailFormSection(
 }
 
 private fun validateAuthInputs(
+    context: Context,
     cleanEmail: String,
     password: String,
     confirmPassword: String,
     isCreateAccount: Boolean,
 ): String? = when {
-    cleanEmail.isEmpty() || !cleanEmail.contains("@") -> "Enter a valid email address."
-    password.length < 6 -> "Password must be at least 6 characters."
-    isCreateAccount && password != confirmPassword -> "Passwords do not match."
+    cleanEmail.isEmpty() || !cleanEmail.contains("@") -> context.getString(R.string.auth_err_invalid_email)
+    password.length < 6 -> context.getString(R.string.auth_err_short_password)
+    isCreateAccount && password != confirmPassword -> context.getString(R.string.auth_err_password_mismatch)
     else -> null
 }
 
@@ -249,15 +254,15 @@ private fun validateAuthInputs(
 private fun AuthTopBar(onContinueOffline: () -> Unit) {
     TopAppBar(
         modifier = Modifier.statusBarsPadding(),
-        title = { Text("Workshop Cloud Sync", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(stringResource(R.string.auth_topbar_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             IconButton(onClick = onContinueOffline, modifier = Modifier.testTag("auth_back_button")) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to app")
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_auth_back))
             }
         },
         actions = {
             TextButton(onClick = onContinueOffline) {
-                Text("Not Now", maxLines = 1)
+                Text(stringResource(R.string.auth_not_now), maxLines = 1)
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -282,7 +287,7 @@ private fun OfflinePreviewNoticeBanner() {
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Text(
-                text = "Offline preview session — test account and sync controls locally.",
+                text = stringResource(R.string.auth_offline_preview_notice),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -299,7 +304,7 @@ private fun GoogleSignInButton(enabled: Boolean, onClick: () -> Unit) {
     ) {
         Icon(Icons.Outlined.AccountCircle, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.auth_continue_google), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -312,7 +317,7 @@ private fun EmailSectionDivider() {
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
         Text(
-            text = "or with email",
+            text = stringResource(R.string.auth_or_email),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -332,13 +337,13 @@ private fun AuthModeSegmentedRow(isCreateAccount: Boolean, onSelect: (Boolean) -
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             AuthModePill(
-                label = "Sign In",
+                label = stringResource(R.string.auth_sign_in),
                 selected = !isCreateAccount,
                 onClick = { onSelect(false) },
                 modifier = Modifier.weight(1f).testTag("auth_mode_signin"),
             )
             AuthModePill(
-                label = "Create Account",
+                label = stringResource(R.string.auth_create_account),
                 selected = isCreateAccount,
                 onClick = { onSelect(true) },
                 modifier = Modifier.weight(1f).testTag("auth_mode_signup"),
@@ -398,8 +403,8 @@ private fun AuthEmailFields(
         OutlinedTextField(
             value = displayName,
             onValueChange = onDisplayNameChange,
-            label = { Text("Workshop Name") },
-            placeholder = { Text("Alex Carpenter") },
+            label = { Text(stringResource(R.string.auth_workshop_name)) },
+            placeholder = { Text(stringResource(R.string.auth_workshop_name_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("auth_name_input"),
         )
@@ -407,8 +412,8 @@ private fun AuthEmailFields(
     OutlinedTextField(
         value = email,
         onValueChange = onEmailChange,
-        label = { Text("Email Address") },
-        placeholder = { Text("you@workshop.com") },
+        label = { Text(stringResource(R.string.auth_email_label)) },
+        placeholder = { Text(stringResource(R.string.auth_email_placeholder)) },
         leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         singleLine = true,
@@ -417,7 +422,7 @@ private fun AuthEmailFields(
     OutlinedTextField(
         value = password,
         onValueChange = onPasswordChange,
-        label = { Text("Password") },
+        label = { Text(stringResource(R.string.auth_password_label)) },
         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = {
             IconButton(
@@ -426,7 +431,8 @@ private fun AuthEmailFields(
             ) {
                 Icon(
                     imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                    contentDescription =
+                    stringResource(if (showPassword) R.string.cd_hide_password else R.string.cd_show_password),
                 )
             }
         },
@@ -438,7 +444,7 @@ private fun AuthEmailFields(
         OutlinedTextField(
             value = confirmPassword,
             onValueChange = onConfirmPasswordChange,
-            label = { Text("Confirm Password") },
+            label = { Text(stringResource(R.string.auth_confirm_password_label)) },
             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
@@ -447,7 +453,7 @@ private fun AuthEmailFields(
     } else {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onForgotPassword, modifier = Modifier.testTag("auth_forgot_password")) {
-                Text("Forgot Password?", maxLines = 1)
+                Text(stringResource(R.string.auth_forgot_password), maxLines = 1)
             }
         }
     }
@@ -487,14 +493,17 @@ private fun AuthSubmitFooter(
                 color = MaterialTheme.colorScheme.onPrimary,
             )
         } else {
-            Text(if (isCreateAccount) "Create Account" else "Sign In", maxLines = 1)
+            Text(
+                stringResource(if (isCreateAccount) R.string.auth_create_account else R.string.auth_sign_in),
+                maxLines = 1,
+            )
         }
     }
     OutlinedButton(
         onClick = onContinueOffline,
         modifier = Modifier.fillMaxWidth().height(48.dp).testTag("auth_continue_offline"),
     ) {
-        Text("Continue Without Account (Offline)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.auth_continue_offline), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -503,18 +512,18 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
     var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset Password") },
+        title = { Text(stringResource(R.string.auth_reset_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your account email and we will send a password reset link.",
+                    text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = resetEmail,
                     onValueChange = { resetEmail = it },
-                    label = { Text("Email Address") },
+                    label = { Text(stringResource(R.string.auth_email_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -522,10 +531,10 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(resetEmail.trim()) }) { Text("Send Link") }
+            TextButton(onClick = { onSend(resetEmail.trim()) }) { Text(stringResource(R.string.auth_reset_send)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

@@ -1,0 +1,7 @@
+¡Lanzamiento inicial de KerfCraft v1.0.0!
+- Optimizador de corte 2D Guillotine y MaxRects con kerf de sierra y bloqueo de veta.
+- Lienzo interactivo de mapa de corte con zoom/paneo, rendimiento y desperdicio %.
+- Analizador dual de pulgadas fraccionarias y milímetros métricos.
+- Calculadora de pies tablares y costo de tableros.
+- Widget Glance de pantalla de inicio y accesos directos.
+- 100 % sin conexión, cero anuncios, código abierto.

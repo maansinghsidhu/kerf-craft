@@ -1,6 +1,7 @@
 package io.appfactory.kerfcraft.data.preferences
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -9,6 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +20,15 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     LIGHT("Birch Light"),
     DARK("Shou-Sugi-Ban Dark"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            SYSTEM -> R.string.theme_system
+            LIGHT -> R.string.theme_light
+            DARK -> R.string.theme_dark
+        }
 }
 
 data class WorkshopPreferences(

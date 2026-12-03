@@ -32,11 +32,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.preferences.ThemeMode
 import io.appfactory.kerfcraft.ui.screens.AuthScreen
 import io.appfactory.kerfcraft.ui.screens.CutMapScreen
@@ -174,7 +176,11 @@ private fun KerfCraftTopBar(isPro: Boolean) {
     CenterAlignedTopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "KerfCraft", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                )
                 if (isPro) {
                     Spacer(Modifier.width(8.dp))
                     Surface(
@@ -182,7 +188,7 @@ private fun KerfCraftTopBar(isPro: Boolean) {
                         color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
-                            text = "PRO",
+                            text = stringResource(R.string.badge_pro),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -202,11 +208,12 @@ private fun KerfCraftTopBar(isPro: Boolean) {
 private fun KerfCraftBottomBar(current: KerfDestination, onSelect: (KerfDestination) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         KerfDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = current == dest,
                 onClick = { onSelect(dest) },
-                icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(dest.icon, contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(dest.testTag),
             )
         }

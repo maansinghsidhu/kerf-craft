@@ -1,0 +1,7 @@
+Première version de KerfCraft v1.0.0 !
+- Optimiseur de coupe 2D Guillotine & MaxRects avec trait de scie et sens du fil.
+- Canevas interactif zoom/pan avec rendement et taux de chute %.
+- Analyseur pouces fractionnaires et millimètres métriques.
+- Calculateur de pied-planche et coût des panneaux.
+- Widget d'accueil Glance et raccourcis d'application.
+- 100 % hors ligne, zéro publicité, open source.

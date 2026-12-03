@@ -18,20 +18,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
 
 @Composable
 fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sign Out?") },
+        title = { Text(stringResource(R.string.dialog_logout_title)) },
         text = {
             Text(
-                text = "Your cut projects, parts, offcuts, and lumber tallies stay safely on this device. " +
-                    "Cloud sync pauses until you sign back in.",
+                text = stringResource(R.string.dialog_logout_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -39,9 +40,9 @@ fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             TextButton(
                 onClick = onConfirm,
                 modifier = Modifier.testTag("confirm_logout_button"),
-            ) { Text("Sign Out") }
+            ) { Text(stringResource(R.string.dialog_logout_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -49,11 +50,10 @@ fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Cloud Account?") },
+        title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
             Text(
-                text = "This permanently deletes your cloud account ($email) and all synced workshop backups. " +
-                    "On-device projects remain unless you uninstall the app.",
+                text = stringResource(R.string.dialog_delete_step1_body, email),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -62,32 +62,34 @@ fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue:
                 onClick = onContinue,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("delete_account_step1_continue"),
-            ) { Text("Continue") }
+            ) { Text(stringResource(R.string.action_continue)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Keep Account") } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_delete_keep)) }
+        },
     )
 }
 
 @Composable
 fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: () -> Unit) {
     var confirmInput by rememberSaveable { mutableStateOf("") }
-    val canDelete = confirmInput.trim().equals("DELETE", ignoreCase = true)
+    val deleteKeyword = stringResource(R.string.dialog_delete_keyword)
+    val canDelete = confirmInput.trim().equals(deleteKeyword, ignoreCase = true)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Confirm Permanent Deletion") },
+        title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "This cannot be undone. Type DELETE below to permanently remove your cloud " +
-                        "data and account.",
+                    text = stringResource(R.string.dialog_delete_step2_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = confirmInput,
                     onValueChange = { confirmInput = it },
-                    label = { Text("Type DELETE") },
+                    label = { Text(stringResource(R.string.dialog_delete_type_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("delete_confirm_input"),
                 )
@@ -99,9 +101,9 @@ fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: 
                 enabled = canDelete,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("delete_account_step2_confirm"),
-            ) { Text("Delete Forever") }
+            ) { Text(stringResource(R.string.dialog_delete_forever)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -117,16 +119,14 @@ fun ReauthenticateForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Verify Identity to Delete") },
+        title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = if (request.requiresPassword) {
-                        "For your security, enter your password for ${request.email} " +
-                            "before deleting your cloud data."
+                        stringResource(R.string.dialog_reauth_password_body, request.email)
                     } else {
-                        "For your security, re-confirm with Google (${request.email}) " +
-                            "before deleting your cloud data."
+                        stringResource(R.string.dialog_reauth_google_body, request.email)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -135,7 +135,7 @@ fun ReauthenticateForDeleteDialog(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Account Password") },
+                        label = { Text(stringResource(R.string.dialog_reauth_password_label)) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
@@ -156,9 +156,19 @@ fun ReauthenticateForDeleteDialog(
                 enabled = !request.requiresPassword || password.length >= 6,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("reauth_confirm_delete_button"),
-            ) { Text(if (request.requiresPassword) "Verify & Delete" else "Continue with Google") }
+            ) {
+                Text(
+                    stringResource(
+                        if (request.requiresPassword) {
+                            R.string.dialog_reauth_verify_delete
+                        } else {
+                            R.string.dialog_reauth_continue_google
+                        },
+                    ),
+                )
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -166,15 +176,16 @@ fun ReauthenticateForDeleteDialog(
 fun ClearCacheConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear Export Cache?") },
+        title = { Text(stringResource(R.string.dialog_clear_cache_title)) },
         text = {
             Text(
-                text = "Removes temporary exported PDF, PNG, CSV, TXT, and backup files from app cache. " +
-                    "Your saved projects and offcuts are untouched.",
+                text = stringResource(R.string.dialog_clear_cache_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Clear Cache") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

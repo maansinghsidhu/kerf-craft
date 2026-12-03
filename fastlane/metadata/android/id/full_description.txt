@@ -1,0 +1,36 @@
+KerfCraft adalah alat presisi untuk pertukangan kayu dan optimasi pemotongan lembaran 2D yang dirancang untuk tukang kayu, pembuat kabinet, dan pengrajin DIY. Baik memotong triplek 4x8 kaki, MDF, maupun melamin, KerfCraft menghitung tata letak potong 2D paling efisien secara instan dengan memperhitungkan tebal mata gergaji (kerf), arah serat kayu, dan margin potong tepi.
+
+100% offline, mengutamakan privasi, dan sepenuhnya bebas iklan.
+
+---
+
+### 🪵 Fitur Gratis (100% Offline & Tanpa Iklan)
+- **Proyek Potong 2D Tanpa Batas**: Rencanakan pemotongan triplek, papan kayu, dan lembaran dengan ukuran stok kustom.
+- **Presisi Kerf Mata Gergaji**: Ketebalan mata gergaji yang dapat diatur memastikan hasil potong fisik sesuai rencana hingga milimeter atau pecahan inci.
+- **Peta Potong 2D Interaktif**: Perbesar, geser, dan ketuk panel untuk melihat label, dimensi, hasil %, dan sisa limbah.
+- **Mode Satuan Ganda**: Beralih mulus antara inci pecahan imperial (mis. 24 3/8") dan milimeter metrik.
+- **Kalkulator Board-Foot & Biaya**: Hitung volume kayu solid dan estimasi biaya proyek seketika.
+- **Pustaka Lembaran Standar**: Dilengkapi preset 4x8 ft, Baltic Birch 5x5, dan ukuran metrik 2440×1220 mm.
+- **Ekspor TXT & CSV**: Ekspor daftar potong offline tanpa perlu login.
+- **Cadangan JSON Lokal**: Ekspor dan pulihkan seluruh basis data proyek langsung di perangkat.
+
+---
+
+### 🪚 Alat Pro Workshop
+- **Multi-Lembar & Inventaris Sisa Kayu**: Mengoptimalkan pemanfaatan potongan sisa bengkel sebelum membuka lembar baru.
+- **Urutan Potong Langkah demi Langkah**: Daftar periksa interaktif untuk pemotongan belah dan silang di meja gergaji.
+- **Panjang Edging (Edge-Banding)**: Hitung kebutuhan pita tepi PVC, veneer kayu, atau melamin per proyek.
+- **Ekspor PDF Cetak Biru & PNG Resolusi Tinggi**: Hasilkan cetak biru berskala profesional untuk bengkel atau klien.
+- **Penasihat AI Bengkel**: Saran optimasi potongan dan sambungan kayu (Gemini via Firebase AI Logic di Play, mesin heuristik offline di FOSS).
+
+---
+
+### ⚡ Fitur Asli Android
+- **Widget Glance Layar Utama**: Pantau jumlah lembar aktif dan % limbah langsung dari layar utama.
+- **Pintasan Aplikasi**: Akses cepat ke Proyek Baru, Kalkulator Board-Foot, dan Konverter Pecahan.
+- **UI Material 3 Edge-to-Edge**: Tema Birch Terang dan Shou-Sugi-Ban Gelap dengan tipografi teknis JetBrains Mono.
+
+---
+
+### 🔒 Jaminan Privasi & Sumber Terbuka
+Versi FOSS KerfCraft tidak menggunakan izin internet, bebas pelacak, dan bekerja 100% di perangkat. Sinkronisasi cloud opsional di Google Play bersifat sukarela dan dilengkapi penghapusan akun permanen di dalam aplikasi.

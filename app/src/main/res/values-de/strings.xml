@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KerfCraft</string>
+    <string name="badge_pro">PRO</string>
+    <string name="badge_free">GRATIS</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_create">Erstellen</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_continue">Weiter</string>
+
+    <string name="widget_label" formatted="false">Aktive Zuschnittliste &amp; Verschnitt %</string>
+    <string name="widget_description" formatted="false">Zeigt aktive Plattenanzahl, Ausbeute % und Verschnitt % mit Schnellzugriff.</string>
+    <string name="widget_header">KERFCRAFT</string>
+    <string name="widget_board_ft_chip">Holz-Rechner</string>
+    <string name="widget_sheets_suffix" formatted="false"> Platten</string>
+    <string name="widget_waste_suffix" formatted="false"> Verschnitt</string>
+    <string name="widget_footer_summary">%1$s · %2$d Teile</string>
+    <string name="widget_default_material">4×8 ft Sperrholz</string>
+    <string name="shortcut_new_project_short">Neuer Zuschnitt</string>
+    <string name="shortcut_new_project_long">Neues Plattenzuschnitt-Projekt starten</string>
+    <string name="shortcut_board_foot_short">Board-Foot</string>
+    <string name="shortcut_board_foot_long">Board-Foot-Holzrechner öffnen</string>
+    <string name="shortcut_fraction_short">Brüche</string>
+    <string name="shortcut_fraction_long">1/16\"- &amp; mm-Umrechner öffnen</string>
+
+    <string name="nav_cutmap">Zuschnitt</string>
+    <string name="nav_lumber">Holz</string>
+    <string name="nav_shop">Werkstatt</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="lumber_tab_board_foot">Board-Foot</string>
+    <string name="lumber_tab_fractions">1/16\" ↔ mm</string>
+    <string name="shop_tab_sequence">Schnittfolge</string>
+    <string name="shop_tab_offcuts">Reste &amp; Kosten</string>
+    <string name="shop_tab_advisor">KI-Berater</string>
+
+    <string name="unit_imperial_label">Imperial (1/16\")</string>
+    <string name="unit_imperial_short">in</string>
+    <string name="unit_metric_label">Metrisch (mm)</string>
+    <string name="unit_metric_short">mm</string>
+    <string name="grain_none">Frei drehbar</string>
+    <string name="grain_length">Längs zur Faser</string>
+    <string name="grain_width">Quer zur Faser</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Birke Hell</string>
+    <string name="theme_dark">Shou-Sugi-Ban Dunkel</string>
+
+    <string name="preset_ply_4x8">4×8 ft Sperrholz (3/4\")</string>
+    <string name="preset_baltic_5x5">5×5 ft Birke Multiplex (18mm)</string>
+    <string name="preset_metric_2440">2440×1220 mm Birke Multiplex</string>
+    <string name="preset_mdf_4x8">4×8 ft MDF (3/4\")</string>
+    <string name="preset_melamine_4x8">4×8 ft Melamin Weiß</string>
+
+    <string name="species_white_oak">Weißeiche</string>
+    <string name="species_black_walnut">Schwarznuss</string>
+    <string name="species_hard_maple">Zuckerahorn</string>
+    <string name="species_american_cherry">Amerik. Kirschbaum</string>
+    <string name="species_poplar">Pappel</string>
+    <string name="species_red_oak">Roteiche</string>
+    <string name="species_baltic_birch">Baltische Birke</string>
+    <string name="species_douglas_fir">Douglasie</string>
+
+    <string name="hero_blueprint_tag">KERFCRAFT · 4×8 BAUPLAN</string>
+
+    <string name="cutmap_welcome_title">Offline-Schnittplan Bereit</string>
+    <string name="cutmap_welcome_subtitle">Zoomen oder Teile antippen für Maserung, Sägeschnitt und nutzbare Reste.</string>
+    <string name="cd_dismiss_welcome">Hinweis schließen</string>
+    <string name="cutmap_new_project">Neues Projekt</string>
+    <string name="kpi_sheets">Platten</string>
+    <string name="kpi_yield">Ausbeute</string>
+    <string name="kpi_waste">Verschnitt</string>
+    <string name="kpi_kerf">Kerf</string>
+    <string name="cutmap_sheet_tab">Platte %1$d</string>
+    <string name="export_txt">TXT</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_pdf_pro">Bauplan PDF</string>
+    <string name="export_pdf_locked">PDF (Pro)</string>
+    <string name="export_png_pro">Platte PNG</string>
+    <string name="export_png_locked">PNG (Pro)</string>
+    <string name="unplaced_warning_title">%1$d Teil(e) überschreiten Plattenmaße</string>
+    <string name="unplaced_warning_body">\"%1$s\" passt nicht in den nutzbaren Bereich. Größere Platte wählen oder Besäumung reduzieren.</string>
+    <string name="empty_cutlist_title">Noch Keine Teile Auf Dieser Platte</string>
+    <string name="empty_cutlist_body">Fügen Sie Korpusseite, Fachboden oder Schubladenfront für einen optimalen Schnittplan hinzu.</string>
+    <string name="cutmap_add_first_part">Erstes Teil Hinzufügen</string>
+    <string name="cutmap_parts_header">Zuschnittteile (%1$d Stk.)</string>
+    <string name="cutmap_add_part">Teil Neu</string>
+    <string name="part_quantity_suffix">%1$s ×%2$d</string>
+    <string name="part_grain_banding">Maserung: %1$s · Kante: %2$s</string>
+    <string name="cd_edit_part">%1$s bearbeiten</string>
+    <string name="cd_delete_part">%1$s löschen</string>
+
+    <string name="canvas_sheet_title">Platte #%1$d · %2$s</string>
+    <string name="cd_canvas_zoom_out">Verkleinern</string>
+    <string name="cd_canvas_zoom_in">Vergrößern</string>
+    <string name="cd_canvas_zoom_reset">Zoom zurücksetzen</string>
+    <string name="legend_saw_kerf">Sägeschnitt</string>
+    <string name="legend_grain_lock">Maserung</string>
+    <string name="legend_reusable_offcut">Nutzbarer Rest</string>
+    <string name="canvas_part_instance">%1$s (#%2$d)</string>
+
+    <string name="dialog_add_part_title">Teil Hinzufügen</string>
+    <string name="dialog_edit_part_title">Teil Bearbeiten</string>
+    <string name="dialog_save_part">Teil Speichern</string>
+    <string name="dialog_part_validation_error">Bitte gültige positive Maße und Stückzahl eingeben.</string>
+    <string name="dialog_part_default_label">Platte</string>
+    <string name="hint_imperial">z. B. 24 3/8</string>
+    <string name="hint_metric">z. B. 620</string>
+    <string name="label_part_label">Teilebezeichnung</string>
+    <string name="placeholder_part_label">Schubladenfront, Boden...</string>
+    <string name="label_length_unit">Länge (%1$s)</string>
+    <string name="label_width_unit">Breite (%1$s)</string>
+    <string name="label_quantity">Anzahl</string>
+    <string name="label_grain_lock">Maserungsrichtung</string>
+    <string name="label_edge_banding">Kantenanleimer</string>
+    <string name="edge_top">Oben</string>
+    <string name="edge_bottom">Unten</string>
+    <string name="edge_left">Links</string>
+    <string name="edge_right">Rechts</string>
+    <string name="edge_none">Keine</string>
+    <string name="edge_top_short">O</string>
+    <string name="edge_bottom_short">U</string>
+    <string name="edge_left_short">L</string>
+    <string name="edge_right_short">R</string>
+
+    <string name="dialog_new_project_title">Neues Zuschnittprojekt</string>
+    <string name="label_project_name">Projektname</string>
+    <string name="placeholder_project_name">Küchen-Hochschrank</string>
+    <string name="label_stock_sheet_preset">Rohplatten-Vorlage</string>
+    <string name="default_new_project_name">Zuschnittliste</string>
+
+    <string name="dialog_add_offcut_title">Werkstattrest Hinzufügen</string>
+    <string name="default_offcut_label">Werkstattrest</string>
+    <string name="default_offcut_fallback_label">Reststück</string>
+    <string name="default_offcut_material">3/4\" Sperrholz</string>
+    <string name="label_generic">Bezeichnung</string>
+    <string name="dialog_offcut_validation_error">Gültige Maße eingeben.</string>
+
+    <string name="lumber_gross_bf">Brutto Board-Feet</string>
+    <string name="lumber_bf_value">%.2f BF</string>
+    <string name="lumber_est_cost">Gesch. Holzkosten</string>
+    <string name="lumber_est_weight">≈ %.0f lbs</string>
+    <string name="lumber_default_label">Tischplatten-Bretter</string>
+    <string name="lumber_species_board_fallback">%1$s Brett</string>
+    <string name="lumber_err_dimensions">Positive Brettbreite und -länge eingeben.</string>
+    <string name="lumber_err_qty">Menge von mindestens 1 eingeben.</string>
+    <string name="lumber_err_price">Gültigen Preis pro Board-Foot eingeben.</string>
+    <string name="lumber_calc_title">Board-Foot-Rechner</string>
+    <string name="lumber_quarter_chip">%1$d/4</string>
+    <string name="lumber_line_item_label">Positionsname</string>
+    <string name="lumber_qty_short">Menge</string>
+    <string name="lumber_price_per_bf">$/BF</string>
+    <string name="lumber_preview_bf">%1$.2f BF netto · %2$.2f BF (+15%% Verschnitt)</string>
+    <string name="lumber_line_total">Positionssumme: %1$s</string>
+    <string name="lumber_tally_title">%1$s (%2$s %3$d/4)</string>
+    <string name="lumber_tally_dims">%1$s ×%2$d</string>
+    <string name="lumber_tally_summary">%1$.2f BF brutto · %2$s</string>
+    <string name="cd_remove_lumber">%1$s entfernen</string>
+
+    <string name="fraction_card_title">1/16\" Bruch ↔ Metrisch mm</string>
+    <string name="fraction_input_inches">Eingabe Zoll</string>
+    <string name="fraction_input_mm">Eingabe mm</string>
+    <string name="fraction_label_mm">Millimeter (z. B. 619)</string>
+    <string name="fraction_label_in">Bruch-Zoll (z. B. 24 3/8)</string>
+    <string name="fraction_snap_result">1/16\"-Raster: %1$s</string>
+    <string name="fraction_decimal_metric">Dezimal: %1$s · Metrisch: %2$s</string>
+
+    <string name="shop_pro_gate_title">KerfCraft Pro Workshop</string>
+    <string name="shop_pro_gate_body">Schalten Sie interaktive Schnittfolgen, Reststück-Packing, Kanten- &amp; Beschlagkosten, PDF/PNG-Export und den KI-Werkstattberater frei.</string>
+    <string name="shop_pro_gate_cta">Pro Workshop Pläne Ansehen</string>
+    <string name="shop_sequence_title">Tischkreis- / Tauchsägen-Folge</string>
+    <string name="shop_sequence_progress">%1$d / %2$d</string>
+    <string name="shop_sequence_locked_note">%1$d Schnitte berechnet. Pro Workshop freischalten zum Abhaken.</string>
+    <string name="shop_cut_rip">LÄNGS</string>
+    <string name="shop_cut_crosscut">QUER</string>
+    <string name="shop_cut_step_line">P%1$d #%2$d · %3$s · Anschlag %4$s</string>
+    <string name="shop_cost_title">Material-, Kanten- &amp; Beschlagkosten</string>
+    <string name="shop_cost_sheets">Plattenware (%1$d)</string>
+    <string name="shop_cost_banding">Kantenband (%1$s)</string>
+    <string name="shop_cost_hardware">Beschläge-Pauschale</string>
+    <string name="shop_cost_total">Geschätzte Gesamtkosten</string>
+    <string name="shop_offcut_toggle_title">Werkstattreste Zuerst Nutzen</string>
+    <string name="shop_offcut_toggle_subtitle">Kleinere Teile zuerst auf Reststücke verteilen, bevor neue Platten angeschnitten werden.</string>
+    <string name="shop_add_scrap">Rest Hinzufügen</string>
+    <string name="shop_reusable_drop_title">Nutzbarer Rest Verfügbar</string>
+    <string name="cd_delete_offcut">%1$s löschen</string>
+    <string name="shop_advisor_title">KI-Zuschnitt- &amp; Verbindungsberater</string>
+    <string name="shop_advisor_desc" formatted="false">Prüft Verschnitt %, Maserungseinsparung, Dünnschnitt-Sägeblatt, Restnutzung und Holzverbindungen.</string>
+    <string name="shop_advisor_analyzing">Analysiere Zuschnittplan...</string>
+    <string name="shop_advisor_run">Aktiven Zuschnitt Analysieren</string>
+    <string name="shop_advisor_unlock">Pro-Pläne für Berater Ansehen</string>
+
+    <string name="settings_language_title">App-Sprache</string>
+    <string name="settings_language_change">Ändern</string>
+    <string name="settings_language_dialog_title">App-Sprache Wählen</string>
+    <string name="language_system_default">Systemstandard</string>
+
+    <string name="settings_offline_title">Offline-Werkstattspeicher</string>
+    <string name="settings_offline_channel">Kanal: %1$s · Keine Cloud, Keine Tracker</string>
+    <string name="settings_offline_desc">Ihre Projekte bleiben strikt auf dem Gerät. Nutzen Sie portable JSON-Backups.</string>
+    <string name="settings_export_backup">Backup Exportieren</string>
+    <string name="settings_import">Importieren</string>
+
+    <string name="settings_account_title">Konto &amp; Cloud-Sync</string>
+    <string name="settings_account_desc" formatted="false">Sichern Sie Projekte, Reste und Holzlisten geräteübergreifend. 100 % optional — läuft offline.</string>
+    <string name="settings_sign_in_cta">Anmelden / Konto Erstellen</string>
+    <string name="settings_sync_idle">Bereit zur Synchronisierung</string>
+    <string name="settings_sync_syncing">Synchronisiere...</string>
+    <string name="settings_sync_last">Zuletzt synchr. %1$s</string>
+    <string name="settings_sync_paused">Sync pausiert</string>
+    <string name="settings_sync_now">Jetzt Syncen</string>
+    <string name="settings_restore">Wiederherstellen</string>
+    <string name="settings_log_out">Abmelden</string>
+    <string name="settings_delete_account">Konto Löschen</string>
+
+    <string name="settings_subscription_title">Abo &amp; Tarif</string>
+    <string name="settings_plan_pro_title">KerfCraft Pro Workshop</string>
+    <string name="settings_plan_free_title">KerfCraft Gratis</string>
+    <string name="settings_plan_pro_desc">Reste, Schnittfolge, PDF-Baupläne &amp; KI-Berater freigeschaltet.</string>
+    <string name="settings_plan_free_desc">Unbegrenzte 2D-Schnittpläne, Kerf &amp; Board-Foot-Rechner inklusive.</string>
+    <string name="settings_manage_plan_cta">Tarif Verwalten &amp; Vergleichen</string>
+
+    <string name="settings_units_kerf_title">Einheiten, Sägeschnitt &amp; Besäumung</string>
+    <string name="settings_measurement_units">Maßeinheiten</string>
+    <string name="settings_saw_blade_kerf">Sägeblattbreite / Kerf (%1$s)</string>
+    <string name="settings_edge_trim_margin">Umlaufender Besäumrand</string>
+    <string name="settings_default_grain_lock">Standard-Maserungssperre</string>
+
+    <string name="settings_appearance_title">Erscheinungsbild</string>
+    <string name="settings_dynamic_color_title">Material You Dynamische Farben</string>
+    <string name="settings_dynamic_color_subtitle">Standardmäßig aus, um die Birkenholz- &amp; Blaupausen-Palette zu bewahren.</string>
+    <string name="settings_haptics_title">Haptisches Feedback</string>
+    <string name="settings_haptics_subtitle">Taktiler Impuls beim Auswählen von Teilen oder Abhaken von Schnitten.</string>
+
+    <string name="settings_data_privacy_title">Daten &amp; Datenschutz</string>
+    <string name="settings_export_json">Lokales Backup Exportieren (JSON)</string>
+    <string name="settings_import_json">Aus Lokalem Backup Wiederherstellen (JSON)</string>
+    <string name="settings_clear_cache">Export-Cache Leeren</string>
+    <string name="settings_privacy_policy">Datenschutzerklärung</string>
+    <string name="settings_terms_service">Nutzungsbedingungen</string>
+
+    <string name="settings_about_title">Über KerfCraft</string>
+    <string name="settings_rate_app">KerfCraft Bewerten</string>
+    <string name="settings_share_app">KerfCraft Teilen</string>
+    <string name="settings_share_text">Entdecke KerfCraft — Offline-2D-Zuschnittoptimierer &amp; Kerf-Rechner: https://github.com/maansinghsidhu/kerf-craft</string>
+    <string name="settings_send_feedback">Feedback Senden</string>
+    <string name="settings_open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_version_format">Version %1$s (%2$d) · %3$s</string>
+
+    <string name="settings_preview_controls_title">Vorschau-Steuerung</string>
+    <string name="cd_collapse_preview">Einklappen</string>
+    <string name="cd_expand_preview">Ausklappen</string>
+    <string name="settings_pro_tier_title">Pro Workshop Stufe</string>
+    <string name="settings_pro_tier_subtitle">Zwischen Gratis- und Pro Workshop-Funktionen wechseln.</string>
+
+    <string name="backup_too_large">Die Backup-Datei ist größer als 2 MB.</string>
+    <string name="backup_unable_open">Ausgewählte Datei konnte nicht geöffnet werden.</string>
+    <string name="backup_could_not_read">Backup-Datei konnte nicht gelesen werden.</string>
+
+    <string name="dialog_logout_title">Abmelden?</string>
+    <string name="dialog_logout_body">Ihre Projekte, Teile, Reste und Holzlisten bleiben sicher auf diesem Gerät. Cloud-Sync pausiert bis zur erneuten Anmeldung.</string>
+    <string name="dialog_logout_confirm">Abmelden</string>
+
+    <string name="dialog_delete_step1_title">Cloud-Konto Löschen?</string>
+    <string name="dialog_delete_step1_body">Dies löscht dauerhaft Ihr Cloud-Konto (%1$s) und alle synchronisierten Backups. Lokale Projekte bleiben erhalten.</string>
+    <string name="dialog_delete_keep">Konto Behalten</string>
+
+    <string name="dialog_delete_step2_title">Dauerhafte Löschung Bestätigen</string>
+    <string name="dialog_delete_step2_body">Nicht rückgängig machbar. Geben Sie unten DELETE ein, um Cloud-Daten und Konto dauerhaft zu entfernen.</string>
+    <string name="dialog_delete_type_label">DELETE eingeben</string>
+    <string name="dialog_delete_forever">Endgültig Löschen</string>
+
+    <string name="dialog_reauth_title">Identität Bestätigen</string>
+    <string name="dialog_reauth_password_body">Geben Sie zur Sicherheit das Passwort für %1$s ein, bevor Sie Ihre Cloud-Daten löschen.</string>
+    <string name="dialog_reauth_google_body">Bestätigen Sie zur Sicherheit erneut mit Google (%1$s), bevor Sie Ihre Cloud-Daten löschen.</string>
+    <string name="dialog_reauth_password_label">Konto-Passwort</string>
+    <string name="dialog_reauth_verify_delete">Prüfen &amp; Löschen</string>
+    <string name="dialog_reauth_continue_google">Weiter mit Google</string>
+
+    <string name="dialog_clear_cache_title">Export-Cache Leeren?</string>
+    <string name="dialog_clear_cache_body">Entfernt temporäre PDF-, PNG-, CSV-, TXT- und Backup-Dateien aus dem App-Cache. Gespeicherte Projekte bleiben unberührt.</string>
+    <string name="dialog_clear_cache_confirm">Cache Leeren</string>
+
+    <string name="legal_privacy_h1">Offline-First-Architektur</string>
+    <string name="legal_privacy_b1">KerfCraft speichert Zuschnittlisten, Vorlagen, Reste und Holzlisten lokal in einer Room-Datenbank. Kein Konto und kein Internet erforderlich.</string>
+    <string name="legal_privacy_h2">Keine Werbung &amp; Keine Tracker</string>
+    <string name="legal_privacy_b2_foss">KerfCraft enthält keine Werbenetzwerke, Telemetrie oder Tracking. Diese FOSS-Version enthält keinen Google Play-/Firebase-Code und keine Internet-Berechtigung.</string>
+    <string name="legal_privacy_b2_play">KerfCraft enthält keine Werbenetzwerke, Telemetrie oder Tracking. Optionale Cloud-Funktionen sind strikt getrennt.</string>
+    <string name="legal_privacy_h3">Optionale Cloud &amp; KI (Play)</string>
+    <string name="legal_privacy_b3">Bei Anmeldung in der Google Play-Version werden Backups isoliert unter Ihrer Benutzer-ID gespeichert. Beim Aufruf des KI-Beraters werden aktive Schnittmaße an Gemini via Firebase AI Logic gesendet.</string>
+    <string name="legal_privacy_h4">Ihre Rechte &amp; Kontolöschung</string>
+    <string name="legal_privacy_b4">Exportieren Sie jederzeit ein JSON-Backup. Play-Nutzer können ihr Konto direkt unter Einstellungen -&gt; Konto &amp; Cloud-Sync -&gt; Konto Löschen entfernen.</string>
+
+    <string name="legal_terms_h1">1. Hinweis für Werkstatt-Werkzeuge</string>
+    <string name="legal_terms_b1">KerfCraft berechnet 2D-Pläne, Kerf, Schnittfolgen und Holzvolumen zur Planung. Prüfen Sie vor dem Sägen stets reale Maße, Blattstärke und Sicherheit.</string>
+    <string name="legal_terms_h2">2. Optionale Konten &amp; Tarife</string>
+    <string name="legal_terms_b2">Basisoptimierung, Rechner und TXT/CSV/JSON-Exporte bleiben kostenlos und offline. Pro-Abos werden über Google Play verwaltet und sind jederzeit kündbar.</string>
+    <string name="legal_terms_h3">3. Open-Source-Lizenz</string>
+    <string name="legal_terms_b3">Der Quellcode von KerfCraft steht unter der Apache License 2.0.</string>
+
+    <string name="legal_licenses_h1">KerfCraft Anwendung</string>
+    <string name="legal_licenses_b1">Apache License 2.0 — Copyright (c) App Factory.</string>
+    <string name="legal_licenses_h2">Jetpack &amp; Kotlin Bibliotheken</string>
+    <string name="legal_licenses_b2">Kotlin Standard Library, Coroutines, Serialization, AndroidX Core, Lifecycle, Room, DataStore, Navigation Compose, Material 3 und Jetpack Glance — Apache License 2.0.</string>
+    <string name="legal_licenses_h3">Enthaltene Schriftarten</string>
+    <string name="legal_licenses_b3">Space Grotesk, Plus Jakarta Sans und JetBrains Mono — SIL Open Font License (OFL 1.1).</string>
+
+    <string name="auth_topbar_title">Werkstatt Cloud-Sync</string>
+    <string name="cd_auth_back">Zurück zur App</string>
+    <string name="auth_not_now">Nicht Jetzt</string>
+    <string name="auth_hero_title">Schnittlisten Sichern</string>
+    <string name="auth_hero_subtitle">Projekte, Reste und Holzlisten geräteübergreifend syncen. Optional — funktioniert offline.</string>
+    <string name="auth_hero_badge">OPTIONALER SYNC</string>
+    <string name="auth_offline_preview_notice">Offline-Vorschausitzung — Konto und Sync lokal testen.</string>
+    <string name="auth_continue_google">Weiter mit Google</string>
+    <string name="auth_or_email">oder mit E-Mail</string>
+    <string name="auth_sign_in">Anmelden</string>
+    <string name="auth_create_account">Konto Erstellen</string>
+    <string name="auth_workshop_name">Werkstattname</string>
+    <string name="auth_workshop_name_placeholder">Max Schreiner</string>
+    <string name="auth_email_label">E-Mail-Adresse</string>
+    <string name="auth_email_placeholder">sie@werkstatt.de</string>
+    <string name="auth_password_label">Passwort</string>
+    <string name="cd_hide_password">Passwort verbergen</string>
+    <string name="cd_show_password">Passwort anzeigen</string>
+    <string name="auth_confirm_password_label">Passwort Bestätigen</string>
+    <string name="auth_forgot_password">Passwort Vergessen?</string>
+    <string name="auth_continue_offline">Ohne Konto Fortfahren (Offline)</string>
+    <string name="auth_err_invalid_email">Gültige E-Mail-Adresse eingeben.</string>
+    <string name="auth_err_short_password">Passwort muss mindestens 6 Zeichen lang sein.</string>
+    <string name="auth_err_password_mismatch">Passwörter stimmen nicht überein.</string>
+    <string name="auth_reset_title">Passwort Zurücksetzen</string>
+    <string name="auth_reset_body">Geben Sie Ihre Konto-E-Mail ein, um einen Link zum Zurücksetzen zu erhalten.</string>
+    <string name="auth_reset_send">Link Senden</string>
+
+    <string name="sub_topbar_title">KerfCraft Tarife</string>
+    <string name="cd_sub_back">Zurück zu Einstellungen</string>
+    <string name="sub_hero_title_pro">Pro Workshop Aktiv</string>
+    <string name="sub_hero_title_free">KerfCraft Pro Workshop</string>
+    <string name="sub_hero_subtitle">Platten sparen durch Restenutzung, interaktive Schnittfolgen und PDF-Baupläne.</string>
+    <string name="sub_badge_pro_active">PRO AKTIV</string>
+    <string name="sub_badge_free_plan">GRATIS-TARIF</string>
+    <string name="sub_choose_plan">Tarif Wählen</string>
+
+    <string name="plan_monthly_title">Monatlich</string>
+    <string name="plan_monthly_price">$2.99 / Mon.</string>
+    <string name="plan_monthly_note">Flexibler Werkstattzugang, jederzeit kündbar</string>
+    <string name="plan_yearly_title">Jährlich</string>
+    <string name="plan_yearly_price">$19.99 / Jahr</string>
+    <string name="plan_yearly_badge" formatted="false">44% SPAREN</string>
+    <string name="plan_yearly_note">Bestes Preis-Leistungs-Verhältnis für Tischler</string>
+    <string name="plan_lifetime_title">Lebenslang</string>
+    <string name="plan_lifetime_price">$39.99 einmalig</string>
+    <string name="plan_lifetime_badge">FÜR IMMER</string>
+    <string name="plan_lifetime_note">Einmalkauf, keine laufenden Gebühren</string>
+
+    <string name="sub_cta_foss">Pro Workshop Aktivieren</string>
+    <string name="sub_cta_billing_live">Weiter mit %1$s (%2$s)</string>
+    <string name="sub_cta_preview">Pro Workshop Freischalten (%1$s)</string>
+    <string name="sub_note_foss">FOSS-Version bietet vollen Offline-Zugriff auf alle Pro Workshop-Werkzeuge.</string>
+    <string name="sub_note_preview">Store-Checkout folgt bald — alle Pro-Funktionen jetzt kostenlos testen.</string>
+    <string name="sub_return_free">Zurück zum Gratis-Tarif</string>
+    <string name="sub_restore_purchases">Käufe Wiederherstellen</string>
+    <string name="sub_manage_plan">Abo Verwalten</string>
+
+    <string name="sub_compare_title">Gratis vs Pro Workshop</string>
+    <string name="sub_compare_col_free">Gratis</string>
+    <string name="sub_compare_col_pro">Pro</string>
+    <string name="sub_feat_cutmap">2D-Schnittplan &amp; Säge-Kerf</string>
+    <string name="sub_feat_calculators">Board-Foot &amp; 1/16\"-Rechner</string>
+    <string name="sub_feat_exports">TXT-, CSV- &amp; JSON-Backup</string>
+    <string name="sub_feat_offcuts">Reststücke Zuerst Packen</string>
+    <string name="sub_feat_sequence">Schnittfolge Abhaken</string>
+    <string name="sub_feat_cost">Kanten- &amp; Beschlagkosten</string>
+    <string name="sub_feat_pdf">Bauplan PDF &amp; PNG Export</string>
+    <string name="sub_feat_advisor">KI-Zuschnitt- &amp; Verbindungsberater</string>
+    <string name="sub_val_unlimited">Unbegrenzt</string>
+    <string name="sub_val_included">Enthalten</string>
+    <string name="sub_val_preview">Vorschau</string>
+    <string name="sub_val_interactive">Interaktiv</string>
+
+    <string name="msg_saved_offcut">Reststück \"%1$s\" gespeichert</string>
+    <string name="msg_banked_drop">Reststück im Werkstattbestand gesichert</string>
+    <string name="msg_added_lumber">%1$s zur Holzliste hinzugefügt</string>
+    <string name="msg_untitled_project">Unbenanntes Projekt</string>
+    <string name="msg_created_project">Projekt \"%1$s\" erstellt</string>
+    <string name="msg_pro_active">KerfCraft Pro Workshop aktiv</string>
+    <string name="msg_switched_free">Zum Gratis-Tarif gewechselt</string>
+    <string name="msg_plan_restored">Pro Workshop-Tarif wiederhergestellt.</string>
+    <string name="msg_offline_free_active">Offline Gratis-Tarif aktiv.</string>
+    <string name="msg_no_active_purchase">Kein aktiver Kauf gefunden — Gratis-Tarif aktiv.</string>
+    <string name="msg_upgrade_for_advisor">Für den KI-Berater zu Pro Workshop wechseln</string>
+    <string name="msg_backup_share_title">KerfCraft Backup</string>
+    <string name="msg_exported_backup">Lokales Backup exportiert (%1$d Projekte)</string>
+    <string name="msg_restored_backup">%1$d Projekt(e) wiederhergestellt</string>
+    <string name="msg_backup_empty">Backup-Datei enthielt keine Projekte</string>
+    <string name="msg_cleared_cache">%1$d Cache-Datei(en) gelöscht</string>
+    <string name="msg_file_action_failed">Aktion fehlgeschlagen. Dateiformat und Speicher prüfen.</string>
+    <string name="msg_signed_in_as">Angemeldet als %1$s</string>
+    <string name="msg_sign_in_cancelled">Anmeldung abgebrochen oder nicht verfügbar.</string>
+    <string name="msg_password_reset_sent">Anweisungen zum Zurücksetzen gesendet, falls Konto existiert.</string>
+    <string name="msg_password_reset_failed">Passwort-Reset-E-Mail konnte nicht gesendet werden.</string>
+    <string name="msg_signed_out">Abgemeldet. Lokale Projekte bleiben sicher auf dem Gerät.</string>
+    <string name="msg_cloud_synced">Werkstatt-Backup in Cloud synchronisiert.</string>
+    <string name="msg_cloud_sync_unavailable">Cloud-Sync nicht verfügbar.</string>
+    <string name="msg_cloud_restored">%1$d Projekt(e) aus der Cloud wiederhergestellt.</string>
+    <string name="msg_cloud_no_backup">Noch kein Cloud-Backup vorhanden.</string>
+    <string name="msg_cloud_restore_failed">Cloud-Backup konnte nicht wiederhergestellt werden.</string>
+    <string name="msg_account_deleted">Konto und Cloud-Backups dauerhaft gelöscht.</string>
+    <string name="msg_share_txt_title">Zuschnittliste Teilen (TXT)</string>
+    <string name="msg_share_csv_title">Zuschnittliste Teilen (CSV)</string>
+    <string name="msg_share_pdf_title">Bauplan PDF Teilen</string>
+    <string name="msg_share_png_title">Platte PNG Teilen</string>
+    <string name="msg_exported_file">%1$s exportiert</string>
+    <string name="msg_pdf_requires_pro">PDF-Export erfordert Pro Workshop</string>
+    <string name="msg_pdf_needs_part">Mindestens ein Teil vor dem PDF-Export hinzufügen</string>
+    <string name="msg_png_requires_pro">High-Res PNG-Export erfordert Pro Workshop</string>
+</resources>

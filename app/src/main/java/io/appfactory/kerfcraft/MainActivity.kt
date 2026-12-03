@@ -1,5 +1,6 @@
 package io.appfactory.kerfcraft
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.appfactory.kerfcraft.platform.AppLocaleManager
 import io.appfactory.kerfcraft.ui.AppRoot
 import io.appfactory.kerfcraft.ui.KerfDestination
 import io.appfactory.kerfcraft.ui.LumberSubTab
@@ -25,6 +27,10 @@ class MainActivity : ComponentActivity() {
 
     private var launchRoute by mutableStateOf(LaunchRoute())
     private var launchEventId by mutableIntStateOf(0)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
