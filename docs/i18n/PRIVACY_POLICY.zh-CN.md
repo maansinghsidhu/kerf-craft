@@ -21,6 +21,7 @@ KerfCraft 不包含**任何广告 SDK**、**任何行为分析**，也不包含*
 - 随时在 **设置** 中导出或恢复便携 JSON 备份。
 - 一键清除缓存中的临时 PDF、PNG、CSV 和 TXT 导出文件。
 - 在 **设置 → 账号与云同步 → 删除账号** 中永久删除云端备份与认证账号。
+- 在线隐私政策与账号注销入口：[Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. 工坊工具免责声明
 KerfCraft 计算的二维排料、锯缝余量、开料顺序和板英尺估算仅供规划参考。实际锯切前请务必核对卷尺测量值、锯片厚度并做好安全防护。

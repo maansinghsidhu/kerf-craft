@@ -21,6 +21,7 @@ Você tem controle total a qualquer momento:
 - Exporte ou restaure um backup JSON portátil em **Ajustes**.
 - Limpe arquivos temporários PDF, PNG, CSV e TXT do cache com um toque.
 - Exclua permanentemente sua conta e dados em nuvem em **Ajustes → Conta e Sincronização → Excluir Conta**.
+- Portais on-line de privacidade e exclusão de conta: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Aviso de Instrumento de Oficina
 O KerfCraft calcula planos 2D, folgas de kerf, sequências de corte e pés-tábua para planejamento. Sempre confira as medidas reais na trena, a espessura da lâmina e a segurança antes de cortar.

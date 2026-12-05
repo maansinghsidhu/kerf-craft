@@ -141,10 +141,10 @@ class CutListExporter {
         plan: CutPlanResult,
         unitSystem: UnitSystem,
     ): File = withContext(Dispatchers.IO) {
+        require(plan.sheets.isNotEmpty()) { "Cut plan has no sheets to export." }
         val pdf = PdfDocument()
         try {
-            val sheetsToDraw = plan.sheets.ifEmpty { return@withContext File(exportsDir(context), "empty.pdf") }
-            sheetsToDraw.forEachIndexed { idx, sheet ->
+            plan.sheets.forEachIndexed { idx, sheet ->
                 val pageInfo = PdfDocument.PageInfo.Builder(842, 595, idx + 1).create()
                 val page = pdf.startPage(pageInfo)
                 drawBlueprintPage(page.canvas, BlueprintPageSpec(842f, 595f, project, sheet, unitSystem))
@@ -159,15 +159,17 @@ class CutListExporter {
     }
 
     fun shareFile(context: Context, file: File, mimeType: String, title: String) {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = mimeType
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, title)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        runCatching {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            val intent =
+                Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, title)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     private fun drawBlueprintPage(canvas: Canvas, spec: BlueprintPageSpec) {
@@ -338,10 +340,14 @@ suspend fun CutListExporter.clearExportCache(@Suppress("UNUSED_RECEIVER") contex
         deleted
     }
 
+private const val MAX_FILENAME_SLUG_CHARS = 64
+
 private fun slugifyFileName(name: String): String = name
     .lowercase(Locale.US)
     .replace(Regex("[^a-z0-9]+"), "_")
     .trim('_')
+    .take(MAX_FILENAME_SLUG_CHARS)
+    .trimEnd('_')
     .ifBlank { "kerfcraft" }
 
 private fun escapeCsvField(value: String): String =

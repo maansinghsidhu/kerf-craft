@@ -122,7 +122,7 @@ class GuillotineCutOptimizer {
                         widthMm = offcut.widthMm,
                         isOffcutStock = true,
                         trimMm = 0.0,
-                        sheetCost = offcut.estimatedValue,
+                        sheetCost = offcut.estimatedValue.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0,
                     ),
                 )
             val fit = findBestFit(candidateSheet.freeRects, instance.part)
@@ -143,6 +143,14 @@ class GuillotineCutOptimizer {
         instance: PartInstance,
         kerf: Double,
     ): Boolean {
+        if (!project.stockLengthMm.isFinite() ||
+            !project.stockWidthMm.isFinite() ||
+            project.stockLengthMm <= 0.0 ||
+            project.stockWidthMm <= 0.0
+        ) {
+            return false
+        }
+        val safeSheetCost = project.sheetCost.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
         val sheet =
             WorkingSheet(
                 sheetIndex = sheets.size + 1,
@@ -153,7 +161,7 @@ class GuillotineCutOptimizer {
                     widthMm = project.stockWidthMm,
                     isOffcutStock = false,
                     trimMm = trim,
-                    sheetCost = project.sheetCost,
+                    sheetCost = safeSheetCost,
                 ),
             )
         val fit = findBestFit(sheet.freeRects, instance.part) ?: return false
@@ -353,12 +361,22 @@ class GuillotineCutOptimizer {
         val wastePct = (100.0 - yieldPct).coerceIn(0.0, 100.0)
         val totalLinearCut = layouts.sumOf { it.linearCutLengthMm }
         val totalEdgeBandingMm =
-            allParts.sumOf { part ->
-                part.edgeBanding.linearLengthMm(part.lengthMm, part.widthMm) * part.quantity
-            }
-        val sheetCost = layouts.sumOf { it.sheetCost }
-        val edgeBandingCost = (totalEdgeBandingMm / 1000.0) * project.edgeBandingCostPerMeter
-        val hardwareCost = project.hardwareCost.coerceAtLeast(0.0)
+            allParts
+                .filter {
+                    it.lengthMm.isFinite() &&
+                        it.widthMm.isFinite() &&
+                        it.lengthMm > 0.0 &&
+                        it.widthMm > 0.0 &&
+                        it.quantity > 0
+                }
+                .sumOf { part ->
+                    val safeQty = part.quantity.coerceAtMost(MAX_ITEM_QUANTITY)
+                    part.edgeBanding.linearLengthMm(part.lengthMm, part.widthMm) * safeQty
+                }
+        val sheetCost = layouts.sumOf { it.sheetCost.takeIf { c -> c.isFinite() }?.coerceAtLeast(0.0) ?: 0.0 }
+        val bandingRate = project.edgeBandingCostPerMeter.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
+        val edgeBandingCost = (totalEdgeBandingMm / 1000.0) * bandingRate
+        val hardwareCost = project.hardwareCost.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
 
         return CutPlanResult(
             sheets = layouts,
@@ -378,6 +396,7 @@ class GuillotineCutOptimizer {
 
     companion object {
         const val MIN_REUSABLE_OFFCUT_MM = 150.0
+        const val MAX_ITEM_QUANTITY = 500
     }
 }
 
@@ -389,7 +408,10 @@ private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
             it.widthMm > 0.0 &&
             it.quantity > 0
     }
-    .flatMap { part -> (1..part.quantity).map { idx -> PartInstance(part, idx) } }
+    .flatMap { part ->
+        val safeQty = part.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
+        (1..safeQty).map { idx -> PartInstance(part, idx) }
+    }
     .sortedWith(
         compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
             .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
@@ -397,8 +419,17 @@ private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
     )
 
 private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> = offcuts
-    .filter { it.lengthMm > 0.0 && it.widthMm > 0.0 && it.quantity > 0 }
-    .flatMap { item -> List(item.quantity) { item.copy(quantity = 1) } }
+    .filter {
+        it.lengthMm.isFinite() &&
+            it.widthMm.isFinite() &&
+            it.lengthMm > 0.0 &&
+            it.widthMm > 0.0 &&
+            it.quantity > 0
+    }
+    .flatMap { item ->
+        val safeQty = item.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
+        List(safeQty) { item.copy(quantity = 1) }
+    }
     .sortedBy { it.lengthMm * it.widthMm }
     .toMutableList()
 

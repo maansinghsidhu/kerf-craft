@@ -3,12 +3,12 @@ package io.appfactory.kerfcraft.domain.engine
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.roundToInt
+import kotlin.math.round
 
 private const val FRACTION_DENOMINATOR = 16
 private const val MM_PER_FOOT = 304.8
 private const val MM_PER_METER = 1000.0
+private const val MAX_KERF_MM = 100.0
 
 /**
  * Pure-Kotlin woodworking dimension parser and formatter supporting:
@@ -17,6 +17,8 @@ private const val MM_PER_METER = 1000.0
  */
 object DimensionFormatter {
     const val MM_PER_INCH = 25.4
+    const val MAX_MM = 1_000_000.0
+    private const val MAX_INCHES = MAX_MM / MM_PER_INCH
 
     fun parseToMm(raw: String, unitSystem: UnitSystem): Double? {
         val cleaned =
@@ -28,7 +30,7 @@ object DimensionFormatter {
         if (cleaned.isEmpty()) return null
 
         val lower = cleaned.lowercase(Locale.US)
-        return when {
+        val parsedMm = when {
             lower.endsWith("mm") -> parsePositiveNumber(lower.removeSuffix("mm").trim())
             lower.endsWith("cm") -> parsePositiveNumber(lower.removeSuffix("cm").trim())?.times(10.0)
             lower.endsWith("m") && !lower.endsWith("mm") ->
@@ -37,10 +39,14 @@ object DimensionFormatter {
             unitSystem == UnitSystem.METRIC -> parsePositiveNumber(cleaned)
             else -> parseInchesValue(cleaned)?.times(MM_PER_INCH)
         }
+        return parsedMm?.takeIf { it.isFinite() && it >= 0.0 && it <= MAX_MM }
     }
 
     fun formatDimension(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
-        UnitSystem.IMPERIAL -> formatInchesFraction(mm / MM_PER_INCH)
+        UnitSystem.IMPERIAL -> {
+            val safeMm = if (mm.isFinite()) mm.coerceIn(0.0, MAX_MM) else 0.0
+            formatInchesFraction(safeMm / MM_PER_INCH)
+        }
         UnitSystem.METRIC -> formatMillimeters(mm)
     }
 
@@ -48,19 +54,23 @@ object DimensionFormatter {
         "${formatDimension(lengthMm, unitSystem)} × ${formatDimension(widthMm, unitSystem)}"
 
     fun formatMillimeters(mm: Double): String {
-        val rounded = (mm * 10.0).roundToInt() / 10.0
-        return if (abs(rounded - rounded.roundToInt()) < 0.05) {
-            "${rounded.roundToInt()} mm"
+        if (!mm.isFinite()) return "0 mm"
+        val clamped = mm.coerceIn(-MAX_MM, MAX_MM)
+        val rounded = round(clamped * 10.0) / 10.0
+        val wholeRounded = round(rounded)
+        return if (abs(rounded - wholeRounded) < 0.05) {
+            "${wholeRounded.toLong()} mm"
         } else {
             String.format(Locale.US, "%.1f mm", rounded)
         }
     }
 
     fun formatInchesFraction(inches: Double): String {
-        val clamped = inches.coerceAtLeast(0.0)
-        val totalSixteenths = (clamped * FRACTION_DENOMINATOR).roundToInt()
+        if (!inches.isFinite()) return "0\""
+        val clamped = inches.coerceIn(0.0, MAX_INCHES)
+        val totalSixteenths = round(clamped * FRACTION_DENOMINATOR).toLong()
         val whole = totalSixteenths / FRACTION_DENOMINATOR
-        val rem = totalSixteenths % FRACTION_DENOMINATOR
+        val rem = (totalSixteenths % FRACTION_DENOMINATOR).toInt()
         if (rem == 0) return "$whole\""
         val divisor = gcdInt(rem, FRACTION_DENOMINATOR)
         val num = rem / divisor
@@ -68,50 +78,69 @@ object DimensionFormatter {
         return if (whole == 0) "$num/$den\"" else "$whole $num/$den\""
     }
 
-    fun formatLinearLength(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
-        UnitSystem.IMPERIAL -> String.format(Locale.US, "%.1f ft", mm / MM_PER_FOOT)
-        UnitSystem.METRIC -> String.format(Locale.US, "%.2f m", mm / MM_PER_METER)
-    }
-
-    fun formatKerf(kerfMm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
-        UnitSystem.IMPERIAL -> {
-            val inches = kerfMm / MM_PER_INCH
-            val thirtySeconds = (inches * 32.0).roundToInt()
-            if (thirtySeconds == 0) {
-                "0\""
-            } else {
-                val divisor = gcdInt(thirtySeconds, 32)
-                "${thirtySeconds / divisor}/${32 / divisor}\""
-            }
+    fun formatLinearLength(mm: Double, unitSystem: UnitSystem): String {
+        val safeMm = if (mm.isFinite()) mm.coerceIn(0.0, MAX_MM * 100.0) else 0.0
+        return when (unitSystem) {
+            UnitSystem.IMPERIAL -> String.format(Locale.US, "%.1f ft", safeMm / MM_PER_FOOT)
+            UnitSystem.METRIC -> String.format(Locale.US, "%.2f m", safeMm / MM_PER_METER)
         }
-        UnitSystem.METRIC -> String.format(Locale.US, "%.1f mm", kerfMm)
     }
 
-    fun formatCurrency(amount: Double): String = String.format(Locale.US, "$%.2f", amount.coerceAtLeast(0.0))
+    fun formatKerf(kerfMm: Double, unitSystem: UnitSystem): String {
+        val safeKerf = if (kerfMm.isFinite()) kerfMm.coerceIn(0.0, MAX_KERF_MM) else 0.0
+        return when (unitSystem) {
+            UnitSystem.IMPERIAL -> {
+                val inches = safeKerf / MM_PER_INCH
+                val thirtySeconds = round(inches * 32.0).toInt()
+                if (thirtySeconds == 0) {
+                    "0\""
+                } else {
+                    val divisor = gcdInt(thirtySeconds, 32)
+                    "${thirtySeconds / divisor}/${32 / divisor}\""
+                }
+            }
+            UnitSystem.METRIC -> String.format(Locale.US, "%.1f mm", safeKerf)
+        }
+    }
+
+    fun formatCurrency(amount: Double): String {
+        val safeAmount = if (amount.isFinite()) amount.coerceAtLeast(0.0) else 0.0
+        return String.format(Locale.US, "$%.2f", safeAmount)
+    }
 
     fun snapMmToSixteenthInch(mm: Double): Double {
-        val inches = mm / MM_PER_INCH
-        val snappedInches = (inches * FRACTION_DENOMINATOR).roundToInt() / FRACTION_DENOMINATOR.toDouble()
+        if (!mm.isFinite()) return 0.0
+        val safeMm = mm.coerceIn(0.0, MAX_MM)
+        val inches = safeMm / MM_PER_INCH
+        val snappedInches = round(inches * FRACTION_DENOMINATOR) / FRACTION_DENOMINATOR.toDouble()
         return snappedInches * MM_PER_INCH
     }
 
     fun splitImperialSixteenths(mm: Double): Triple<Int, Int, Int> {
-        val inches = (mm / MM_PER_INCH).coerceAtLeast(0.0)
-        val total = (inches * FRACTION_DENOMINATOR).roundToInt()
-        val whole = floor(total / FRACTION_DENOMINATOR.toDouble()).toInt()
-        val rem = total % FRACTION_DENOMINATOR
+        if (!mm.isFinite()) return Triple(0, 0, 1)
+        val safeMm = mm.coerceIn(0.0, MAX_MM)
+        val inches = safeMm / MM_PER_INCH
+        val total = round(inches * FRACTION_DENOMINATOR).toLong()
+        val whole = (total / FRACTION_DENOMINATOR).toInt()
+        val rem = (total % FRACTION_DENOMINATOR).toInt()
         if (rem == 0) return Triple(whole, 0, 1)
         val g = gcdInt(rem, FRACTION_DENOMINATOR)
         return Triple(whole, rem / g, FRACTION_DENOMINATOR / g)
     }
 }
 
-fun formatDecimalInches(mm: Double): String = String.format(Locale.US, "%.3f\"", mm / DimensionFormatter.MM_PER_INCH)
+fun formatDecimalInches(mm: Double): String {
+    val safeMm = if (mm.isFinite()) mm.coerceIn(0.0, DimensionFormatter.MAX_MM) else 0.0
+    return String.format(Locale.US, "%.3f\"", safeMm / DimensionFormatter.MM_PER_INCH)
+}
 
-fun formatDimensionInputSeed(mm: Double, unitSystem: UnitSystem): String = when (unitSystem) {
-    UnitSystem.IMPERIAL ->
-        DimensionFormatter.formatInchesFraction(mm / DimensionFormatter.MM_PER_INCH).removeSuffix("\"")
-    UnitSystem.METRIC -> "${mm.roundToInt()}"
+fun formatDimensionInputSeed(mm: Double, unitSystem: UnitSystem): String {
+    val safeMm = if (mm.isFinite()) mm.coerceIn(0.0, DimensionFormatter.MAX_MM) else 0.0
+    return when (unitSystem) {
+        UnitSystem.IMPERIAL ->
+            DimensionFormatter.formatInchesFraction(safeMm / DimensionFormatter.MM_PER_INCH).removeSuffix("\"")
+        UnitSystem.METRIC -> "${round(safeMm).toLong()}"
+    }
 }
 
 private fun parseInchesValue(raw: String): Double? {

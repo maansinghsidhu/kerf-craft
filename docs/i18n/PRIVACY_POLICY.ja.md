@@ -21,6 +21,7 @@ F-Droid、IzzyOnDroid、GitHub Releases で配布される `foss` ビルドは�
 - **設定** から全プロジェクトの JSON バックアップを出力・復元できます。
 - 一時的な PDF / PNG / CSV / TXT キャッシュをワンタップで削除できます。
 - **設定 → アカウント＆クラウド同期 → アカウント削除** からクラウドデータとアカウントを完全削除できます。
+- オンラインのプライバシーおよびアカウント削除ポータル: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. 木工ツールに関する免責事項
 KerfCraft は計画作成のために 2D 配置・カーフ余白・切断手順・材積を算出します。実際の切断前には必ず実寸測定、鋸刃の厚み、安全装置を確認してください。

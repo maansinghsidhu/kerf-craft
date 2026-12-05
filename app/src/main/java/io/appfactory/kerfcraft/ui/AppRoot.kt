@@ -232,7 +232,7 @@ private fun AppDestinationHost(
     onAction: (WorkshopAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val appContext = LocalContext.current.applicationContext
     when (destination) {
         KerfDestination.CUT_MAP ->
             CutMapScreen(
@@ -242,15 +242,16 @@ private fun AppDestinationHost(
                 onSelectProject = { onAction(WorkshopAction.SelectProject(it)) },
                 onCreateProject = { name, preset -> onAction(WorkshopAction.CreateProject(name, preset)) },
                 onApplyPreset = { onAction(WorkshopAction.ApplyStockPreset(it)) },
+                onSetEditingPartId = { onAction(WorkshopAction.SetEditingPartId(it)) },
                 onSavePart = { onAction(WorkshopAction.SavePart(it)) },
                 onDeletePart = { onAction(WorkshopAction.DeletePart(it)) },
                 onSelectSheet = { onAction(WorkshopAction.SelectSheet(it)) },
                 onSelectPlacedPart = { onAction(WorkshopAction.SelectPlacedPart(it)) },
                 onDismissOnboarding = { onAction(WorkshopAction.DismissOnboarding) },
-                onExportText = { onAction(WorkshopAction.ExportText(context)) },
-                onExportCsv = { onAction(WorkshopAction.ExportCsv(context)) },
-                onExportPdf = { onAction(WorkshopAction.ExportPdf(context)) },
-                onExportPng = { onAction(WorkshopAction.ExportPng(context)) },
+                onExportText = { onAction(WorkshopAction.ExportText(appContext)) },
+                onExportCsv = { onAction(WorkshopAction.ExportCsv(appContext)) },
+                onExportPdf = { onAction(WorkshopAction.ExportPdf(appContext)) },
+                onExportPng = { onAction(WorkshopAction.ExportPng(appContext)) },
                 modifier = modifier,
             )
         KerfDestination.LUMBER ->

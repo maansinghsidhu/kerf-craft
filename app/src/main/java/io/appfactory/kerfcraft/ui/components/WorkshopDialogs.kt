@@ -100,19 +100,20 @@ fun PartEditorDialog(
     nextColorIndex: Int,
     onDismiss: () -> Unit,
     onSave: (CutPart) -> Unit,
+    partKey: Long? = initialPart?.id,
 ) {
     val context = LocalContext.current
     val seed = initialDraft(initialPart, unitSystem, defaultGrainLock)
-    var label by rememberSaveable(initialPart?.id) { mutableStateOf(seed.label) }
-    var lengthText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.lengthText) }
-    var widthText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.widthText) }
-    var qtyText by rememberSaveable(initialPart?.id) { mutableStateOf(seed.qtyText) }
-    var grain by rememberSaveable(initialPart?.id) { mutableStateOf(seed.grain) }
-    var bandTop by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.top) }
-    var bandBottom by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.bottom) }
-    var bandLeft by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.left) }
-    var bandRight by rememberSaveable(initialPart?.id) { mutableStateOf(seed.banding.right) }
-    var errorText by rememberSaveable(initialPart?.id) { mutableStateOf<String?>(null) }
+    var label by rememberSaveable(partKey) { mutableStateOf(seed.label) }
+    var lengthText by rememberSaveable(partKey) { mutableStateOf(seed.lengthText) }
+    var widthText by rememberSaveable(partKey) { mutableStateOf(seed.widthText) }
+    var qtyText by rememberSaveable(partKey) { mutableStateOf(seed.qtyText) }
+    var grain by rememberSaveable(partKey) { mutableStateOf(seed.grain) }
+    var bandTop by rememberSaveable(partKey) { mutableStateOf(seed.banding.top) }
+    var bandBottom by rememberSaveable(partKey) { mutableStateOf(seed.banding.bottom) }
+    var bandLeft by rememberSaveable(partKey) { mutableStateOf(seed.banding.left) }
+    var bandRight by rememberSaveable(partKey) { mutableStateOf(seed.banding.right) }
+    var errorText by rememberSaveable(partKey) { mutableStateOf<String?>(null) }
 
     val draft =
         PartDraft(

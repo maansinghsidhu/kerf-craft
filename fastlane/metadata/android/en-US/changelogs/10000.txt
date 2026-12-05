@@ -1,5 +1,5 @@
 Initial release of KerfCraft v1.0.0!
-- 2D Guillotine & MaxRects cut optimizer with saw kerf and grain direction lock.
+- 2D Guillotine (Best Short Side Fit) cut optimizer with saw kerf and grain direction lock.
 - Interactive pan/zoom Sheet Cut-Map canvas with yield & waste %.
 - Imperial fractional inch and Metric mm unit parser.
 - Board-Foot lumber and sheet cost calculator.

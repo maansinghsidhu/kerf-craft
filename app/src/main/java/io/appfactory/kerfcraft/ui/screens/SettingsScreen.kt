@@ -3,7 +3,6 @@ package io.appfactory.kerfcraft.ui.screens
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -88,6 +87,7 @@ import io.appfactory.kerfcraft.ui.components.LanguageSectionCard
 import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
 import io.appfactory.kerfcraft.ui.components.LogoutConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.ReauthenticateForDeleteDialog
+import io.appfactory.kerfcraft.ui.components.openExternalUrl
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -96,7 +96,6 @@ import kotlin.math.abs
 
 private val KerfPresetsMm = listOf(1.5875, 2.38125, 3.175, 4.0)
 private val TrimPresetsMm = listOf(0.0, 6.35, 12.7)
-private const val MAX_IMPORT_BYTES = 2 * 1024 * 1024
 
 @Composable
 fun SettingsScreen(
@@ -114,7 +113,7 @@ fun SettingsScreen(
     var legalDoc by rememberSaveable { mutableStateOf<LegalDocumentType?>(null) }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) handleBackupImportUri(context, uri, onAction)
+        if (uri != null) onAction(WorkshopAction.ImportBackupUri(uri))
     }
 
     SettingsLazyList(
@@ -177,7 +176,7 @@ private fun SettingsLazyList(
                 onRestoreCloud = { onAction(WorkshopAction.RestoreFromCloud) },
                 onRequestLogout = onRequestLogout,
                 onRequestDelete = onRequestDelete,
-                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
+                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context.applicationContext)) },
                 onImportJson = onLaunchImport,
             )
         }
@@ -206,7 +205,7 @@ private fun SettingsLazyList(
         }
         item(key = "data_privacy_card") {
             DataPrivacyCard(
-                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context)) },
+                onExportJson = { onAction(WorkshopAction.ExportBackupJson(context.applicationContext)) },
                 onImportJson = onLaunchImport,
                 onClearCache = onRequestClearCache,
                 onOpenPrivacy = { onOpenLegal(LegalDocumentType.PRIVACY) },
@@ -226,30 +225,6 @@ private fun SettingsLazyList(
         }
         item(key = "settings_spacer") { Spacer(Modifier.height(16.dp)) }
     }
-}
-
-private fun handleBackupImportUri(context: Context, uri: Uri, onAction: (WorkshopAction) -> Unit) {
-    val result = runCatching {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { stream ->
-            val output = java.io.ByteArrayOutputStream()
-            val chunk = ByteArray(DEFAULT_BUFFER_SIZE)
-            var count = stream.read(chunk)
-            while (count != -1) {
-                if (output.size() + count > MAX_IMPORT_BYTES) {
-                    error(context.getString(R.string.backup_too_large))
-                }
-                output.write(chunk, 0, count)
-                count = stream.read(chunk)
-            }
-            output.toByteArray()
-        } ?: error(context.getString(R.string.backup_unable_open))
-        bytes.toString(Charsets.UTF_8)
-    }
-    result
-        .onSuccess { raw -> onAction(WorkshopAction.ImportBackupJson(raw)) }
-        .onFailure { err ->
-            onAction(WorkshopAction.ShowMessage(err.message ?: context.getString(R.string.backup_could_not_read)))
-        }
 }
 
 @Composable
@@ -311,7 +286,7 @@ private fun SettingsDialogsHost(
             onDismiss = onDismissClearCache,
             onConfirm = {
                 onDismissClearCache()
-                onAction(WorkshopAction.ClearExportCache(context))
+                onAction(WorkshopAction.ClearExportCache(context.applicationContext))
             },
         )
     }
@@ -386,6 +361,32 @@ private fun AccountOrOfflineCard(
                 onRequestLogout = onRequestLogout,
                 onRequestDelete = onRequestDelete,
             )
+        }
+        if (!DistributionInfo.IS_FOSS) {
+            AccountLegalLinks()
+        }
+    }
+}
+
+@Composable
+private fun AccountLegalLinks() {
+    val context = LocalContext.current
+    val privacyUrl = stringResource(R.string.url_privacy_policy)
+    val deletionUrl = stringResource(R.string.url_account_deletion)
+
+    HorizontalDivider()
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        TextButton(
+            onClick = { openExternalUrl(context, privacyUrl) },
+            modifier = Modifier.testTag("account_privacy_link_button"),
+        ) {
+            Text(stringResource(R.string.label_privacy_portal))
+        }
+        TextButton(
+            onClick = { openExternalUrl(context, deletionUrl) },
+            modifier = Modifier.testTag("account_delete_portal_link_button"),
+        ) {
+            Text(stringResource(R.string.label_account_deletion_portal))
         }
     }
 }
@@ -753,11 +754,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
                 } else {
                     "https://play.google.com/store/apps/details?id=${context.packageName}"
                 }
-                runCatching {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }
+                openExternalUrl(context, target)
             },
             testTag = "rate_app_row",
         )
@@ -782,16 +779,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
         SettingsActionRow(
             icon = Icons.Outlined.Feedback,
             label = stringResource(R.string.settings_send_feedback),
-            onClick = {
-                runCatching {
-                    context.startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/maansinghsidhu/kerf-craft/issues"),
-                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }
-            },
+            onClick = { openExternalUrl(context, "https://github.com/maansinghsidhu/kerf-craft/issues") },
             testTag = "feedback_row",
         )
         HorizontalDivider()

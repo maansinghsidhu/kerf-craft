@@ -21,6 +21,7 @@ Hai pieno controllo in ogni momento:
 - Esporta o ripristina un backup JSON da **Impostazioni**.
 - Svuota la cache temporanea di PDF, PNG, CSV e TXT con un tocco.
 - Elimina definitivamente account e backup cloud in **Impostazioni → Account e Sync Cloud → Elimina Account**.
+- Portali online per privacy ed eliminazione account: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Avviso Strumento di Falegnameria
 KerfCraft calcola schemi 2D, kerf, sequenze di taglio e piedi-tavola per pianificazione. Verifica sempre misure fisiche, spessore lama e sicurezza prima di tagliare.

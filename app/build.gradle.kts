@@ -24,11 +24,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
-        buildConfigField(
-            "String",
-            "GOOGLE_WEB_CLIENT_ID",
-            "\"${project.findProperty("GOOGLE_WEB_CLIENT_ID") ?: ""}\"",
-        )
     }
 
     // Reproducible F-Droid builds: omit encrypted Google dependency block
@@ -44,6 +39,11 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            buildConfigField(
+                "String",
+                "GOOGLE_WEB_CLIENT_ID",
+                "\"${project.findProperty("GOOGLE_WEB_CLIENT_ID") ?: ""}\"",
+            )
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",

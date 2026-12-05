@@ -74,4 +74,29 @@ class DimensionFormatterTest {
         assertEquals("1.00 m", DimensionFormatter.formatLinearLength(1000.0, UnitSystem.METRIC))
         assertEquals("2.45 m", DimensionFormatter.formatLinearLength(2450.0, UnitSystem.METRIC))
     }
+
+    @Test
+    fun parseToMm_rejectsOverflowAndNonFiniteInputs() {
+        assertNull(DimensionFormatter.parseToMm("1e308", UnitSystem.METRIC))
+        assertNull(DimensionFormatter.parseToMm("1e308", UnitSystem.IMPERIAL))
+        assertNull(DimensionFormatter.parseToMm("1e307 m", UnitSystem.METRIC))
+        assertNull(DimensionFormatter.parseToMm("1e307 cm", UnitSystem.METRIC))
+        assertNull(DimensionFormatter.parseToMm("1e307 in", UnitSystem.IMPERIAL))
+        assertNull(DimensionFormatter.parseToMm("999999999999", UnitSystem.METRIC))
+        assertNull(DimensionFormatter.parseToMm("NaN", UnitSystem.METRIC))
+        assertNull(DimensionFormatter.parseToMm("Infinity", UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun formatters_handleNonFiniteAndExtremeValuesSafely() {
+        assertEquals("0 mm", DimensionFormatter.formatMillimeters(Double.NaN))
+        assertEquals("0 mm", DimensionFormatter.formatMillimeters(Double.POSITIVE_INFINITY))
+        assertEquals("1000000 mm", DimensionFormatter.formatMillimeters(1e308))
+        assertEquals("0\"", DimensionFormatter.formatInchesFraction(Double.NaN))
+        assertEquals("0\"", DimensionFormatter.formatInchesFraction(Double.POSITIVE_INFINITY))
+        assertEquals(Triple(0, 0, 1), DimensionFormatter.splitImperialSixteenths(Double.NaN))
+        assertEquals("0\"", DimensionFormatter.formatKerf(Double.NaN, UnitSystem.IMPERIAL))
+        assertEquals("0.0 mm", DimensionFormatter.formatKerf(Double.POSITIVE_INFINITY, UnitSystem.METRIC))
+        assertEquals("100.0 mm", DimensionFormatter.formatKerf(1e308, UnitSystem.METRIC))
+    }
 }

@@ -21,6 +21,7 @@ You maintain full control over your data at all times:
 - Export or restore a portable JSON backup of all projects directly from **Settings**.
 - Clear temporary exported PDF, PNG, CSV, and TXT files from cache in one tap.
 - Permanently delete your cloud backup and authentication account directly inside **Settings → Account & Cloud Sync → Delete Account**.
+- Online privacy & account deletion portals: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Workshop Instrument Disclaimer
 KerfCraft computes 2D sheet layouts, kerf clearances, rip/crosscut sequences, and board-foot estimates for planning convenience. Always verify physical tape measurements, blade thickness, and safe saw setup before cutting timber or sheet goods.

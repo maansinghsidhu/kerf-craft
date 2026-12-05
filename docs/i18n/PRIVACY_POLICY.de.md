@@ -21,6 +21,7 @@ Sie behalten jederzeit volle Kontrolle:
 - JSON-Backups unter **Einstellungen** exportieren oder wiederherstellen.
 - Temporäre PDF-, PNG-, CSV- und TXT-Dateien mit einem Tipp leeren.
 - Cloud-Backup und Konto direkt unter **Einstellungen → Konto & Cloud-Sync → Konto Löschen** dauerhaft entfernen.
+- Online-Portale für Datenschutz & Kontolöschung: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Werkstatt-Hinweis
 KerfCraft berechnet 2D-Pläne, Kerf, Schnittfolgen und Holzvolumen zur Planung. Prüfen Sie vor dem Sägen stets reale Bandmaße, Blattstärke und Arbeitssicherheit.

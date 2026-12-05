@@ -1,5 +1,5 @@
 KerfCraft v1.0.0 ilk sürümü!
-- Testere kerf payı ve damar kilidiyle 2D Guillotine & MaxRects kesim optimizasyonu.
+- Testere kerf payı ve damar kilidiyle 2D Guillotine (Best Short Side Fit) kesim optimizasyonu.
 - Yakınlaştırma/kaydırma, verim % ve fire % özellikli etkileşimli kesim haritası.
 - Emperyal kesirli inç ve metrik mm birim ayrıştırıcı.
 - Board-Foot kereste ve levha maliyet hesaplayıcı.

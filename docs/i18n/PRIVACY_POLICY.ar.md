@@ -21,6 +21,7 @@
 - صدّر أو استعد نسخة JSON احتياطية من **الإعدادات**.
 - امسح ملفات PDF وPNG وCSV وTXT المؤقتة من الذاكرة بنقرة واحدة.
 - احذف نسختك السحابية وحسابك نهائياً من **الإعدادات ← الحساب والمزامنة السحابية ← حذف الحساب**.
+- البوابات الإلكترونية للخصوصية وحذف الحساب: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. إخلاء مسؤولية أداة الورشة
 يحسب KerfCraft المخططات ثنائية الأبعاد والخلوص وتسلسل القص وتقديرات القدم اللوحي لتسهيل التخطيط. تحقق دائماً من القياسات الفعلية وسُمك الشفرة وإعدادات السلامة قبل القص.

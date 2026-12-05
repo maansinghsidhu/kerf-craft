@@ -3,10 +3,12 @@ package io.appfactory.kerfcraft.data.preferences
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,7 +16,9 @@ import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 enum class ThemeMode(val label: String) {
     SYSTEM("System"),
@@ -44,7 +48,10 @@ data class WorkshopPreferences(
     val onboardingDismissed: Boolean = false,
 )
 
-private val Context.workshopPrefsDataStore by preferencesDataStore(name = "kerf_craft_prefs")
+private val Context.workshopPrefsDataStore by preferencesDataStore(
+    name = "kerf_craft_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 internal object WorkshopPrefKeys {
     val UNIT_SYSTEM = stringPreferencesKey("unit_system")
@@ -63,7 +70,10 @@ class WorkshopPreferencesRepository(internal val dataStore: DataStore<Preference
     constructor(context: Context) : this(context.workshopPrefsDataStore)
 
     val preferences: Flow<WorkshopPreferences> =
-        dataStore.data.map { prefs ->
+        dataStore.data
+            .catch { err ->
+                if (err is IOException) emit(emptyPreferences()) else throw err
+            }.map { prefs ->
             WorkshopPreferences(
                 unitSystem =
                 runCatching { UnitSystem.valueOf(prefs[WorkshopPrefKeys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }

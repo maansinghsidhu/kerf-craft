@@ -1,5 +1,5 @@
 Première version de KerfCraft v1.0.0 !
-- Optimiseur de coupe 2D Guillotine & MaxRects avec trait de scie et sens du fil.
+- Optimiseur de coupe 2D Guillotine (Best Short Side Fit) avec trait de scie et sens du fil.
 - Canevas interactif zoom/pan avec rendement et taux de chute %.
 - Analyseur pouces fractionnaires et millimètres métriques.
 - Calculateur de pied-planche et coût des panneaux.

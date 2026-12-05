@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
+import io.appfactory.kerfcraft.platform.DistributionInfo
 
 @Composable
 fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
@@ -48,14 +50,27 @@ fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 
 @Composable
 fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue: () -> Unit) {
+    val context = LocalContext.current
+    val deletionUrl = stringResource(R.string.url_account_deletion)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
-            Text(
-                text = stringResource(R.string.dialog_delete_step1_body, email),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.dialog_delete_step1_body, email),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (!DistributionInfo.IS_FOSS) {
+                    TextButton(
+                        onClick = { openExternalUrl(context, deletionUrl) },
+                        modifier = Modifier.testTag("delete_dialog_portal_link_button"),
+                    ) {
+                        Text(stringResource(R.string.label_account_deletion_portal))
+                    }
+                }
+            }
         },
         confirmButton = {
             TextButton(

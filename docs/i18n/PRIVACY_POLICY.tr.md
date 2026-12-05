@@ -21,6 +21,7 @@ Her zaman tam kontrole sahipsiniz:
 - **Ayarlar** üzerinden taşınabilir JSON yedeği dışa veya içe aktarın.
 - Geçici PDF, PNG, CSV ve TXT dosyalarını tek dokunuşla temizleyin.
 - Bulut hesabınızı ve yedeklerinizi **Ayarlar → Hesap ve Bulut Eşitleme → Hesabı Sil** üzerinden kalıcı olarak silin.
+- Çevrimiçi gizlilik ve hesap silme portalları: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Atölye Aracı Uyarısı
 KerfCraft planlama kolaylığı için 2D yerleşim, kerf boşlukları, kesim sırası ve board-foot tahmini hesaplar. Kesim öncesinde fiziksel ölçüleri, bıçak kalınlığını ve güvenliği daima doğrulayın.

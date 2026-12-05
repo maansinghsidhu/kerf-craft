@@ -21,6 +21,7 @@ Tienes control total en todo momento:
 - Exporta o restaura una copia JSON portátil desde **Ajustes**.
 - Limpia archivos temporales PDF, PNG, CSV y TXT de la caché en un toque.
 - Elimina permanentemente tu copia en la nube y cuenta desde **Ajustes → Cuenta y Sincronización → Eliminar Cuenta**.
+- Portales en línea de privacidad y eliminación de cuenta: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Aviso de Herramienta de Taller
 KerfCraft calcula diseños 2D, holguras de kerf, secuencias de corte y pies tablares para planificar. Verifica siempre las medidas físicas con cinta métrica, el grosor de la hoja y la seguridad de la sierra antes de cortar.

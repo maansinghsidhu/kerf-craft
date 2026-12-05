@@ -68,7 +68,7 @@ fun LumberScreen(
     onDeleteLumberItem: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeTab by rememberSaveable(initialSubTab) { mutableStateOf(initialSubTab) }
+    var activeTab by rememberSaveable { mutableStateOf(initialSubTab) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().imePadding().testTag("lumber_screen"),
@@ -177,8 +177,8 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
 
     val widthMm = DimensionFormatter.parseToMm(widthText, unitSystem) ?: 0.0
     val lengthMm = DimensionFormatter.parseToMm(lengthText, unitSystem) ?: 0.0
-    val parsedQty = qtyText.toIntOrNull()
-    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    val parsedQty = qtyText.toIntOrNull()?.takeIf { it in 1..500 }
+    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 && it <= 1_000_000.0 }
     val localizedSpecies = localizedSpeciesName(species.name)
     val previewItem =
         LumberLineItem(

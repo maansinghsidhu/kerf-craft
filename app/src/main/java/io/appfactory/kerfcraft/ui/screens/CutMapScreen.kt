@@ -74,6 +74,7 @@ fun CutMapScreen(
     onSelectProject: (Long) -> Unit,
     onCreateProject: (String, StockSheetPreset) -> Unit,
     onApplyPreset: (StockSheetPreset) -> Unit,
+    onSetEditingPartId: (Long?) -> Unit,
     onSavePart: (CutPart) -> Unit,
     onDeletePart: (Long) -> Unit,
     onSelectSheet: (Int) -> Unit,
@@ -86,9 +87,14 @@ fun CutMapScreen(
     modifier: Modifier = Modifier,
 ) {
     var showNewProjectDialog by rememberSaveable { mutableStateOf(false) }
-    var editingPartId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showAddPartDialog by rememberSaveable { mutableStateOf(false) }
-    val editingPart = editingPartId?.let { id -> state.parts.firstOrNull { it.id == id } }
+    val editingPart = state.editingPartId?.let { id -> state.parts.firstOrNull { it.id == id } }
+
+    LaunchedEffect(state.isLoading, state.editingPartId, editingPart) {
+        if (!state.isLoading && state.editingPartId != null && editingPart == null) {
+            onSetEditingPartId(null)
+        }
+    }
 
     LaunchedEffect(openNewProjectOnLaunch) {
         if (openNewProjectOnLaunch && !showNewProjectDialog) {
@@ -103,7 +109,7 @@ fun CutMapScreen(
         onNewProjectClick = { showNewProjectDialog = true },
         onApplyPreset = onApplyPreset,
         onAddPartClick = { showAddPartDialog = true },
-        onEditPart = { editingPartId = it.id },
+        onEditPart = { onSetEditingPartId(it.id) },
         onDeletePart = onDeletePart,
         onSelectSheet = onSelectSheet,
         onSelectPlacedPart = onSelectPlacedPart,
@@ -125,19 +131,21 @@ fun CutMapScreen(
         )
     }
 
-    if (showAddPartDialog || editingPart != null) {
+    val keepEditingMounted = state.editingPartId != null && (editingPart != null || state.isLoading)
+    if (showAddPartDialog || keepEditingMounted) {
         PartEditorDialog(
             initialPart = editingPart,
+            partKey = state.editingPartId,
             unitSystem = state.preferences.unitSystem,
             defaultGrainLock = state.preferences.defaultGrainLock,
             nextColorIndex = state.parts.size % 6,
             onDismiss = {
                 showAddPartDialog = false
-                editingPartId = null
+                onSetEditingPartId(null)
             },
             onSave = { saved ->
                 showAddPartDialog = false
-                editingPartId = null
+                onSetEditingPartId(null)
                 onSavePart(saved)
             },
         )

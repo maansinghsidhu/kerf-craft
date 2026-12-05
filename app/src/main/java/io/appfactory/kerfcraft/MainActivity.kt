@@ -38,6 +38,22 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             launchRoute = parseLaunchRoute(intent)
             launchEventId = 1
+        } else {
+            launchRoute =
+                LaunchRoute(
+                    destination =
+                    savedInstanceState
+                        .getString(KEY_LAUNCH_DESTINATION)
+                        ?.let { name -> runCatching { KerfDestination.valueOf(name) }.getOrNull() }
+                        ?: KerfDestination.CUT_MAP,
+                    lumberSubTab =
+                    savedInstanceState
+                        .getString(KEY_LAUNCH_LUMBER_SUB_TAB)
+                        ?.let { name -> runCatching { LumberSubTab.valueOf(name) }.getOrNull() }
+                        ?: LumberSubTab.BOARD_FOOT,
+                    openNewProject = savedInstanceState.getBoolean(KEY_LAUNCH_OPEN_NEW_PROJECT, false),
+                )
+            launchEventId = savedInstanceState.getInt(KEY_LAUNCH_EVENT_ID, 0)
         }
         setContent {
             AppRoot(
@@ -57,6 +73,14 @@ class MainActivity : ComponentActivity() {
                 },
             )
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_LAUNCH_DESTINATION, launchRoute.destination.name)
+        outState.putString(KEY_LAUNCH_LUMBER_SUB_TAB, launchRoute.lumberSubTab.name)
+        outState.putBoolean(KEY_LAUNCH_OPEN_NEW_PROJECT, launchRoute.openNewProject)
+        outState.putInt(KEY_LAUNCH_EVENT_ID, launchEventId)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -86,5 +110,9 @@ class MainActivity : ComponentActivity() {
         const val ACTION_NEW_PROJECT = "io.appfactory.kerfcraft.action.NEW_PROJECT"
         const val ACTION_BOARD_FOOT = "io.appfactory.kerfcraft.action.BOARD_FOOT"
         const val ACTION_FRACTION_CONVERTER = "io.appfactory.kerfcraft.action.FRACTION_CONVERTER"
+        private const val KEY_LAUNCH_DESTINATION = "launch_destination"
+        private const val KEY_LAUNCH_LUMBER_SUB_TAB = "launch_lumber_sub_tab"
+        private const val KEY_LAUNCH_OPEN_NEW_PROJECT = "launch_open_new_project"
+        private const val KEY_LAUNCH_EVENT_ID = "launch_event_id"
     }
 }

@@ -21,6 +21,7 @@ F-Droid, IzzyOnDroid और GitHub Releases पर वितरित `foss` ब
 - **सेटिंग्स** से सभी प्रोजेक्ट का पोर्टेबल JSON बैकअप एक्सपोर्ट या रीस्टोर करें।
 - एक टैप में कैश से अस्थायी PDF, PNG, CSV और TXT फ़ाइलें साफ़ करें।
 - **सेटिंग्स → खाता और क्लाउड सिंक → खाता हटाएं** से अपना क्लाउड बैकअप व खाता स्थायी रूप से हटाएं।
+- ऑनलाइन गोपनीयता और खाता हटाने के पोर्टल: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. वर्कशॉप उपकरण अस्वीकरण
 KerfCraft योजना की सुविधा के लिए 2D लेआउट, केर्फ़ अंतर, कट अनुक्रम और बोर्ड-फुट अनुमान की गणना करता है। कटिंग से पहले हमेशा टेप माप, ब्लेड की मोटाई और सुरक्षित आरी सेटअप की जांच करें।

@@ -21,6 +21,7 @@ Anda memegang kendali penuh atas data Anda:
 - Ekspor atau pulihkan cadangan JSON portabel langsung dari **Setelan**.
 - Hapus file sementara PDF, PNG, CSV, dan TXT dari cache dengan satu ketukan.
 - Hapus permanen cadangan cloud dan akun Anda di **Setelan → Akun & Sinkronisasi Cloud → Hapus Akun**.
+- Portal privasi & penghapusan akun daring: [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Penafian Alat Bengkel
 KerfCraft menghitung tata letak 2D, kelonggaran kerf, urutan potong, dan estimasi board-foot untuk kemudahan perencanaan. Selalu periksa pengukuran pita fisik, ketebalan mata gergaji, dan keselamatan sebelum memotong.

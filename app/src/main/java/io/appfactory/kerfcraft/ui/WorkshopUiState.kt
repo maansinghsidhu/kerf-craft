@@ -2,6 +2,7 @@ package io.appfactory.kerfcraft.ui
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
@@ -117,6 +118,8 @@ sealed interface WorkshopAction {
 
     data class DeletePart(val partId: Long) : WorkshopAction
 
+    data class SetEditingPartId(val partId: Long?) : WorkshopAction
+
     data class SelectSheet(val index: Int) : WorkshopAction
 
     data class SelectPlacedPart(val part: PlacedPart?) : WorkshopAction
@@ -167,7 +170,7 @@ sealed interface WorkshopAction {
 
     data class ExportBackupJson(val context: Context) : WorkshopAction
 
-    data class ImportBackupJson(val rawJson: String) : WorkshopAction
+    data class ImportBackupUri(val uri: Uri) : WorkshopAction
 
     data class ClearExportCache(val context: Context) : WorkshopAction
 
@@ -204,6 +207,7 @@ data class WorkshopUiState(
     val plan: CutPlanResult? = null,
     val selectedSheetIndex: Int = 0,
     val selectedPlacedPart: PlacedPart? = null,
+    val editingPartId: Long? = null,
     val offcuts: List<OffcutItem> = emptyList(),
     val lumberItems: List<LumberLineItem> = emptyList(),
     val lumberTotals: BoardFootSummary = BoardFootEngine.calculateTotals(emptyList()),

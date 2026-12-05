@@ -11,6 +11,7 @@ import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
+import io.appfactory.kerfcraft.domain.model.WorkshopBackupPayload
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -18,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,5 +108,87 @@ class BackupPayloadTest {
 
         val restoredLumber = repository.inventory.observeLumberItems().first()
         assertEquals(exported.lumberItems.map { it.label }.toSet(), restoredLumber.map { it.label }.toSet())
+    }
+
+    @Test
+    fun restoreBackupPayload_rejectsUnsupportedSchemaVersionWithoutWipingExistingData() = runBlocking {
+        repository.ensureSeeded()
+        repository.createProject(CutProject(name = "Keep Me", materialName = "Ply"))
+
+        val invalidPayload =
+            WorkshopBackupPayload(
+                schemaVersion = 99,
+                projects = listOf(CutProject(id = 1L, name = "Should Not Apply", materialName = "MDF")),
+            )
+
+        try {
+            repository.restoreBackupPayload(invalidPayload)
+            fail("Expected IllegalArgumentException for unsupported schemaVersion")
+        } catch (_: IllegalArgumentException) {
+            // Expected
+        }
+
+        val projects = repository.observeProjects().first()
+        assertTrue(projects.any { it.name == "Keep Me" })
+    }
+
+    @Test
+    fun restoreBackupPayload_rejectsOrphanPartsWithoutWipingExistingData() = runBlocking {
+        repository.ensureSeeded()
+        repository.createProject(CutProject(name = "Existing Safe", materialName = "Ply"))
+
+        val orphanPayload =
+            WorkshopBackupPayload(
+                schemaVersion = 1,
+                projects = listOf(CutProject(id = 10L, name = "Valid Project", materialName = "Ply")),
+                parts = listOf(CutPart(id = 1L, projectId = 999L, label = "Orphan", lengthMm = 300.0, widthMm = 200.0)),
+            )
+
+        try {
+            repository.restoreBackupPayload(orphanPayload)
+            fail("Expected IllegalArgumentException for orphan part projectId")
+        } catch (_: IllegalArgumentException) {
+            // Expected
+        }
+
+        val projects = repository.observeProjects().first()
+        assertTrue(projects.any { it.name == "Existing Safe" })
+    }
+
+    @Test
+    fun restoreBackupPayload_capsHugeQuantitiesAndSanitizesNegativeCosts() = runBlocking {
+        val payload =
+            WorkshopBackupPayload(
+                schemaVersion = 1,
+                projects =
+                listOf(
+                    CutProject(
+                        id = 1L,
+                        name = "Sanitized",
+                        materialName = "Ply",
+                        edgeBandingCostPerMeter = -5.0,
+                        hardwareCost = -10.0,
+                    ),
+                ),
+                parts =
+                listOf(
+                    CutPart(
+                        id = 1L,
+                        projectId = 1L,
+                        label = "Massive",
+                        lengthMm = 400.0,
+                        widthMm = 200.0,
+                        quantity = 2_000_000_000,
+                    ),
+                ),
+            )
+
+        val restoredId = repository.restoreBackupPayload(payload)
+        assertNotNull(restoredId)
+        val restoredProject = repository.observeProjects().first().first()
+        assertEquals(0.0, restoredProject.edgeBandingCostPerMeter, 1e-6)
+        assertEquals(0.0, restoredProject.hardwareCost, 1e-6)
+        val restoredPart = repository.observeParts(restoredId!!).first().single()
+        assertEquals(WorkshopRepository.MAX_ITEM_QUANTITY, restoredPart.quantity)
     }
 }

@@ -21,6 +21,7 @@ Vous gardez le contrôle total :
 - Exportez ou restaurez une sauvegarde JSON depuis **Réglages**.
 - Videz le cache temporaire PDF, PNG, CSV et TXT en un geste.
 - Supprimez définitivement votre compte cloud dans **Réglages → Compte & Synchro Cloud → Supprimer Compte**.
+- Portails en ligne de confidentialité et suppression de compte : [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft) · [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft)
 
 ## 6. Avertissement d'Atelier
 KerfCraft calcule des plans 2D, traits de scie, séquences et pieds-planche pour la préparation. Vérifiez toujours vos mesures au mètre, l'épaisseur de lame et les consignes de sécurité avant toute découpe.

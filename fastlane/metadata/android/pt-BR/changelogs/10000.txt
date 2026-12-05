@@ -1,5 +1,5 @@
 Lançamento inicial do KerfCraft v1.0.0!
-- Otimizador de corte 2D Guillotine & MaxRects com kerf da serra e trava de veio.
+- Otimizador de corte 2D Guillotine (Best Short Side Fit) com kerf da serra e trava de veio.
 - Canvas interativo do plano de corte com zoom/pan, aproveitamento e % de perda.
 - Conversor de polegadas fracionárias e milímetros métricos.
 - Calculadora de pés-tábua e custo de chapas.

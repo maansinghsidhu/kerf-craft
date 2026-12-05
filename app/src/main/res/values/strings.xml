@@ -302,6 +302,10 @@
     <string name="legal_privacy_b3">If you choose to sign in on the Google Play build, your authentication session is scoped to KerfCraft\'s isolated Identity Platform tenant and your backups are stored in KerfCraft\'s dedicated Firestore database under your user ID. If you invoke the Pro AI Advisor, active cut-plan dimensions are sent to Gemini via Firebase AI Logic to generate tips.</string>
     <string name="legal_privacy_h4">Your Data Rights &amp; Account Deletion</string>
     <string name="legal_privacy_b4">You can export a portable JSON backup of all projects at any time. Signed-in Play users can permanently delete their cloud backup and authentication account directly in Settings under Account &amp; Cloud Sync -&gt; Delete Account.</string>
+    <string name="url_privacy_policy" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft</string>
+    <string name="url_account_deletion" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#kerf-craft</string>
+    <string name="label_privacy_portal" translatable="false">Northfield Software Ltd Privacy Policy ↗</string>
+    <string name="label_account_deletion_portal" translatable="false">Account Deletion Portal ↗</string>
 
     <string name="legal_terms_h1">1. Workshop Instrument Disclaimer</string>
     <string name="legal_terms_b1">KerfCraft computes 2D sheet layouts, kerf clearances, rip/crosscut sequences, and board-foot estimates for planning convenience. Always verify tape measurements, blade thickness, and safe saw setup before cutting timber or sheet goods.</string>

@@ -1,5 +1,5 @@
 Rilis perdana KerfCraft v1.0.0!
-- Pengoptimal potong 2D Guillotine & MaxRects dengan kerf gergaji dan kunci serat.
+- Pengoptimal potong 2D Guillotine (Best Short Side Fit) dengan kerf gergaji dan kunci serat.
 - Kanvas Peta Potong interaktif dengan zoom/pan, hasil % & limbah %.
 - Pengurai satuan inci pecahan imperial dan milimeter metrik.
 - Kalkulator kayu Board-Foot dan biaya lembaran.

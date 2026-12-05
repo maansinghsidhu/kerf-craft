@@ -1,5 +1,5 @@
 Erstveröffentlichung von KerfCraft v1.0.0!
-- 2D-Guillotine- & MaxRects-Zuschnittoptimierer mit Sägeschnitt & Maserungssperre.
+- 2D Guillotine (Best Short Side Fit)-Zuschnittoptimierer mit Sägeschnitt & Maserungssperre.
 - Interaktiver Schnittplan mit Zoom/Pan, Ausbeute & Verschnitt %.
 - Parser für Zoll-Brüche (1/16") und Millimeter.
 - Board-Foot-Holz- und Plattenkostenrechner.

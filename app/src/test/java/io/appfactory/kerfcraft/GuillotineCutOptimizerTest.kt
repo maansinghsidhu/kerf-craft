@@ -280,4 +280,71 @@ class GuillotineCutOptimizerTest {
         assertEquals(600.0, steps[1].cutLengthMm, 1e-4)
         assertTrue(plan.totalLinearCutMm > 1100.0)
     }
+
+    @Test
+    fun optimize_capsHugeQuantityAndFiltersNonFinitePartsAndOffcuts() {
+        val project =
+            CutProject(
+                id = 1L,
+                name = "Bounds Check",
+                materialName = "Ply",
+                stockLengthMm = 1000.0,
+                stockWidthMm = 500.0,
+                kerfMm = Double.NaN,
+                edgeTrimMm = Double.POSITIVE_INFINITY,
+            )
+        val parts =
+            listOf(
+                CutPart(id = 1L, label = "HugeQty", lengthMm = 200.0, widthMm = 200.0, quantity = 2_000_000_000),
+                CutPart(id = 2L, label = "NaNPart", lengthMm = Double.NaN, widthMm = 100.0, quantity = 2),
+                CutPart(id = 3L, label = "InfPart", lengthMm = 100.0, widthMm = Double.POSITIVE_INFINITY, quantity = 1),
+                CutPart(id = 4L, label = "NegPart", lengthMm = -50.0, widthMm = 100.0, quantity = 1),
+            )
+        val offcuts =
+            listOf(
+                OffcutItem(
+                    id = 1L,
+                    label = "HugeOffcut",
+                    materialName = "Ply",
+                    lengthMm = 500.0,
+                    widthMm = 300.0,
+                    quantity = 2_000_000_000,
+                ),
+                OffcutItem(id = 2L, label = "BadOffcut", materialName = "Ply", lengthMm = Double.NaN, widthMm = 200.0),
+            )
+
+        val plan = optimizer.optimize(project, parts, offcuts, useOffcutsFirst = true)
+        val totalPlaced = plan.sheets.sumOf { it.placedParts.size }
+        assertEquals(GuillotineCutOptimizer.MAX_ITEM_QUANTITY, totalPlaced + plan.unplacedParts.size)
+        assertTrue(plan.yieldPercent.isFinite())
+        assertTrue(plan.wastePercent.isFinite())
+    }
+
+    @Test
+    fun optimize_coercesNegativeAndNonFiniteCosts() {
+        val project =
+            CutProject(
+                id = 1L,
+                name = "Cost Clamp",
+                materialName = "Ply",
+                stockLengthMm = 1000.0,
+                stockWidthMm = 500.0,
+                sheetCost = Double.NaN,
+                hardwareCost = -25.0,
+                edgeBandingCostPerMeter = -10.0,
+            )
+        val part =
+            CutPart(
+                id = 1L,
+                label = "Banded",
+                lengthMm = 400.0,
+                widthMm = 300.0,
+                quantity = 2,
+            )
+        val plan = optimizer.optimize(project, listOf(part))
+        assertEquals(0.0, plan.estimatedSheetCost, 1e-6)
+        assertEquals(0.0, plan.estimatedEdgeBandingCost, 1e-6)
+        assertEquals(0.0, plan.estimatedHardwareCost, 1e-6)
+        assertEquals(0.0, plan.estimatedTotalCost, 1e-6)
+    }
 }
