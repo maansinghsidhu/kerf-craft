@@ -71,11 +71,14 @@ object DimensionFormatter {
         val totalSixteenths = round(clamped * FRACTION_DENOMINATOR).toLong()
         val whole = totalSixteenths / FRACTION_DENOMINATOR
         val rem = (totalSixteenths % FRACTION_DENOMINATOR).toInt()
-        if (rem == 0) return "$whole\""
-        val divisor = gcdInt(rem, FRACTION_DENOMINATOR)
-        val num = rem / divisor
-        val den = FRACTION_DENOMINATOR / divisor
-        return if (whole == 0) "$num/$den\"" else "$whole $num/$den\""
+        return if (rem == 0) {
+            "$whole\""
+        } else {
+            val divisor = gcdInt(rem, FRACTION_DENOMINATOR)
+            val num = rem / divisor
+            val den = FRACTION_DENOMINATOR / divisor
+            if (whole == 0) "$num/$den\"" else "$whole $num/$den\""
+        }
     }
 
     fun formatLinearLength(mm: Double, unitSystem: UnitSystem): String {
@@ -123,9 +126,12 @@ object DimensionFormatter {
         val total = round(inches * FRACTION_DENOMINATOR).toLong()
         val whole = (total / FRACTION_DENOMINATOR).toInt()
         val rem = (total % FRACTION_DENOMINATOR).toInt()
-        if (rem == 0) return Triple(whole, 0, 1)
-        val g = gcdInt(rem, FRACTION_DENOMINATOR)
-        return Triple(whole, rem / g, FRACTION_DENOMINATOR / g)
+        return if (rem == 0) {
+            Triple(whole, 0, 1)
+        } else {
+            val g = gcdInt(rem, FRACTION_DENOMINATOR)
+            Triple(whole, rem / g, FRACTION_DENOMINATOR / g)
+        }
     }
 }
 

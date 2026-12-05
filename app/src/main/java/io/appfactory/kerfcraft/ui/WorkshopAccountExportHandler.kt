@@ -58,66 +58,33 @@ internal class WorkshopAccountExportHandler(
         scope.launch {
             runSuspendCatching {
                 when (action) {
-                    is WorkshopAction.ExportBackupJson -> exportBackupJson(action.context.applicationContext)
-                    is WorkshopAction.ImportBackupUri -> importBackupFromUri(action.uri)
-                    is WorkshopAction.ClearExportCache -> clearExportCacheFiles(action.context.applicationContext)
+                    is WorkshopAction.ExportBackupJson -> {
+                        val msg = exportBackupJson(deps, action.context.applicationContext)
+                        updateOverrides { it.copy(statusMessage = msg) }
+                    }
+                    is WorkshopAction.ImportBackupUri -> {
+                        val msg = importBackupFromUri(deps, updateOverrides, refreshWidget, action.uri)
+                        updateOverrides { it.copy(statusMessage = msg) }
+                    }
+                    is WorkshopAction.ClearExportCache -> {
+                        val msg = clearExportCacheFiles(deps, action.context.applicationContext)
+                        updateOverrides { it.copy(statusMessage = msg) }
+                    }
                     else -> {
                         val exported = exportProjectArtifact(deps, action, state)
-                        if (exported != null) postMessage(exported)
+                        if (exported != null) updateOverrides { it.copy(statusMessage = exported) }
                     }
                 }
             }.onFailure { err ->
-                postMessage(
-                    err.message
-                        ?: resolveText(
-                            R.string.msg_file_action_failed,
-                            "Could not complete file action. Check file format and storage.",
-                        ),
-                )
+                val fallback =
+                    resolveExportText(
+                        deps,
+                        R.string.msg_file_action_failed,
+                        "Could not complete file action. Check file format and storage.",
+                    )
+                updateOverrides { it.copy(statusMessage = err.message ?: fallback) }
             }
         }
-    }
-
-    private suspend fun exportBackupJson(context: Context) {
-        val ioContext = deps.appContext ?: context.applicationContext
-        val payload = deps.repository.exportBackupPayload()
-        val file = deps.exporter.exportBackupJsonFile(ioContext, payload)
-        val shareTitle = AppLocaleManager.wrapContext(ioContext).getString(R.string.msg_backup_share_title)
-        deps.exporter.shareFile(ioContext, file, "application/json", shareTitle)
-        postMessage(
-            resolveText(
-                R.string.msg_exported_backup,
-                "Exported local backup (${payload.projects.size} projects)",
-                payload.projects.size,
-            ),
-        )
-    }
-
-    private suspend fun importBackupFromUri(uri: Uri) {
-        val ioContext = checkNotNull(deps.appContext) { "Application context unavailable." }
-        val rawJson = readBackupJsonFromUri(ioContext, uri)
-        val count = importWorkshopBackup(deps, updateOverrides, refreshWidget, rawJson)
-        if (count != null) {
-            postMessage(
-                resolveText(
-                    R.string.msg_restored_backup,
-                    "Restored $count project(s) from backup",
-                    count,
-                ),
-            )
-        } else {
-            postMessage(
-                resolveText(R.string.msg_backup_empty, "Backup file did not contain any cut projects"),
-            )
-        }
-    }
-
-    private suspend fun clearExportCacheFiles(context: Context) {
-        val ioContext = deps.appContext ?: context.applicationContext
-        val removed = deps.exporter.clearExportCache(ioContext)
-        postMessage(
-            resolveText(R.string.msg_cleared_cache, "Cleared $removed cached export file(s)", removed),
-        )
     }
 
     private fun runAuthRequest(block: suspend () -> Result<AccountState.SignedIn>) {
@@ -131,7 +98,8 @@ internal class WorkshopAccountExportHandler(
                             authError = null,
                             authSuccessTick = it.authSuccessTick + 1,
                             statusMessage =
-                            resolveText(
+                            resolveExportText(
+                                deps,
                                 R.string.msg_signed_in_as,
                                 "Signed in as ${signedIn.displayName}",
                                 signedIn.displayName,
@@ -144,7 +112,11 @@ internal class WorkshopAccountExportHandler(
                             isAuthBusy = false,
                             authError =
                             err.message
-                                ?: resolveText(R.string.msg_sign_in_cancelled, "Sign-in cancelled or unavailable."),
+                                ?: resolveExportText(
+                                    deps,
+                                    R.string.msg_sign_in_cancelled,
+                                    "Sign-in cancelled or unavailable.",
+                                ),
                         )
                     }
                 }
@@ -156,20 +128,21 @@ internal class WorkshopAccountExportHandler(
             updateOverrides { it.copy(isAuthBusy = true, authError = null) }
             runSuspendCatching { deps.accountAuthRepository.sendPasswordReset(email).getOrThrow() }
                 .onSuccess {
-                    updateOverrides { it.copy(isAuthBusy = false) }
-                    postMessage(
-                        resolveText(
+                    val msg =
+                        resolveExportText(
+                            deps,
                             R.string.msg_password_reset_sent,
                             "Password reset instructions sent if an account exists.",
-                        ),
-                    )
+                        )
+                    updateOverrides { it.copy(isAuthBusy = false, statusMessage = msg) }
                 }.onFailure { err ->
                     updateOverrides {
                         it.copy(
                             isAuthBusy = false,
                             authError =
                             err.message
-                                ?: resolveText(
+                                ?: resolveExportText(
+                                    deps,
                                     R.string.msg_password_reset_failed,
                                     "Could not send password reset email.",
                                 ),
@@ -183,12 +156,16 @@ internal class WorkshopAccountExportHandler(
         scope.launch {
             runSuspendCatching { deps.accountAuthRepository.signOut() }
                 .onSuccess {
-                    updateOverrides { it.copy(pendingReauthForDelete = null, authError = null) }
-                    postMessage(
-                        resolveText(R.string.msg_signed_out, "Signed out. Your local projects remain safe on-device."),
-                    )
+                    val msg =
+                        resolveExportText(
+                            deps,
+                            R.string.msg_signed_out,
+                            "Signed out. Your local projects remain safe on-device.",
+                        )
+                    updateOverrides { it.copy(pendingReauthForDelete = null, authError = null, statusMessage = msg) }
                 }.onFailure { err ->
-                    postMessage(err.message ?: resolveText(R.string.msg_file_action_failed, "Sign-out failed."))
+                    val fallback = resolveExportText(deps, R.string.msg_file_action_failed, "Sign-out failed.")
+                    updateOverrides { it.copy(statusMessage = err.message ?: fallback) }
                 }
         }
     }
@@ -212,11 +189,12 @@ internal class WorkshopAccountExportHandler(
                 )
                 deps.accountAuthRepository.syncBackup(json, payload.totalItemCount, prefsMap).getOrThrow()
             }.onSuccess {
-                updateOverrides { it.copy(isAuthBusy = false) }
-                postMessage(resolveText(R.string.msg_cloud_synced, "Workshop backup synced to cloud."))
+                val msg = resolveExportText(deps, R.string.msg_cloud_synced, "Workshop backup synced to cloud.")
+                updateOverrides { it.copy(isAuthBusy = false, statusMessage = msg) }
             }.onFailure { err ->
-                updateOverrides { it.copy(isAuthBusy = false) }
-                postMessage(err.message ?: resolveText(R.string.msg_cloud_sync_unavailable, "Cloud sync unavailable."))
+                val fallback =
+                    resolveExportText(deps, R.string.msg_cloud_sync_unavailable, "Cloud sync unavailable.")
+                updateOverrides { it.copy(isAuthBusy = false, statusMessage = err.message ?: fallback) }
             }
         }
     }
@@ -239,6 +217,18 @@ internal class WorkshopAccountExportHandler(
                     0
                 }
             }.onSuccess { projectCount ->
+                refreshWidget()
+                val msg =
+                    if (projectCount > 0) {
+                        resolveExportText(
+                            deps,
+                            R.string.msg_cloud_restored,
+                            "Restored $projectCount project(s) from cloud.",
+                            projectCount,
+                        )
+                    } else {
+                        resolveExportText(deps, R.string.msg_cloud_no_backup, "No cloud backup found yet.")
+                    }
                 updateOverrides {
                     it.copy(
                         isAuthBusy = false,
@@ -248,25 +238,13 @@ internal class WorkshopAccountExportHandler(
                         advisorReport = null,
                         isAnalyzingAdvisor = false,
                         editingPartId = null,
+                        statusMessage = msg,
                     )
                 }
-                refreshWidget()
-                val msg =
-                    if (projectCount > 0) {
-                        resolveText(
-                            R.string.msg_cloud_restored,
-                            "Restored $projectCount project(s) from cloud.",
-                            projectCount,
-                        )
-                    } else {
-                        resolveText(R.string.msg_cloud_no_backup, "No cloud backup found yet.")
-                    }
-                postMessage(msg)
             }.onFailure { err ->
-                updateOverrides { it.copy(isAuthBusy = false) }
-                postMessage(
-                    err.message ?: resolveText(R.string.msg_cloud_restore_failed, "Could not restore cloud backup."),
-                )
+                val fallback =
+                    resolveExportText(deps, R.string.msg_cloud_restore_failed, "Could not restore cloud backup.")
+                updateOverrides { it.copy(isAuthBusy = false, statusMessage = err.message ?: fallback) }
             }
         }
     }
@@ -283,7 +261,8 @@ internal class WorkshopAccountExportHandler(
                                     isAuthBusy = false,
                                     pendingReauthForDelete = null,
                                     statusMessage =
-                                    resolveText(
+                                    resolveExportText(
+                                        deps,
                                         R.string.msg_account_deleted,
                                         "Account and cloud backups permanently deleted.",
                                     ),
@@ -307,24 +286,69 @@ internal class WorkshopAccountExportHandler(
                         it.copy(
                             isAuthBusy = false,
                             pendingReauthForDelete = null,
-                            statusMessage = err.message ?: resolveText(
-                                R.string.msg_file_action_failed,
-                                "Account deletion failed.",
-                            ),
+                            statusMessage =
+                            err.message
+                                ?: resolveExportText(
+                                    deps,
+                                    R.string.msg_file_action_failed,
+                                    "Account deletion failed.",
+                                ),
                         )
                     }
                 }
         }
     }
+}
 
-    private fun resolveText(@StringRes resId: Int, fallback: String, vararg args: Any): String {
-        val ctx = deps.appContext ?: return fallback
-        return AppLocaleManager.wrapContext(ctx).getString(resId, *args)
-    }
+private fun resolveExportText(
+    deps: WorkshopViewModelDeps,
+    @StringRes resId: Int,
+    fallback: String,
+    vararg args: Any,
+): String {
+    val ctx = deps.appContext ?: return fallback
+    return AppLocaleManager.wrapContext(ctx).getString(resId, *args)
+}
 
-    private fun postMessage(message: String) {
-        updateOverrides { it.copy(statusMessage = message) }
+private suspend fun exportBackupJson(deps: WorkshopViewModelDeps, context: Context): String {
+    val ioContext = deps.appContext ?: context.applicationContext
+    val payload = deps.repository.exportBackupPayload()
+    val file = deps.exporter.exportBackupJsonFile(ioContext, payload)
+    val shareTitle = AppLocaleManager.wrapContext(ioContext).getString(R.string.msg_backup_share_title)
+    deps.exporter.shareFile(ioContext, file, "application/json", shareTitle)
+    return resolveExportText(
+        deps,
+        R.string.msg_exported_backup,
+        "Exported local backup (${payload.projects.size} projects)",
+        payload.projects.size,
+    )
+}
+
+private suspend fun importBackupFromUri(
+    deps: WorkshopViewModelDeps,
+    updateOverrides: ((LocalUiOverrides) -> LocalUiOverrides) -> Unit,
+    refreshWidget: suspend () -> Unit,
+    uri: Uri,
+): String {
+    val ioContext = checkNotNull(deps.appContext) { "Application context unavailable." }
+    val rawJson = readBackupJsonFromUri(ioContext, uri)
+    val count = importWorkshopBackup(deps, updateOverrides, refreshWidget, rawJson)
+    return if (count != null) {
+        resolveExportText(
+            deps,
+            R.string.msg_restored_backup,
+            "Restored $count project(s) from backup",
+            count,
+        )
+    } else {
+        resolveExportText(deps, R.string.msg_backup_empty, "Backup file did not contain any cut projects")
     }
+}
+
+private suspend fun clearExportCacheFiles(deps: WorkshopViewModelDeps, context: Context): String {
+    val ioContext = deps.appContext ?: context.applicationContext
+    val removed = deps.exporter.clearExportCache(ioContext)
+    return resolveExportText(deps, R.string.msg_cleared_cache, "Cleared $removed cached export file(s)", removed)
 }
 
 private suspend fun readBackupJsonFromUri(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {

@@ -181,20 +181,6 @@ class WorkshopRepository(
         return firstProjectId
     }
 
-    private fun validateBackupPayload(payload: WorkshopBackupPayload) {
-        require(payload.schemaVersion == SUPPORTED_BACKUP_SCHEMA_VERSION) {
-            "Unsupported backup schema version: ${payload.schemaVersion}"
-        }
-        require(payload.projects.size <= MAX_BACKUP_PROJECTS) { "Backup exceeds project limit." }
-        require(payload.parts.size <= MAX_BACKUP_PARTS) { "Backup exceeds part limit." }
-        require(payload.offcuts.size <= MAX_BACKUP_OFFCUTS) { "Backup exceeds offcut limit." }
-        require(payload.lumberItems.size <= MAX_BACKUP_LUMBER) { "Backup exceeds lumber limit." }
-        val projectIds = payload.projects.map { it.id }.toSet()
-        require(payload.parts.all { it.projectId in projectIds }) {
-            "Backup contains part referencing a missing project."
-        }
-    }
-
     companion object {
         const val SUPPORTED_BACKUP_SCHEMA_VERSION = 1
         const val MAX_BACKUP_PROJECTS = 200
@@ -204,5 +190,19 @@ class WorkshopRepository(
         const val MAX_ITEM_QUANTITY = 500
         const val MAX_TEXT_LENGTH = 200
         const val MAX_NOTES_LENGTH = 2_000
+    }
+}
+
+private fun validateBackupPayload(payload: WorkshopBackupPayload) {
+    require(payload.schemaVersion == WorkshopRepository.SUPPORTED_BACKUP_SCHEMA_VERSION) {
+        "Unsupported backup schema version: ${payload.schemaVersion}"
+    }
+    require(payload.projects.size <= WorkshopRepository.MAX_BACKUP_PROJECTS) { "Backup exceeds project limit." }
+    require(payload.parts.size <= WorkshopRepository.MAX_BACKUP_PARTS) { "Backup exceeds part limit." }
+    require(payload.offcuts.size <= WorkshopRepository.MAX_BACKUP_OFFCUTS) { "Backup exceeds offcut limit." }
+    require(payload.lumberItems.size <= WorkshopRepository.MAX_BACKUP_LUMBER) { "Backup exceeds lumber limit." }
+    val projectIds = payload.projects.map { it.id }.toSet()
+    require(payload.parts.all { it.projectId in projectIds }) {
+        "Backup contains part referencing a missing project."
     }
 }

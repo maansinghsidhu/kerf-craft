@@ -96,6 +96,13 @@ private data class AccountSnapshot(
     val overrides: LocalUiOverrides,
 )
 
+private class CutPlanDispatchContext(
+    val deps: WorkshopViewModelDeps,
+    val stateProvider: () -> WorkshopUiState,
+    val launchSafe: (suspend () -> Unit) -> Unit,
+    val updateOverrides: ((LocalUiOverrides) -> LocalUiOverrides) -> Unit,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkshopViewModel(
     private val deps: WorkshopViewModelDeps,
@@ -138,13 +145,21 @@ class WorkshopViewModel(
             scope = viewModelScope,
             updateOverrides = ::updateOverrides,
             stateProvider = { uiState.value },
-            refreshWidget = ::refreshWidgetSafe,
+            refreshWidget = { refreshWorkshopWidget(deps.appContext) },
+        )
+
+    private val cutPlanContext =
+        CutPlanDispatchContext(
+            deps = deps,
+            stateProvider = { uiState.value },
+            launchSafe = ::launchSafe,
+            updateOverrides = ::updateOverrides,
         )
 
     init {
         launchSafe {
             deps.repository.ensureSeeded()
-            refreshWidgetSafe()
+            refreshWorkshopWidget(deps.appContext)
         }
     }
 
@@ -223,7 +238,7 @@ class WorkshopViewModel(
             settingsTierFlow,
             accountSnapshotFlow,
         ) { planned, settings, accSnap ->
-            buildUiState(planned, settings, accSnap)
+            buildWorkshopUiState(planned, settings, accSnap, deps)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -263,59 +278,20 @@ class WorkshopViewModel(
         }
     }
 
-    private fun buildUiState(
-        planned: PlannedCoreSnapshot,
-        settings: SettingsTierSnapshot,
-        accSnap: AccountSnapshot,
-    ): WorkshopUiState {
-        val core = planned.core
-        val plan = planned.plan
-        val ov = accSnap.overrides
-        val safeSheetIdx =
-            if (plan == null || plan.sheets.isEmpty()) 0 else ov.selectedSheetIndex.coerceIn(0, plan.sheets.lastIndex)
-        return WorkshopUiState(
-            isLoading = false,
-            projects = core.projects,
-            activeProject = core.activeProject,
-            parts = core.parts,
-            plan = plan,
-            selectedSheetIndex = safeSheetIdx,
-            selectedPlacedPart = ov.selectedPlacedPart,
-            editingPartId = ov.editingPartId,
-            offcuts = core.offcuts,
-            lumberItems = core.lumber,
-            lumberTotals = BoardFootEngine.calculateTotals(core.lumber),
-            completedCutStepIds = ov.completedCutStepIds,
-            preferences = settings.prefs,
-            tier = settings.tier,
-            entitlementSource = settings.source,
-            isBillingLive = deps.entitlementRepository.isBillingLive,
-            accountState = accSnap.account,
-            syncState = accSnap.sync,
-            isFirebaseConfigured = deps.accountAuthRepository.isFirebaseConfigured,
-            supportsCloudAuth = deps.accountAuthRepository.supportsCloudAuth,
-            isAuthBusy = ov.isAuthBusy,
-            authError = ov.authError,
-            authSuccessTick = ov.authSuccessTick,
-            pendingReauthForDelete = ov.pendingReauthForDelete,
-            advisorReport = if (settings.tier == AppTier.PRO) ov.advisorReport else null,
-            isAnalyzingAdvisor = settings.tier == AppTier.PRO && ov.isAnalyzingAdvisor,
-            statusMessage = ov.statusMessage,
-        )
-    }
-
     fun onAction(action: WorkshopAction) {
         when (action) {
             is WorkshopAction.SelectProject,
             is WorkshopAction.CreateProject,
             is WorkshopAction.ApplyStockPreset,
+            -> handleProjectAction(cutPlanContext, action)
+
             is WorkshopAction.SavePart,
             is WorkshopAction.DeletePart,
             is WorkshopAction.SetEditingPartId,
             is WorkshopAction.SelectSheet,
             is WorkshopAction.SelectPlacedPart,
             is WorkshopAction.ToggleCutStep,
-            -> handleCutPlanAction(action)
+            -> handlePartAndStepAction(cutPlanContext, action)
 
             is WorkshopAction.AddOffcut,
             is WorkshopAction.SaveReusableDrop,
@@ -364,82 +340,6 @@ class WorkshopViewModel(
             -> accountExportHandler.handleAuthAction(action)
 
             WorkshopAction.ClearStatusMessage -> updateOverrides { it.copy(statusMessage = null) }
-        }
-    }
-
-    private fun handleCutPlanAction(action: WorkshopAction) {
-        when (action) {
-            is WorkshopAction.SelectProject ->
-                launchSafe {
-                    deps.preferencesRepository.setActiveProjectId(action.projectId)
-                    updateOverrides {
-                        it.copy(
-                            selectedSheetIndex = 0,
-                            selectedPlacedPart = null,
-                            editingPartId = null,
-                            completedCutStepIds = emptySet(),
-                            advisorReport = null,
-                        )
-                    }
-                    refreshWidgetSafe()
-                }
-            is WorkshopAction.CreateProject -> createNewProject(action)
-            is WorkshopAction.ApplyStockPreset ->
-                uiState.value.activeProject?.let { project ->
-                    launchSafe {
-                        deps.repository.updateProject(
-                            project.copy(
-                                materialName = action.preset.name,
-                                stockLengthMm = action.preset.lengthMm,
-                                stockWidthMm = action.preset.widthMm,
-                                sheetCost = action.preset.costPerSheet,
-                            ),
-                        )
-                        updateOverrides {
-                            it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
-                        }
-                        refreshWidgetSafe()
-                    }
-                }
-            is WorkshopAction.SavePart ->
-                uiState.value.activeProject?.id?.let { projectId ->
-                    launchSafe {
-                        deps.repository.savePart(action.part.copy(projectId = projectId))
-                        updateOverrides {
-                            it.copy(selectedPlacedPart = null, editingPartId = null, advisorReport = null)
-                        }
-                        refreshWidgetSafe()
-                    }
-                }
-            is WorkshopAction.DeletePart ->
-                launchSafe {
-                    deps.repository.deletePart(action.partId)
-                    updateOverrides {
-                        it.copy(
-                            selectedPlacedPart = null,
-                            editingPartId = if (it.editingPartId == action.partId) null else it.editingPartId,
-                            advisorReport = null,
-                        )
-                    }
-                    refreshWidgetSafe()
-                }
-            is WorkshopAction.SetEditingPartId -> updateOverrides { it.copy(editingPartId = action.partId) }
-            is WorkshopAction.SelectSheet ->
-                updateOverrides {
-                    it.copy(selectedSheetIndex = action.index.coerceAtLeast(0), selectedPlacedPart = null)
-                }
-            is WorkshopAction.SelectPlacedPart -> updateOverrides { it.copy(selectedPlacedPart = action.part) }
-            is WorkshopAction.ToggleCutStep ->
-                updateOverrides { cur ->
-                    val updated =
-                        if (action.stepId in cur.completedCutStepIds) {
-                            cur.completedCutStepIds - action.stepId
-                        } else {
-                            cur.completedCutStepIds + action.stepId
-                        }
-                    cur.copy(completedCutStepIds = updated)
-                }
-            else -> Unit
         }
     }
 
@@ -502,45 +402,6 @@ class WorkshopViewModel(
         }
     }
 
-    private fun createNewProject(action: WorkshopAction.CreateProject) {
-        launchSafe {
-            val prefs = uiState.value.preferences
-            val fallbackTitle =
-                resolveWorkshopText(deps.appContext, R.string.msg_untitled_project, "Untitled Cut Project")
-            val cleanName = action.name.trim().ifBlank { fallbackTitle }
-            val newId =
-                deps.repository.createProject(
-                    CutProject(
-                        name = cleanName,
-                        materialName = action.preset.name,
-                        stockLengthMm = action.preset.lengthMm,
-                        stockWidthMm = action.preset.widthMm,
-                        sheetCost = action.preset.costPerSheet,
-                        kerfMm = prefs.defaultKerfMm,
-                        edgeTrimMm = prefs.defaultEdgeTrimMm,
-                    ),
-                )
-            deps.preferencesRepository.setActiveProjectId(newId)
-            updateOverrides {
-                it.copy(
-                    selectedSheetIndex = 0,
-                    selectedPlacedPart = null,
-                    editingPartId = null,
-                    completedCutStepIds = emptySet(),
-                    advisorReport = null,
-                    statusMessage =
-                    resolveWorkshopText(
-                        deps.appContext,
-                        R.string.msg_created_project,
-                        "Created project \"$cleanName\"",
-                        cleanName,
-                    ),
-                )
-            }
-            refreshWidgetSafe()
-        }
-    }
-
     private fun handleSawSettingsAction(action: WorkshopAction) {
         when (action) {
             is WorkshopAction.SetUnitSystem ->
@@ -550,7 +411,7 @@ class WorkshopViewModel(
                     deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
                     uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(kerfMm = action.kerfMm)) }
                     updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
-                    refreshWidgetSafe()
+                    refreshWorkshopWidget(deps.appContext)
                 }
             is WorkshopAction.SetEdgeTrimMm ->
                 launchSafe {
@@ -559,7 +420,7 @@ class WorkshopViewModel(
                         deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm))
                     }
                     updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
-                    refreshWidgetSafe()
+                    refreshWorkshopWidget(deps.appContext)
                 }
             is WorkshopAction.SetDefaultGrain ->
                 launchSafe { deps.preferencesRepository.setDefaultGrainLock(action.grain) }
@@ -677,11 +538,6 @@ class WorkshopViewModel(
         updateOverrides { it.copy(statusMessage = message) }
     }
 
-    private suspend fun refreshWidgetSafe() {
-        val ctx = deps.appContext ?: return
-        runSuspendCatching { ActiveCutListWidget().updateAll(ctx) }
-    }
-
     companion object {
         fun factory(container: AppContainer, appContext: Context): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -702,6 +558,174 @@ class WorkshopViewModel(
             }
         }
     }
+}
+
+private fun buildWorkshopUiState(
+    planned: PlannedCoreSnapshot,
+    settings: SettingsTierSnapshot,
+    accSnap: AccountSnapshot,
+    deps: WorkshopViewModelDeps,
+): WorkshopUiState {
+    val core = planned.core
+    val plan = planned.plan
+    val ov = accSnap.overrides
+    val safeSheetIdx =
+        if (plan == null || plan.sheets.isEmpty()) 0 else ov.selectedSheetIndex.coerceIn(0, plan.sheets.lastIndex)
+    return WorkshopUiState(
+        isLoading = false,
+        projects = core.projects,
+        activeProject = core.activeProject,
+        parts = core.parts,
+        plan = plan,
+        selectedSheetIndex = safeSheetIdx,
+        selectedPlacedPart = ov.selectedPlacedPart,
+        editingPartId = ov.editingPartId,
+        offcuts = core.offcuts,
+        lumberItems = core.lumber,
+        lumberTotals = BoardFootEngine.calculateTotals(core.lumber),
+        completedCutStepIds = ov.completedCutStepIds,
+        preferences = settings.prefs,
+        tier = settings.tier,
+        entitlementSource = settings.source,
+        isBillingLive = deps.entitlementRepository.isBillingLive,
+        accountState = accSnap.account,
+        syncState = accSnap.sync,
+        isFirebaseConfigured = deps.accountAuthRepository.isFirebaseConfigured,
+        supportsCloudAuth = deps.accountAuthRepository.supportsCloudAuth,
+        isAuthBusy = ov.isAuthBusy,
+        authError = ov.authError,
+        authSuccessTick = ov.authSuccessTick,
+        pendingReauthForDelete = ov.pendingReauthForDelete,
+        advisorReport = if (settings.tier == AppTier.PRO) ov.advisorReport else null,
+        isAnalyzingAdvisor = settings.tier == AppTier.PRO && ov.isAnalyzingAdvisor,
+        statusMessage = ov.statusMessage,
+    )
+}
+
+private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAction) {
+    when (action) {
+        is WorkshopAction.SelectProject ->
+            ctx.launchSafe {
+                ctx.deps.preferencesRepository.setActiveProjectId(action.projectId)
+                ctx.updateOverrides {
+                    it.copy(
+                        selectedSheetIndex = 0,
+                        selectedPlacedPart = null,
+                        editingPartId = null,
+                        completedCutStepIds = emptySet(),
+                        advisorReport = null,
+                    )
+                }
+                refreshWorkshopWidget(ctx.deps.appContext)
+            }
+        is WorkshopAction.CreateProject -> createNewWorkshopProject(ctx, action)
+        is WorkshopAction.ApplyStockPreset ->
+            ctx.stateProvider().activeProject?.let { project ->
+                ctx.launchSafe {
+                    ctx.deps.repository.updateProject(
+                        project.copy(
+                            materialName = action.preset.name,
+                            stockLengthMm = action.preset.lengthMm,
+                            stockWidthMm = action.preset.widthMm,
+                            sheetCost = action.preset.costPerSheet,
+                        ),
+                    )
+                    ctx.updateOverrides {
+                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                    }
+                    refreshWorkshopWidget(ctx.deps.appContext)
+                }
+            }
+        else -> Unit
+    }
+}
+
+private fun createNewWorkshopProject(ctx: CutPlanDispatchContext, action: WorkshopAction.CreateProject) {
+    ctx.launchSafe {
+        val prefs = ctx.stateProvider().preferences
+        val fallbackTitle =
+            resolveWorkshopText(ctx.deps.appContext, R.string.msg_untitled_project, "Untitled Cut Project")
+        val cleanName = action.name.trim().ifBlank { fallbackTitle }
+        val newId =
+            ctx.deps.repository.createProject(
+                CutProject(
+                    name = cleanName,
+                    materialName = action.preset.name,
+                    stockLengthMm = action.preset.lengthMm,
+                    stockWidthMm = action.preset.widthMm,
+                    sheetCost = action.preset.costPerSheet,
+                    kerfMm = prefs.defaultKerfMm,
+                    edgeTrimMm = prefs.defaultEdgeTrimMm,
+                ),
+            )
+        ctx.deps.preferencesRepository.setActiveProjectId(newId)
+        ctx.updateOverrides {
+            it.copy(
+                selectedSheetIndex = 0,
+                selectedPlacedPart = null,
+                editingPartId = null,
+                completedCutStepIds = emptySet(),
+                advisorReport = null,
+                statusMessage =
+                resolveWorkshopText(
+                    ctx.deps.appContext,
+                    R.string.msg_created_project,
+                    "Created project \"$cleanName\"",
+                    cleanName,
+                ),
+            )
+        }
+        refreshWorkshopWidget(ctx.deps.appContext)
+    }
+}
+
+private fun handlePartAndStepAction(ctx: CutPlanDispatchContext, action: WorkshopAction) {
+    when (action) {
+        is WorkshopAction.SavePart ->
+            ctx.stateProvider().activeProject?.id?.let { projectId ->
+                ctx.launchSafe {
+                    ctx.deps.repository.savePart(action.part.copy(projectId = projectId))
+                    ctx.updateOverrides {
+                        it.copy(selectedPlacedPart = null, editingPartId = null, advisorReport = null)
+                    }
+                    refreshWorkshopWidget(ctx.deps.appContext)
+                }
+            }
+        is WorkshopAction.DeletePart ->
+            ctx.launchSafe {
+                ctx.deps.repository.deletePart(action.partId)
+                ctx.updateOverrides {
+                    it.copy(
+                        selectedPlacedPart = null,
+                        editingPartId = if (it.editingPartId == action.partId) null else it.editingPartId,
+                        advisorReport = null,
+                    )
+                }
+                refreshWorkshopWidget(ctx.deps.appContext)
+            }
+        is WorkshopAction.SetEditingPartId -> ctx.updateOverrides { it.copy(editingPartId = action.partId) }
+        is WorkshopAction.SelectSheet ->
+            ctx.updateOverrides {
+                it.copy(selectedSheetIndex = action.index.coerceAtLeast(0), selectedPlacedPart = null)
+            }
+        is WorkshopAction.SelectPlacedPart -> ctx.updateOverrides { it.copy(selectedPlacedPart = action.part) }
+        is WorkshopAction.ToggleCutStep ->
+            ctx.updateOverrides { cur ->
+                val updated =
+                    if (action.stepId in cur.completedCutStepIds) {
+                        cur.completedCutStepIds - action.stepId
+                    } else {
+                        cur.completedCutStepIds + action.stepId
+                    }
+                cur.copy(completedCutStepIds = updated)
+            }
+        else -> Unit
+    }
+}
+
+private suspend fun refreshWorkshopWidget(appContext: Context?) {
+    val ctx = appContext ?: return
+    runSuspendCatching { ActiveCutListWidget().updateAll(ctx) }
 }
 
 private fun resolveWorkshopText(context: Context?, @StringRes resId: Int, fallback: String, vararg args: Any): String {

@@ -6,7 +6,12 @@ import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 
-internal fun sanitizePositiveDim(value: Double, fallback: Double): Double = if (value.isFinite() && value > 0.0) {
+private fun Double.isPositiveFinite(): Boolean = isFinite() && this > 0.0
+
+private fun hasValidRectAndQty(lengthMm: Double, widthMm: Double, quantity: Int): Boolean =
+    lengthMm.isPositiveFinite() && widthMm.isPositiveFinite() && quantity > 0
+
+internal fun sanitizePositiveDim(value: Double, fallback: Double): Double = if (value.isPositiveFinite()) {
     value.coerceAtMost(DimensionFormatter.MAX_MM)
 } else {
     fallback
@@ -28,12 +33,7 @@ internal fun sanitizeProject(project: CutProject): CutProject = project.copy(
 )
 
 internal fun sanitizePart(part: CutPart): CutPart? {
-    if (!part.lengthMm.isFinite() ||
-        !part.widthMm.isFinite() ||
-        part.lengthMm <= 0.0 ||
-        part.widthMm <= 0.0 ||
-        part.quantity <= 0
-    ) {
+    if (!hasValidRectAndQty(part.lengthMm, part.widthMm, part.quantity)) {
         return null
     }
     return part.copy(
@@ -45,12 +45,7 @@ internal fun sanitizePart(part: CutPart): CutPart? {
 }
 
 internal fun sanitizeOffcut(offcut: OffcutItem): OffcutItem? {
-    if (!offcut.lengthMm.isFinite() ||
-        !offcut.widthMm.isFinite() ||
-        offcut.lengthMm <= 0.0 ||
-        offcut.widthMm <= 0.0 ||
-        offcut.quantity <= 0
-    ) {
+    if (!hasValidRectAndQty(offcut.lengthMm, offcut.widthMm, offcut.quantity)) {
         return null
     }
     return offcut.copy(
@@ -65,12 +60,7 @@ internal fun sanitizeOffcut(offcut: OffcutItem): OffcutItem? {
 }
 
 internal fun sanitizeLumber(item: LumberLineItem): LumberLineItem? {
-    if (!item.lengthMm.isFinite() ||
-        !item.widthMm.isFinite() ||
-        item.lengthMm <= 0.0 ||
-        item.widthMm <= 0.0 ||
-        item.quantity <= 0
-    ) {
+    if (!hasValidRectAndQty(item.lengthMm, item.widthMm, item.quantity)) {
         return null
     }
     return item.copy(

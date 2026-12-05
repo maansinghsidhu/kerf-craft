@@ -143,31 +143,15 @@ class GuillotineCutOptimizer {
         instance: PartInstance,
         kerf: Double,
     ): Boolean {
-        if (!project.stockLengthMm.isFinite() ||
-            !project.stockWidthMm.isFinite() ||
-            project.stockLengthMm <= 0.0 ||
-            project.stockWidthMm <= 0.0
-        ) {
-            return false
+        val sheet = createFullWorkingSheet(sheets.size + 1, project, trim)
+        val fit = sheet?.let { findBestFit(it.freeRects, instance.part) }
+        return if (sheet != null && fit != null) {
+            commitPlacement(sheet, instance, fit, kerf)
+            sheets.add(sheet)
+            true
+        } else {
+            false
         }
-        val safeSheetCost = project.sheetCost.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
-        val sheet =
-            WorkingSheet(
-                sheetIndex = sheets.size + 1,
-                spec =
-                StockSpec(
-                    name = project.materialName.ifBlank { "Standard Sheet" },
-                    lengthMm = project.stockLengthMm,
-                    widthMm = project.stockWidthMm,
-                    isOffcutStock = false,
-                    trimMm = trim,
-                    sheetCost = safeSheetCost,
-                ),
-            )
-        val fit = findBestFit(sheet.freeRects, instance.part) ?: return false
-        commitPlacement(sheet, instance, fit, kerf)
-        sheets.add(sheet)
-        return true
     }
 
     private fun findBestFit(freeRects: List<FreeRect>, part: CutPart): FitCandidate? {
@@ -362,13 +346,7 @@ class GuillotineCutOptimizer {
         val totalLinearCut = layouts.sumOf { it.linearCutLengthMm }
         val totalEdgeBandingMm =
             allParts
-                .filter {
-                    it.lengthMm.isFinite() &&
-                        it.widthMm.isFinite() &&
-                        it.lengthMm > 0.0 &&
-                        it.widthMm > 0.0 &&
-                        it.quantity > 0
-                }
+                .filter { it.lengthMm.isPositiveDimension() && it.widthMm.isPositiveDimension() && it.quantity > 0 }
                 .sumOf { part ->
                     val safeQty = part.quantity.coerceAtMost(MAX_ITEM_QUANTITY)
                     part.edgeBanding.linearLengthMm(part.lengthMm, part.widthMm) * safeQty
@@ -400,12 +378,34 @@ class GuillotineCutOptimizer {
     }
 }
 
+private fun Double.isPositiveDimension(): Boolean = isFinite() && this > 0.0
+
+private fun CutProject.hasValidStockBounds(): Boolean =
+    stockLengthMm.isPositiveDimension() && stockWidthMm.isPositiveDimension()
+
+private fun createFullWorkingSheet(sheetIndex: Int, project: CutProject, trim: Double): WorkingSheet? =
+    if (!project.hasValidStockBounds()) {
+        null
+    } else {
+        val safeSheetCost = project.sheetCost.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
+        WorkingSheet(
+            sheetIndex = sheetIndex,
+            spec =
+            StockSpec(
+                name = project.materialName.ifBlank { "Standard Sheet" },
+                lengthMm = project.stockLengthMm,
+                widthMm = project.stockWidthMm,
+                isOffcutStock = false,
+                trimMm = trim,
+                sheetCost = safeSheetCost,
+            ),
+        )
+    }
+
 private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
     .filter {
-        it.lengthMm.isFinite() &&
-            it.widthMm.isFinite() &&
-            it.lengthMm > 0.0 &&
-            it.widthMm > 0.0 &&
+        it.lengthMm.isPositiveDimension() &&
+            it.widthMm.isPositiveDimension() &&
             it.quantity > 0
     }
     .flatMap { part ->
@@ -419,13 +419,7 @@ private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
     )
 
 private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> = offcuts
-    .filter {
-        it.lengthMm.isFinite() &&
-            it.widthMm.isFinite() &&
-            it.lengthMm > 0.0 &&
-            it.widthMm > 0.0 &&
-            it.quantity > 0
-    }
+    .filter { it.lengthMm.isPositiveDimension() && it.widthMm.isPositiveDimension() && it.quantity > 0 }
     .flatMap { item ->
         val safeQty = item.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
         List(safeQty) { item.copy(quantity = 1) }
