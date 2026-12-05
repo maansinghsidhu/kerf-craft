@@ -79,10 +79,7 @@ private data class PlanInputs(
     val useOffcutsFirst: Boolean,
 )
 
-private data class PlannedCoreSnapshot(
-    val core: CoreSnapshot,
-    val plan: CutPlanResult?,
-)
+private data class PlannedCoreSnapshot(val core: CoreSnapshot, val plan: CutPlanResult?)
 
 private data class SettingsTierSnapshot(
     val prefs: WorkshopPreferences,

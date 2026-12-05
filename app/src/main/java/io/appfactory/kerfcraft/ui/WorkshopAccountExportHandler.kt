@@ -428,11 +428,7 @@ private suspend fun exportProjectArtifact(
     }
 }
 
-private suspend fun exportPdfArtifact(
-    context: Context,
-    deps: WorkshopViewModelDeps,
-    state: WorkshopUiState,
-): String? {
+private suspend fun exportPdfArtifact(context: Context, deps: WorkshopViewModelDeps, state: WorkshopUiState): String? {
     val project = state.activeProject
     val plan = state.plan
     val localized = AppLocaleManager.wrapContext(context)
@@ -448,11 +444,7 @@ private suspend fun exportPdfArtifact(
     }
 }
 
-private suspend fun exportPngArtifact(
-    context: Context,
-    deps: WorkshopViewModelDeps,
-    state: WorkshopUiState,
-): String? {
+private suspend fun exportPngArtifact(context: Context, deps: WorkshopViewModelDeps, state: WorkshopUiState): String? {
     val project = state.activeProject
     val sheet = state.plan?.sheets?.getOrNull(state.selectedSheetIndex)
     val localized = AppLocaleManager.wrapContext(context)
