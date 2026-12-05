@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_project"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_project"
+        android:shortcutShortLabel="@string/shortcut_new_project_short"
+        android:shortcutLongLabel="@string/shortcut_new_project_long">
+        <intent
+            android:action="io.appfactory.kerfcraft.action.NEW_PROJECT"
+            android:targetPackage="com.kerfcraft"
+            android:targetClass="io.appfactory.kerfcraft.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="board_foot"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_board_foot"
+        android:shortcutShortLabel="@string/shortcut_board_foot_short"
+        android:shortcutLongLabel="@string/shortcut_board_foot_long">
+        <intent
+            android:action="io.appfactory.kerfcraft.action.BOARD_FOOT"
+            android:targetPackage="com.kerfcraft"
+            android:targetClass="io.appfactory.kerfcraft.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="fraction_converter"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_fraction"
+        android:shortcutShortLabel="@string/shortcut_fraction_short"
+        android:shortcutLongLabel="@string/shortcut_fraction_long">
+        <intent
+            android:action="io.appfactory.kerfcraft.action.FRACTION_CONVERTER"
+            android:targetPackage="com.kerfcraft"
+            android:targetClass="io.appfactory.kerfcraft.MainActivity" />
+    </shortcut>
+</shortcuts>
