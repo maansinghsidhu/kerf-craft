@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.kerfcraft.BuildConfig
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.AppTier
 import io.appfactory.kerfcraft.platform.DistributionInfo
@@ -294,27 +295,29 @@ private fun PlanActionBlock(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!isPro) {
-            val cycleTitle = stringResource(selectedCycle.titleRes)
-            val cyclePrice = stringResource(selectedCycle.priceRes)
-            Button(
-                onClick = onActivatePro,
-                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("subscription_upgrade_button"),
-            ) {
-                val ctaLabel = when {
-                    isFoss -> stringResource(R.string.sub_cta_foss)
-                    isBillingLive -> stringResource(R.string.sub_cta_billing_live, cycleTitle, cyclePrice)
-                    else -> stringResource(R.string.sub_cta_preview, cycleTitle)
+            if (BuildConfig.DEBUG || isBillingLive) {
+                val cycleTitle = stringResource(selectedCycle.titleRes)
+                val cyclePrice = stringResource(selectedCycle.priceRes)
+                Button(
+                    onClick = onActivatePro,
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("subscription_upgrade_button"),
+                ) {
+                    val ctaLabel = when {
+                        isFoss -> stringResource(R.string.sub_cta_foss)
+                        isBillingLive -> stringResource(R.string.sub_cta_billing_live, cycleTitle, cyclePrice)
+                        else -> stringResource(R.string.sub_cta_preview, cycleTitle)
+                    }
+                    Text(ctaLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(ctaLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!isBillingLive) {
+                    Text(
+                        text = stringResource(if (isFoss) R.string.sub_note_foss else R.string.sub_note_preview),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            if (!isBillingLive) {
-                Text(
-                    text = stringResource(if (isFoss) R.string.sub_note_foss else R.string.sub_note_preview),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
+        } else if (BuildConfig.DEBUG) {
             OutlinedButton(
                 onClick = onSwitchFree,
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("subscription_downgrade_button"),

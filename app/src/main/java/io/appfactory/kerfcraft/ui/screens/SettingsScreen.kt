@@ -215,7 +215,7 @@ private fun SettingsLazyList(
         item(key = "about_growth_card") {
             AboutAndGrowthCard(context = context, onOpenLicenses = { onOpenLegal(LegalDocumentType.LICENSES) })
         }
-        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+        if (BuildConfig.DEBUG) {
             item(key = "developer_preview_card") {
                 DeveloperPreviewSection(
                     isPro = state.isPro,
