@@ -77,7 +77,7 @@ object DimensionFormatter {
             val divisor = gcdInt(rem, FRACTION_DENOMINATOR)
             val num = rem / divisor
             val den = FRACTION_DENOMINATOR / divisor
-            if (whole == 0) "$num/$den\"" else "$whole $num/$den\""
+            if (whole == 0L) "$num/$den\"" else "$whole $num/$den\""
         }
     }
 

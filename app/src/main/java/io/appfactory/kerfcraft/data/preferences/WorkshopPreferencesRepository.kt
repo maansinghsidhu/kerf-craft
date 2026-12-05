@@ -73,27 +73,28 @@ class WorkshopPreferencesRepository(internal val dataStore: DataStore<Preference
         dataStore.data
             .catch { err ->
                 if (err is IOException) emit(emptyPreferences()) else throw err
-            }.map { prefs ->
-            WorkshopPreferences(
-                unitSystem =
-                runCatching { UnitSystem.valueOf(prefs[WorkshopPrefKeys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
-                    .getOrDefault(UnitSystem.IMPERIAL),
-                themeMode =
-                runCatching { ThemeMode.valueOf(prefs[WorkshopPrefKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
-                    .getOrDefault(ThemeMode.SYSTEM),
-                dynamicColor = prefs[WorkshopPrefKeys.DYNAMIC_COLOR] ?: false,
-                defaultKerfMm = prefs[WorkshopPrefKeys.DEFAULT_KERF_MM] ?: 3.175,
-                defaultEdgeTrimMm = prefs[WorkshopPrefKeys.DEFAULT_TRIM_MM] ?: 6.35,
-                defaultGrainLock =
-                runCatching {
-                    GrainDirection.valueOf(prefs[WorkshopPrefKeys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name)
-                }.getOrDefault(GrainDirection.NONE),
-                useOffcutsFirst = prefs[WorkshopPrefKeys.USE_OFFCUTS_FIRST] ?: false,
-                hapticsEnabled = prefs[WorkshopPrefKeys.HAPTICS_ENABLED] ?: true,
-                activeProjectId = prefs[WorkshopPrefKeys.ACTIVE_PROJECT_ID] ?: 1L,
-                onboardingDismissed = prefs[WorkshopPrefKeys.ONBOARDING_DISMISSED] ?: false,
-            )
-        }
+            }
+            .map { prefs ->
+                WorkshopPreferences(
+                    unitSystem =
+                    runCatching { UnitSystem.valueOf(prefs[WorkshopPrefKeys.UNIT_SYSTEM] ?: UnitSystem.IMPERIAL.name) }
+                        .getOrDefault(UnitSystem.IMPERIAL),
+                    themeMode =
+                    runCatching { ThemeMode.valueOf(prefs[WorkshopPrefKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name) }
+                        .getOrDefault(ThemeMode.SYSTEM),
+                    dynamicColor = prefs[WorkshopPrefKeys.DYNAMIC_COLOR] ?: false,
+                    defaultKerfMm = prefs[WorkshopPrefKeys.DEFAULT_KERF_MM] ?: 3.175,
+                    defaultEdgeTrimMm = prefs[WorkshopPrefKeys.DEFAULT_TRIM_MM] ?: 6.35,
+                    defaultGrainLock =
+                    runCatching {
+                        GrainDirection.valueOf(prefs[WorkshopPrefKeys.DEFAULT_GRAIN] ?: GrainDirection.NONE.name)
+                    }.getOrDefault(GrainDirection.NONE),
+                    useOffcutsFirst = prefs[WorkshopPrefKeys.USE_OFFCUTS_FIRST] ?: false,
+                    hapticsEnabled = prefs[WorkshopPrefKeys.HAPTICS_ENABLED] ?: true,
+                    activeProjectId = prefs[WorkshopPrefKeys.ACTIVE_PROJECT_ID] ?: 1L,
+                    onboardingDismissed = prefs[WorkshopPrefKeys.ONBOARDING_DISMISSED] ?: false,
+                )
+            }
 
     suspend fun setUnitSystem(unitSystem: UnitSystem) {
         dataStore.edit { it[WorkshopPrefKeys.UNIT_SYSTEM] = unitSystem.name }
