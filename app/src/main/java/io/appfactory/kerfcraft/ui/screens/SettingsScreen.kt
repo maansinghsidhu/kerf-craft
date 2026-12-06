@@ -328,7 +328,7 @@ private fun AccountOrOfflineCard(
                 ) {
                     Text(
                         stringResource(R.string.settings_export_backup),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -336,7 +336,7 @@ private fun AccountOrOfflineCard(
                     onClick = onImportJson,
                     modifier = Modifier.weight(1f).testTag("offline_import_backup_button"),
                 ) {
-                    Text(stringResource(R.string.settings_import), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_import), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -630,7 +630,9 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultKerfMm - kerfMm) < 0.1,
                     onClick = { onSetKerfMm(kerfMm) },
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(label, style = MonoDimensionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("kerf_preset_$idx"),
                 )
             }
@@ -642,7 +644,9 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultEdgeTrimMm - trimMm) < 0.1,
                     onClick = { onSetEdgeTrimMm(trimMm) },
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(label, style = MonoDimensionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("trim_preset_$idx"),
                 )
             }

@@ -35,7 +35,7 @@
     <string name="shop_tab_offcuts">الفضلات والتكلفة</string>
     <string name="shop_tab_advisor">مستشار AI</string>
 
-    <string name="unit_imperial_label">إمبراطوري (1/16\")</string>
+    <string name="unit_imperial_label">إمبراطوري (&#x2066;1/16\"&#x2069;)</string>
     <string name="unit_imperial_short">بوصة</string>
     <string name="unit_metric_label">متري (mm)</string>
     <string name="unit_metric_short">ملم</string>
@@ -222,7 +222,7 @@
 
     <string name="settings_units_kerf_title">الوحدات وعرض الشفرة والهامش</string>
     <string name="settings_measurement_units">وحدات القياس</string>
-    <string name="settings_saw_blade_kerf">عرض شفرة المنشار (%1$s)</string>
+    <string name="settings_saw_blade_kerf">عرض شفرة المنشار (&#x2066;%1$s&#x2069;)</string>
     <string name="settings_edge_trim_margin">هامش تشذيب الحواف المحيطي</string>
     <string name="settings_default_grain_lock">قفل الألياف الافتراضي</string>
 

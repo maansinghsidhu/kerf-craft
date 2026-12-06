@@ -198,7 +198,7 @@
     <string name="settings_offline_title">Offline-Werkstattspeicher</string>
     <string name="settings_offline_channel">Kanal: %1$s · Keine Cloud, Keine Tracker</string>
     <string name="settings_offline_desc">Ihre Projekte bleiben strikt auf dem Gerät. Nutzen Sie portable JSON-Backups.</string>
-    <string name="settings_export_backup">Backup Exportieren</string>
+    <string name="settings_export_backup">Exportieren</string>
     <string name="settings_import">Importieren</string>
 
     <string name="settings_account_title">Konto &amp; Cloud-Sync</string>
