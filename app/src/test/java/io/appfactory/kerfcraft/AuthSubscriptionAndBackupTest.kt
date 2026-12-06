@@ -18,7 +18,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
@@ -199,7 +198,7 @@ class AuthSubscriptionAndBackupTest {
         )
         viewModelStore = ViewModelStore()
         val factory = viewModelFactory {
-            initializer { WorkshopViewModel(deps, createSavedStateHandle()) }
+            initializer { WorkshopViewModel(deps) }
         }
         viewModel = ViewModelProvider(viewModelStore, factory)[WorkshopViewModel::class.java]
     }
