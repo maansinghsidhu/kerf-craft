@@ -419,7 +419,7 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
                 ),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             val formattedCost = DimensionFormatter.formatCurrency(preview.estimatedCost)

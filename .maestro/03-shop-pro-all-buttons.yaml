@@ -147,13 +147,21 @@ appId: io.appfactory.kerfcraft
 # Pro Blueprint PDF & Sheet PNG export on Cut-Map
 - tapOn:
     id: "nav_cutmap"
+- extendedWaitUntil:
+    visible:
+      id: "kpi_sheets"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "export_pdf_button"
+    direction: DOWN
 - tapOn:
     id: "export_pdf_button"
 - waitForAnimationToEnd:
     timeout: 1500
 - back
 - extendedWaitUntil:
-    visible: "Exported.*"
+    visible: "Exported .*\\.pdf.*"
     timeout: 8000
 - takeScreenshot: "btn_35_cutmap_export_pdf_pro"
 
@@ -163,6 +171,6 @@ appId: io.appfactory.kerfcraft
     timeout: 1500
 - back
 - extendedWaitUntil:
-    visible: "Exported.*"
+    visible: "Exported .*\\.png.*"
     timeout: 8000
 - takeScreenshot: "btn_36_cutmap_export_png_pro"

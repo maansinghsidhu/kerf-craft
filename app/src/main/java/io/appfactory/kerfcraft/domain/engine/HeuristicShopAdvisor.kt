@@ -123,7 +123,7 @@ class HeuristicShopAdvisor(private val optimizer: GuillotineCutOptimizer = Guill
                 AdvisorRecommendation(
                     title = "Switch to 3/32\" Thin-Kerf Blade",
                     category = "Saw Setup",
-                    impactSummary = "Save ${input.plan.sheets.size - simulated.sheets.size} sheet",
+                    impactSummary = "Save ${input.plan.sheets.size - simulated.sheets.size} sheet(s)",
                     detail =
                     "Dropping kerf from ${DimensionFormatter.formatKerf(
                         input.project.kerfMm,
