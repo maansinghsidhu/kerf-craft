@@ -38,6 +38,12 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
+# Collect button E2E screenshots wherever Maestro wrote them into maestro-artifacts/buttons/
+while IFS= read -r -d '' f; do
+  fname=$(basename "$f")
+  mv -f "$f" "maestro-artifacts/buttons/${fname#btn_}"
+done < <(find . maestro-artifacts/debug "$HOME/.maestro/tests" -maxdepth 4 -name "btn_*.png" -print0 2>/dev/null || true)
+
 # 13-Language Real Emulator Screenshot Sweep
 LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
 I18N_EXIT=0
@@ -52,6 +58,10 @@ if [ "$MAESTRO_EXIT" -eq 0 ]; then
       echo "::error::i18n capture failed for locale $LOCALE"
       I18N_EXIT=1
     }
+    while IFS= read -r -d '' f; do
+      fname=$(basename "$f")
+      mv -f "$f" "maestro-artifacts/i18n/${fname#i18n_}"
+    done < <(find . "$HOME/.maestro/tests" -maxdepth 4 -name "i18n_${LOCALE}_*.png" -print0 2>/dev/null || true)
     LOCALE_CRASH=$(adb logcat -d | grep -E "FATAL EXCEPTION|Process: $APP_ID|ANR in $APP_ID" || true)
     if echo "$LOCALE_CRASH" | grep -q "$APP_ID"; then
       echo "::error::Crash detected in logcat during locale $LOCALE"

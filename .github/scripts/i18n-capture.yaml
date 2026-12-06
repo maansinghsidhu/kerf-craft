@@ -5,11 +5,11 @@ appId: io.appfactory.kerfcraft
     visible:
       id: "kpi_sheets"
     timeout: 12000
-- takeScreenshot: "maestro-artifacts/i18n/${LOCALE}_01_home"
+- takeScreenshot: "i18n_${LOCALE}_01_home"
 - tapOn:
     id: "nav_settings"
 - extendedWaitUntil:
     visible:
       id: "settings_screen"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/i18n/${LOCALE}_02_settings"
+- takeScreenshot: "i18n_${LOCALE}_02_settings"

@@ -10,17 +10,26 @@ appId: io.appfactory.kerfcraft
 - assertVisible:
     id: "board_foot_totals_card"
 - assertVisible: "Board-Foot Calculator"
-- takeScreenshot: "maestro-artifacts/buttons/17_lumber_initial"
+- takeScreenshot: "btn_17_lumber_initial"
 
 # Select Species + Thickness + Edit Inputs + Add to Tally
 - tapOn:
     id: "species_chip_black_walnut"
 - tapOn:
     id: "quarter_chip_8"
+- scrollUntilVisible:
+    element:
+      id: "bf_label_input"
+    direction: DOWN
 - tapOn:
     id: "bf_label_input"
 - eraseText: 30
 - inputText: "QA Walnut Slab"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "bf_qty_input"
+    direction: DOWN
 - tapOn:
     id: "bf_qty_input"
 - eraseText: 10
@@ -35,12 +44,12 @@ appId: io.appfactory.kerfcraft
 - scrollUntilVisible:
     element: "QA Walnut Slab.*"
     direction: DOWN
-- takeScreenshot: "maestro-artifacts/buttons/18_lumber_bf_added"
+- takeScreenshot: "btn_18_lumber_bf_added"
 
 # Delete added Lumber Tally item
 - tapOn: "Remove QA Walnut Slab"
 - assertNotVisible: "QA Walnut Slab.*"
-- takeScreenshot: "maestro-artifacts/buttons/19_lumber_bf_deleted"
+- takeScreenshot: "btn_19_lumber_bf_deleted"
 
 # Switch to 1/16" <-> mm Fraction Converter
 - scrollUntilVisible:
@@ -51,13 +60,13 @@ appId: io.appfactory.kerfcraft
     id: "lumber_subtab_fractions"
 - assertVisible:
     id: "fraction_converter_card"
-- takeScreenshot: "maestro-artifacts/buttons/20_lumber_fractions"
+- takeScreenshot: "btn_20_lumber_fractions"
 
 # Tap Fraction Quick Chip (3/4")
 - tapOn:
     id: "fraction_quick_3_4"
 - assertVisible: ".*0.750\".*"
-- takeScreenshot: "maestro-artifacts/buttons/21_lumber_fraction_chip"
+- takeScreenshot: "btn_21_lumber_fraction_chip"
 
 # Switch to mm Input mode & convert 619 mm -> 24 3/8"
 - tapOn:
@@ -68,4 +77,4 @@ appId: io.appfactory.kerfcraft
 - inputText: "619"
 - hideKeyboard
 - assertVisible: ".*24 3/8\".*"
-- takeScreenshot: "maestro-artifacts/buttons/22_lumber_fraction_mm"
+- takeScreenshot: "btn_22_lumber_fraction_mm"

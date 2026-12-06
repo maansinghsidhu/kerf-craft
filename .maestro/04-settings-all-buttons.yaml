@@ -9,17 +9,18 @@ appId: io.appfactory.kerfcraft
     id: "nav_settings"
 - assertVisible:
     id: "settings_screen"
-- takeScreenshot: "maestro-artifacts/buttons/37_settings_top"
+- takeScreenshot: "btn_37_settings_top"
 
 # Offline Backup Export (creates export file for Clear Cache test later)
 - tapOn:
     id: "offline_export_backup_button"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 1500
 - back
 - extendedWaitUntil:
     visible: "Exported local backup.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/38_settings_offline_backup"
+- takeScreenshot: "btn_38_settings_offline_backup"
 
 # Units, Saw Kerf, Edge Trim & Default Grain Lock
 - scrollUntilVisible:
@@ -34,7 +35,7 @@ appId: io.appfactory.kerfcraft
     id: "trim_preset_1"
 - tapOn:
     id: "settings_grain_length"
-- takeScreenshot: "maestro-artifacts/buttons/39_settings_units_kerf_trim_grain"
+- takeScreenshot: "btn_39_settings_units_kerf_trim_grain"
 
 # Appearance: Dark theme, Dynamic Color, Haptics
 - scrollUntilVisible:
@@ -47,14 +48,14 @@ appId: io.appfactory.kerfcraft
     id: "dynamic_color_switch"
 - tapOn:
     id: "haptics_switch"
-- takeScreenshot: "maestro-artifacts/buttons/40_settings_dark_theme"
+- takeScreenshot: "btn_40_settings_dark_theme"
 - tapOn:
     id: "theme_chip_light"
 - tapOn:
     id: "dynamic_color_switch"
 - tapOn:
     id: "haptics_switch"
-- takeScreenshot: "maestro-artifacts/buttons/41_settings_light_theme"
+- takeScreenshot: "btn_41_settings_light_theme"
 
 # Language Picker Dialog
 - scrollUntilVisible:
@@ -65,7 +66,7 @@ appId: io.appfactory.kerfcraft
     id: "settings_language_card"
 - assertVisible:
     id: "language_picker_dialog"
-- takeScreenshot: "maestro-artifacts/buttons/42_settings_language_dialog"
+- takeScreenshot: "btn_42_settings_language_dialog"
 - tapOn:
     id: "language_picker_cancel_button"
 - assertNotVisible:
@@ -83,12 +84,12 @@ appId: io.appfactory.kerfcraft
 - extendedWaitUntil:
     visible: "Cleared.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/43_settings_clear_cache"
+- takeScreenshot: "btn_43_settings_clear_cache"
 
 - tapOn:
     id: "privacy_policy_row"
 - assertVisible: "Offline-First Design"
-- takeScreenshot: "maestro-artifacts/buttons/44_settings_privacy_dialog"
+- takeScreenshot: "btn_44_settings_privacy_dialog"
 - tapOn:
     id: "legal_dialog_close_button"
 
@@ -105,12 +106,13 @@ appId: io.appfactory.kerfcraft
     direction: DOWN
 - tapOn:
     id: "share_app_row"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 1500
 - back
 - tapOn:
     id: "licenses_row"
 - assertVisible: "Bundled Workshop Typography"
-- takeScreenshot: "maestro-artifacts/buttons/45_settings_licenses_dialog"
+- takeScreenshot: "btn_45_settings_licenses_dialog"
 - tapOn:
     id: "legal_dialog_close_button"
 
@@ -130,8 +132,8 @@ appId: io.appfactory.kerfcraft
 - extendedWaitUntil:
     visible: "PRO"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/46_settings_dev_pro_on"
+- takeScreenshot: "btn_46_settings_dev_pro_on"
 - tapOn:
     id: "tier_pro_switch"
 - assertNotVisible: "PRO"
-- takeScreenshot: "maestro-artifacts/buttons/47_settings_dev_free_restored"
+- takeScreenshot: "btn_47_settings_dev_free_restored"

@@ -11,20 +11,20 @@ appId: io.appfactory.kerfcraft
     id: "cutmap_canvas_card"
 - assertVisible:
     id: "onboarding_banner"
-- takeScreenshot: "maestro-artifacts/buttons/01_cutmap_initial"
+- takeScreenshot: "btn_01_cutmap_initial"
 
 # Dismiss onboarding banner & verify gone
 - tapOn:
     id: "dismiss_onboarding_button"
 - assertNotVisible:
     id: "onboarding_banner"
-- takeScreenshot: "maestro-artifacts/buttons/02_cutmap_onboarding_dismissed"
+- takeScreenshot: "btn_02_cutmap_onboarding_dismissed"
 
 # Canvas Zoom In / Out / Reset
 - tapOn:
     id: "canvas_zoom_in"
 - assertVisible: "125%"
-- takeScreenshot: "maestro-artifacts/buttons/03_cutmap_zoom_in"
+- takeScreenshot: "btn_03_cutmap_zoom_in"
 - tapOn:
     id: "canvas_zoom_out"
 - assertVisible: "100%"
@@ -33,13 +33,13 @@ appId: io.appfactory.kerfcraft
 - tapOn:
     id: "canvas_zoom_reset"
 - assertVisible: "100%"
-- takeScreenshot: "maestro-artifacts/buttons/04_cutmap_zoom_reset"
+- takeScreenshot: "btn_04_cutmap_zoom_reset"
 
 # Tap canvas viewport to inspect placed part
 - tapOn:
     id: "cutmap_canvas_viewport"
     point: "30%,40%"
-- takeScreenshot: "maestro-artifacts/buttons/05_cutmap_part_inspected"
+- takeScreenshot: "btn_05_cutmap_part_inspected"
 
 # Stock Preset switch -> multi-sheet pagination
 - tapOn:
@@ -48,11 +48,11 @@ appId: io.appfactory.kerfcraft
     visible:
       id: "sheet_tab_2"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/06_cutmap_preset_baltic_5x5"
+- takeScreenshot: "btn_06_cutmap_preset_baltic_5x5"
 - tapOn:
     id: "sheet_tab_2"
 - assertVisible: "Sheet #2.*"
-- takeScreenshot: "maestro-artifacts/buttons/07_cutmap_sheet_tab_2"
+- takeScreenshot: "btn_07_cutmap_sheet_tab_2"
 - tapOn:
     id: "preset_ply_4x8"
 - assertVisible: "Sheet #1.*"
@@ -60,10 +60,12 @@ appId: io.appfactory.kerfcraft
 # Switch project chip
 - tapOn:
     id: "project_chip_2"
+- waitForAnimationToEnd:
+    timeout: 2000
 - scrollUntilVisible:
     element: "Cabinet Side.*"
     direction: DOWN
-- takeScreenshot: "maestro-artifacts/buttons/08_cutmap_switch_project"
+- takeScreenshot: "btn_08_cutmap_switch_project"
 
 # Create New Project dialog (cancel check + real create)
 - scrollUntilVisible:
@@ -92,7 +94,7 @@ appId: io.appfactory.kerfcraft
     timeout: 8000
 - assertVisible:
     id: "empty_add_part_button"
-- takeScreenshot: "maestro-artifacts/buttons/09_cutmap_new_project_empty"
+- takeScreenshot: "btn_09_cutmap_new_project_empty"
 
 # Empty Add Part -> Cancel check, then Add Part with grain & edge banding
 - tapOn:
@@ -130,7 +132,7 @@ appId: io.appfactory.kerfcraft
 - scrollUntilVisible:
     element: "Drawer Front.*"
     direction: DOWN
-- takeScreenshot: "maestro-artifacts/buttons/10_cutmap_part_added"
+- takeScreenshot: "btn_10_cutmap_part_added"
 
 # Edit Part
 - tapOn: "Edit Drawer Front"
@@ -146,7 +148,7 @@ appId: io.appfactory.kerfcraft
 - scrollUntilVisible:
     element: "Drawer Front Pro.*"
     direction: DOWN
-- takeScreenshot: "maestro-artifacts/buttons/11_cutmap_part_edited"
+- takeScreenshot: "btn_11_cutmap_part_edited"
 
 # Exports (TXT, CSV, locked PDF/PNG in Free tier)
 - scrollUntilVisible:
@@ -155,35 +157,37 @@ appId: io.appfactory.kerfcraft
     direction: UP
 - tapOn:
     id: "export_txt_button"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 1500
 - back
 - extendedWaitUntil:
     visible: "Exported.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/12_cutmap_export_txt"
+- takeScreenshot: "btn_12_cutmap_export_txt"
 
 - tapOn:
     id: "export_csv_button"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 1500
 - back
 - extendedWaitUntil:
     visible: "Exported.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/13_cutmap_export_csv"
+- takeScreenshot: "btn_13_cutmap_export_csv"
 
 - tapOn:
     id: "export_pdf_button"
 - extendedWaitUntil:
     visible: ".*Pro.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/14_cutmap_export_pdf_locked"
+- takeScreenshot: "btn_14_cutmap_export_pdf_locked"
 
 - tapOn:
     id: "export_png_button"
 - extendedWaitUntil:
     visible: ".*Pro.*"
     timeout: 8000
-- takeScreenshot: "maestro-artifacts/buttons/15_cutmap_export_png_locked"
+- takeScreenshot: "btn_15_cutmap_export_png_locked"
 
 # Delete Part & verify empty state returns
 - scrollUntilVisible:
@@ -196,4 +200,4 @@ appId: io.appfactory.kerfcraft
     direction: UP
 - assertVisible:
     id: "empty_cutlist_card"
-- takeScreenshot: "maestro-artifacts/buttons/16_cutmap_part_deleted"
+- takeScreenshot: "btn_16_cutmap_part_deleted"
