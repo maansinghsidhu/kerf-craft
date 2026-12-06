@@ -15,6 +15,11 @@ import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
@@ -30,7 +35,9 @@ import io.appfactory.kerfcraft.ui.WorkshopViewModelDeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -43,14 +50,15 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class AppRootUiTest {
-    @get:Rule
-    val composeRule = createComposeRule()
-
-    @get:Rule
+    @get:Rule(order = 0)
     val tempFolder = TemporaryFolder()
+
+    @get:Rule(order = 1)
+    val composeRule = createComposeRule()
 
     private lateinit var database: KerfCraftDatabase
     private lateinit var dataStoreScope: CoroutineScope
+    private lateinit var viewModelStore: ViewModelStore
     private lateinit var viewModel: WorkshopViewModel
 
     @Before
@@ -73,29 +81,34 @@ class AppRootUiTest {
                 produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
             )
         val optimizer = GuillotineCutOptimizer()
-        viewModel =
-            WorkshopViewModel(
-                WorkshopViewModelDeps(
-                    repository =
-                    WorkshopRepository(
-                        projectDao = database.cutProjectDao(),
-                        inventoryDao = database.workshopInventoryDao(),
-                        optimizer = optimizer,
-                    ),
-                    preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
-                    entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
-                    accountAuthRepository = PlatformAccountAuthRepository(context),
-                    aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+        val deps =
+            WorkshopViewModelDeps(
+                repository =
+                WorkshopRepository(
+                    projectDao = database.cutProjectDao(),
+                    inventoryDao = database.workshopInventoryDao(),
                     optimizer = optimizer,
-                    exporter = CutListExporter(),
-                    appContext = null,
                 ),
+                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+                accountAuthRepository = PlatformAccountAuthRepository(context),
+                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+                optimizer = optimizer,
+                exporter = CutListExporter(),
+                appContext = null,
             )
+        viewModelStore = ViewModelStore()
+        val factory =
+            viewModelFactory {
+                initializer { WorkshopViewModel(deps, createSavedStateHandle()) }
+            }
+        viewModel = ViewModelProvider(viewModelStore, factory)[WorkshopViewModel::class.java]
     }
 
     @After
     fun tearDown() {
-        dataStoreScope.cancel()
+        viewModelStore.clear()
+        runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         database.close()
     }
 
