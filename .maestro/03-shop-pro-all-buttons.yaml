@@ -58,6 +58,9 @@ appId: io.appfactory.kerfcraft
     visible:
       id: "subscription_downgrade_button"
     timeout: 8000
+- scrollUntilVisible:
+    element: "PRO ACTIVE"
+    direction: UP
 - assertVisible: "PRO ACTIVE"
 - takeScreenshot: "btn_28_subscription_pro_activated"
 

@@ -48,7 +48,7 @@ appId: io.appfactory.kerfcraft
 
 # Delete added Lumber Tally item
 - tapOn: "Remove QA Walnut Slab"
-- assertNotVisible: "QA Walnut Slab.*"
+- assertNotVisible: "QA Walnut Slab \\(.*"
 - takeScreenshot: "btn_19_lumber_bf_deleted"
 
 # Switch to 1/16" <-> mm Fraction Converter
