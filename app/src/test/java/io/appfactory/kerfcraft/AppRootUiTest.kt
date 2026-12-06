@@ -40,6 +40,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -180,14 +181,18 @@ class AppRootUiTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp")
     fun cutMap_addEditAndDeletePart_updatesPartsListAndPlan() {
         launchAndAwaitSeed()
 
         val initialCount = viewModel.uiState.value.parts.size
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("add_part_button"))
-        composeRule.onNodeWithTag("add_part_button").performClick()
-        composeRule.onNodeWithTag("part_label_input").performTextInput("Test Cleat")
-        composeRule.onNodeWithTag("part_save_button").performClick()
+        composeRule.onNodeWithTag("add_part_button").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextInput("Test Cleat")
+        composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
+        }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.uiState.value.parts.size == initialCount + 1 &&
@@ -195,15 +200,18 @@ class AppRootUiTest {
         }
         val addedPart = viewModel.uiState.value.parts.first { it.label == "Test Cleat" }
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("edit_part_${addedPart.id}"))
-        composeRule.onNodeWithTag("edit_part_${addedPart.id}").performClick()
-        composeRule.onNodeWithTag("part_label_input").performTextReplacement("Updated Cleat")
-        composeRule.onNodeWithTag("part_save_button").performClick()
+        composeRule.onNodeWithTag("edit_part_${addedPart.id}").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextReplacement("Updated Cleat")
+        composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
+        }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.uiState.value.parts.any { it.id == addedPart.id && it.label == "Updated Cleat" }
         }
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("delete_part_${addedPart.id}"))
-        composeRule.onNodeWithTag("delete_part_${addedPart.id}").performClick()
+        composeRule.onNodeWithTag("delete_part_${addedPart.id}").assertIsDisplayed().performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.uiState.value.parts.size == initialCount &&
