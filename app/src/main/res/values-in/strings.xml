@@ -52,14 +52,14 @@
     <string name="preset_mdf_4x8">MDF 4×8 ft (3/4\")</string>
     <string name="preset_melamine_4x8">Melamin Putih 4×8 ft</string>
 
-    <string name="species_white_oak">White Oak</string>
-    <string name="species_black_walnut">Black Walnut</string>
-    <string name="species_hard_maple">Hard Maple</string>
-    <string name="species_american_cherry">American Cherry</string>
+    <string name="species_white_oak">Ek Putih</string>
+    <string name="species_black_walnut">Kenari Hitam</string>
+    <string name="species_hard_maple">Maple Keras</string>
+    <string name="species_american_cherry">Ceri Amerika</string>
     <string name="species_poplar">Poplar</string>
-    <string name="species_red_oak">Red Oak</string>
-    <string name="species_baltic_birch">Baltic Birch</string>
-    <string name="species_douglas_fir">Douglas Fir</string>
+    <string name="species_red_oak">Ek Merah</string>
+    <string name="species_baltic_birch">Birch Baltik</string>
+    <string name="species_douglas_fir">Cemara Douglas</string>
 
     <string name="hero_blueprint_tag">KERFCRAFT · CETAK BIRU 4×8</string>
 
@@ -87,7 +87,7 @@
     <string name="cutmap_add_part">Tambah Bagian</string>
     <string name="part_quantity_suffix">%1$s ×%2$d</string>
     <string name="part_grain_banding">Serat: %1$s · Edging: %2$s</string>
-    <string name="cd_edit_part">Edit %1$s</string>
+    <string name="cd_edit_part">Ubah %1$s</string>
     <string name="cd_delete_part">Hapus %1$s</string>
 
     <string name="canvas_sheet_title">Lembar #%1$d · %2$s</string>
@@ -112,7 +112,7 @@
     <string name="label_width_unit">Lebar (%1$s)</string>
     <string name="label_quantity">Jumlah</string>
     <string name="label_grain_lock">Kunci Serat</string>
-    <string name="label_edge_banding">Edge Banding</string>
+    <string name="label_edge_banding">Pelapis Tepi</string>
     <string name="edge_top">Atas</string>
     <string name="edge_bottom">Bawah</string>
     <string name="edge_left">Kiri</string>
@@ -176,7 +176,7 @@
     <string name="shop_cut_step_line">L%1$d #%2$d · %3$s · Pagar %4$s</string>
     <string name="shop_cost_title">Biaya Bahan, Edging &amp; Perangkat Keras</string>
     <string name="shop_cost_sheets">Lembaran (%1$d)</string>
-    <string name="shop_cost_banding">Edge Banding (%1$s)</string>
+    <string name="shop_cost_banding">Pelapis Tepi (%1$s)</string>
     <string name="shop_cost_hardware">Alokasi Perangkat Keras</string>
     <string name="shop_cost_total">Perkiraan Total</string>
     <string name="shop_offcut_toggle_title">Pakai Sisa Bengkel Dulu</string>
@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">Ekspor Cetak Biru PDF memerlukan Pro Workshop</string>
     <string name="msg_pdf_needs_part">Tambahkan setidaknya satu bagian sebelum mengekspor PDF</string>
     <string name="msg_png_requires_pro">Ekspor PNG Resolusi Tinggi memerlukan Pro Workshop</string>
+    <string name="cut_desc_rip_strip">Belah jalur untuk %1$s</string>
+    <string name="cut_desc_crosscut_length">Potong melintang %1$s sesuai panjang</string>
+    <string name="cut_desc_crosscut_bay">Potong melintang bagian untuk %1$s</string>
+    <string name="cut_desc_rip_width">Belah %1$s sesuai lebar</string>
 </resources>

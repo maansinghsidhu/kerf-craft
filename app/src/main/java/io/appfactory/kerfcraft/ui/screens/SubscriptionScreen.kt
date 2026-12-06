@@ -197,11 +197,17 @@ private fun SubscriptionContentList(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = { onOpenLegal(LegalDocumentType.TERMS) }) {
+                TextButton(
+                    onClick = { onOpenLegal(LegalDocumentType.TERMS) },
+                    modifier = Modifier.testTag("sub_terms_button"),
+                ) {
                     Text(stringResource(R.string.settings_terms_service), maxLines = 1)
                 }
                 Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { onOpenLegal(LegalDocumentType.PRIVACY) }) {
+                TextButton(
+                    onClick = { onOpenLegal(LegalDocumentType.PRIVACY) },
+                    modifier = Modifier.testTag("sub_privacy_button"),
+                ) {
                     Text(stringResource(R.string.settings_privacy_policy), maxLines = 1)
                 }
             }

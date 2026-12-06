@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">La exportación PDF requiere Pro Workshop</string>
     <string name="msg_pdf_needs_part">Añade al menos una pieza antes de exportar PDF</string>
     <string name="msg_png_requires_pro">La exportación PNG de alta resolución requiere Pro Workshop</string>
+    <string name="cut_desc_rip_strip">Corte longitudinal para %1$s</string>
+    <string name="cut_desc_crosscut_length">Tronzar %1$s a lo largo</string>
+    <string name="cut_desc_crosscut_bay">Tronzar sección para %1$s</string>
+    <string name="cut_desc_rip_width">Corte longitudinal de %1$s al ancho</string>
 </resources>

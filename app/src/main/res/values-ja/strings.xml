@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">PDF図面出力には Pro Workshop が必要です</string>
     <string name="msg_pdf_needs_part">PDF出力の前にパーツを1つ以上追加してください</string>
     <string name="msg_png_requires_pro">高解像度 PNG 出力には Pro Workshop が必要です</string>
+    <string name="cut_desc_rip_strip">%1$s の縦挽きストリップ</string>
+    <string name="cut_desc_crosscut_length">%1$s を長さに横挽き</string>
+    <string name="cut_desc_crosscut_bay">%1$s の横挽きセクション</string>
+    <string name="cut_desc_rip_width">%1$s を幅に縦挽き</string>
 </resources>

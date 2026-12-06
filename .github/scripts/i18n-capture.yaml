@@ -1,0 +1,15 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "kpi_sheets"
+    timeout: 12000
+- takeScreenshot: "maestro-artifacts/i18n/${LOCALE}_01_home"
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings_screen"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/i18n/${LOCALE}_02_settings"

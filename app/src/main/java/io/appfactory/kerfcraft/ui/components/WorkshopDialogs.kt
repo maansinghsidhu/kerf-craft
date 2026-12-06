@@ -40,6 +40,7 @@ import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.StockSheetPreset
 import io.appfactory.kerfcraft.domain.model.UnitSystem
+import java.util.Locale
 
 private data class PartDraft(
     val label: String,
@@ -176,7 +177,12 @@ fun PartEditorDialog(
                 },
             ) { Text(stringResource(R.string.dialog_save_part)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("part_cancel_button"),
+            ) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }
 
@@ -235,6 +241,7 @@ private fun PartEditorForm(
                 FilterChip(
                     selected = draft.grain == option,
                     onClick = { onChange(draft.copy(grain = option)) },
+                    modifier = Modifier.testTag("part_grain_${option.name.lowercase(Locale.US)}"),
                     label = { Text(stringResource(option.labelRes), maxLines = 1) },
                 )
             }
@@ -257,21 +264,25 @@ private fun EdgeBandingChips(banding: EdgeBandingSpec, onChange: (EdgeBandingSpe
         FilterChip(
             selected = banding.top,
             onClick = { onChange(banding.copy(top = !banding.top)) },
+            modifier = Modifier.testTag("part_edge_top"),
             label = { Text(stringResource(R.string.edge_top)) },
         )
         FilterChip(
             selected = banding.bottom,
             onClick = { onChange(banding.copy(bottom = !banding.bottom)) },
+            modifier = Modifier.testTag("part_edge_bottom"),
             label = { Text(stringResource(R.string.edge_bottom)) },
         )
         FilterChip(
             selected = banding.left,
             onClick = { onChange(banding.copy(left = !banding.left)) },
+            modifier = Modifier.testTag("part_edge_left"),
             label = { Text(stringResource(R.string.edge_left)) },
         )
         FilterChip(
             selected = banding.right,
             onClick = { onChange(banding.copy(right = !banding.right)) },
+            modifier = Modifier.testTag("part_edge_right"),
             label = { Text(stringResource(R.string.edge_right)) },
         )
     }
@@ -312,7 +323,7 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
                         label = {
                             Text(localizedStockPresetName(preset), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("new_project_preset_${preset.id}"),
                     )
                 }
             }
@@ -323,7 +334,12 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
                 onClick = { onCreate(name.ifBlank { defaultName }, selectedPreset) },
             ) { Text(stringResource(R.string.action_create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("new_project_cancel_button"),
+            ) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }
 
@@ -353,7 +369,7 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
                     onValueChange = { label = it },
                     label = { Text(stringResource(R.string.label_generic)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("offcut_label_input"),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -361,14 +377,14 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
                         onValueChange = { lengthText = it },
                         label = { Text(stringResource(R.string.label_length_unit, unitShort)) },
                         singleLine = true,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag("offcut_length_input"),
                     )
                     OutlinedTextField(
                         value = widthText,
                         onValueChange = { widthText = it },
                         label = { Text(stringResource(R.string.label_width_unit, unitShort)) },
                         singleLine = true,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag("offcut_width_input"),
                     )
                 }
                 if (error != null) {
@@ -382,6 +398,7 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
         },
         confirmButton = {
             TextButton(
+                modifier = Modifier.testTag("offcut_save_button"),
                 onClick = {
                     val len = DimensionFormatter.parseToMm(lengthText, unitSystem)
                     val wid = DimensionFormatter.parseToMm(widthText, unitSystem)
@@ -402,6 +419,11 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
                 },
             ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("offcut_cancel_button"),
+            ) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }

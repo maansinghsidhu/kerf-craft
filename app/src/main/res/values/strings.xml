@@ -435,4 +435,8 @@
     <string name="msg_pdf_requires_pro">Blueprint PDF export requires Pro Workshop</string>
     <string name="msg_pdf_needs_part">Add at least one part before exporting PDF</string>
     <string name="msg_png_requires_pro">High-Res PNG export requires Pro Workshop</string>
+    <string name="cut_desc_rip_strip">Rip strip for %1$s</string>
+    <string name="cut_desc_crosscut_length">Crosscut %1$s to length</string>
+    <string name="cut_desc_crosscut_bay">Crosscut bay for %1$s</string>
+    <string name="cut_desc_rip_width">Rip %1$s to width</string>
 </resources>

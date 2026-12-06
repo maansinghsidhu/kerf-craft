@@ -142,6 +142,13 @@ data class OffcutRect(val xMm: Double, val yMm: Double, val lengthMm: Double, va
     val areaMm2: Double get() = lengthMm * widthMm
 }
 
+enum class CutStepKind {
+    RIP_STRIP,
+    CROSSCUT_TO_LENGTH,
+    CROSSCUT_BAY,
+    RIP_TO_WIDTH,
+}
+
 data class CutStep(
     val id: String,
     val sheetIndex: Int,
@@ -154,6 +161,8 @@ data class CutStep(
     val x2Mm: Double,
     val y2Mm: Double,
     val description: String,
+    val kind: CutStepKind? = null,
+    val partLabel: String = "",
 )
 
 data class SheetLayout(

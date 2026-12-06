@@ -13,6 +13,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
@@ -155,7 +157,10 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("shop_pro_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_gate_card").assertDoesNotExist()
         composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
-        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed()
+        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("1 / ", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -170,5 +175,35 @@ class AppRootUiTest {
         }
         composeRule.onNodeWithTag("shop_pro_screen").performScrollToIndex(2)
         composeRule.onAllNodesWithTag("advisor_rec_card").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun cutMap_addEditAndDeletePart_updatesPartsListAndPlan() {
+        launchAndAwaitSeed()
+
+        val initialCount = viewModel.uiState.value.parts.size
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("add_part_button"))
+        composeRule.onNodeWithTag("add_part_button").performClick()
+        composeRule.onNodeWithTag("part_label_input").performTextInput("Test Cleat")
+        composeRule.onNodeWithTag("part_save_button").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.parts.size == initialCount + 1
+        }
+        val addedPart = viewModel.uiState.value.parts.first { it.label == "Test Cleat" }
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("edit_part_${addedPart.id}"))
+        composeRule.onNodeWithTag("edit_part_${addedPart.id}").performClick()
+        composeRule.onNodeWithTag("part_label_input").performTextReplacement("Updated Cleat")
+        composeRule.onNodeWithTag("part_save_button").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.parts.any { it.id == addedPart.id && it.label == "Updated Cleat" }
+        }
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("delete_part_${addedPart.id}"))
+        composeRule.onNodeWithTag("delete_part_${addedPart.id}").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.parts.size == initialCount
+        }
     }
 }

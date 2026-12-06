@@ -199,8 +199,16 @@ fun ClearCacheConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag("clear_cache_confirm_button"),
+            ) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("clear_cache_cancel_button"),
+            ) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }

@@ -247,7 +247,7 @@ private fun PartsSectionHeader(totalCount: Int, onAddPart: () -> Unit) {
         Text(
             text = stringResource(R.string.cutmap_parts_header, totalCount),
             style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -523,7 +523,7 @@ private fun EmptyCutListCard(onAddPart: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = onAddPart) {
+            OutlinedButton(onClick = onAddPart, modifier = Modifier.testTag("empty_add_part_button")) {
                 Icon(Icons.Outlined.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.cutmap_add_first_part))
@@ -570,10 +570,10 @@ private fun PartListItemCard(part: CutPart, unitSystem: UnitSystem, onEdit: () -
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onEdit) {
+            IconButton(onClick = onEdit, modifier = Modifier.testTag("edit_part_${part.id}")) {
                 Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.cd_edit_part, part.label))
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDelete, modifier = Modifier.testTag("delete_part_${part.id}")) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = stringResource(R.string.cd_delete_part, part.label),

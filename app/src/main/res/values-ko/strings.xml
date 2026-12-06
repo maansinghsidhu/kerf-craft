@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">PDF 내보내기에는 Pro Workshop이 필요합니다</string>
     <string name="msg_pdf_needs_part">PDF 내보내기 전에 부재를 하나 이상 추가하세요</string>
     <string name="msg_png_requires_pro">고해상도 PNG 내보내기에는 Pro Workshop이 필요합니다</string>
+    <string name="cut_desc_rip_strip">%1$s 세로 켜기 스트립</string>
+    <string name="cut_desc_crosscut_length">%1$s 길이에 맞춰 자르기</string>
+    <string name="cut_desc_crosscut_bay">%1$s 구역 가로 자르기</string>
+    <string name="cut_desc_rip_width">%1$s 너비에 맞춰 세로 켜기</string>
 </resources>
