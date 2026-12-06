@@ -41,9 +41,10 @@ adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
 # Collect button E2E screenshots wherever Maestro wrote them into maestro-artifacts/buttons/
 while IFS= read -r -d '' f; do
+  [ -e "$f" ] || continue
   fname=$(basename "$f")
   mv -f "$f" "maestro-artifacts/buttons/${fname#btn_}"
-done < <(find maestro-artifacts/raw maestro-artifacts/debug . "$HOME/.maestro/tests" -name "btn_*.png" -print0 2>/dev/null || true)
+done < <(find maestro-artifacts/raw -type f -name "btn_*.png" -print0 2>/dev/null || true)
 
 # 13-Language Real Emulator Screenshot Sweep
 LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
@@ -60,9 +61,10 @@ if [ "$MAESTRO_EXIT" -eq 0 ]; then
       I18N_EXIT=1
     }
     while IFS= read -r -d '' f; do
+      [ -e "$f" ] || continue
       fname=$(basename "$f")
       mv -f "$f" "maestro-artifacts/i18n/${fname#i18n_}"
-    done < <(find maestro-artifacts/i18n-raw . "$HOME/.maestro/tests" -name "i18n_${LOCALE}_*.png" -print0 2>/dev/null || true)
+    done < <(find maestro-artifacts/i18n-raw -type f -name "i18n_${LOCALE}_*.png" -print0 2>/dev/null || true)
     LOCALE_CRASH=$(adb logcat -d | grep -E "FATAL EXCEPTION|Process: $APP_ID|ANR in $APP_ID" || true)
     if echo "$LOCALE_CRASH" | grep -q "$APP_ID"; then
       echo "::error::Crash detected in logcat during locale $LOCALE"
