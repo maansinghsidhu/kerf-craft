@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">PDF dışa aktarma Pro Workshop gerektirir</string>
     <string name="msg_pdf_needs_part">PDF dışa aktarmadan önce en az bir parça ekleyin</string>
     <string name="msg_png_requires_pro">Yüksek çözünürlüklü PNG Pro Workshop gerektirir</string>
+    <string name="cut_desc_rip_strip">%1$s için şerit boy kesimi</string>
+    <string name="cut_desc_crosscut_length">%1$s parçasını boyuna enine kes</string>
+    <string name="cut_desc_crosscut_bay">%1$s için bölüm enine kesimi</string>
+    <string name="cut_desc_rip_width">%1$s parçasını enine göre boy kes</string>
 </resources>

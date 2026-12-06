@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import io.appfactory.kerfcraft.R
 
@@ -36,6 +37,7 @@ val MonoDimensionStyle =
         fontSize = 13.sp,
         lineHeight = 18.sp,
         fontFeatureSettings = "tnum",
+        textDirection = TextDirection.Ltr,
     )
 
 val MonoMetricStyle =
@@ -45,6 +47,7 @@ val MonoMetricStyle =
         fontSize = 20.sp,
         lineHeight = 26.sp,
         fontFeatureSettings = "tnum",
+        textDirection = TextDirection.Ltr,
     )
 
 val KerfCraftTypography =

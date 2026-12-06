@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">ब्लूप्रिंट PDF एक्सपोर्ट के लिए Pro Workshop आवश्यक है</string>
     <string name="msg_pdf_needs_part">PDF एक्सपोर्ट करने से पहले कम से कम एक हिस्सा जोड़ें</string>
     <string name="msg_png_requires_pro">उच्च-रिज़ॉल्यूशन PNG एक्सपोर्ट के लिए Pro Workshop आवश्यक है</string>
+    <string name="cut_desc_rip_strip">%1$s के लिए पट्टी रिप करें</string>
+    <string name="cut_desc_crosscut_length">%1$s को लंबाई पर क्रॉसकट करें</string>
+    <string name="cut_desc_crosscut_bay">%1$s के लिए भाग क्रॉसकट करें</string>
+    <string name="cut_desc_rip_width">%1$s को चौड़ाई पर रिप करें</string>
 </resources>

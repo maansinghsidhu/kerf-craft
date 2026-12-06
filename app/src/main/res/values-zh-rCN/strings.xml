@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">PDF 导出需要 Pro Workshop</string>
     <string name="msg_pdf_needs_part">导出 PDF 前请至少添加一个零件</string>
     <string name="msg_png_requires_pro">高清 PNG 导出需要 Pro Workshop</string>
+    <string name="cut_desc_rip_strip">为 %1$s 纵切条料</string>
+    <string name="cut_desc_crosscut_length">将 %1$s 横截定长</string>
+    <string name="cut_desc_crosscut_bay">为 %1$s 横截板区</string>
+    <string name="cut_desc_rip_width">将 %1$s 纵切定宽</string>
 </resources>

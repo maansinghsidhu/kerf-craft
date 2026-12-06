@@ -1,0 +1,15 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "kpi_sheets"
+    timeout: 12000
+- takeScreenshot: "i18n_${LOCALE}_01_home"
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings_screen"
+    timeout: 8000
+- takeScreenshot: "i18n_${LOCALE}_02_settings"

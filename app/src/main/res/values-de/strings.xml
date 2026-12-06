@@ -198,7 +198,7 @@
     <string name="settings_offline_title">Offline-Werkstattspeicher</string>
     <string name="settings_offline_channel">Kanal: %1$s · Keine Cloud, Keine Tracker</string>
     <string name="settings_offline_desc">Ihre Projekte bleiben strikt auf dem Gerät. Nutzen Sie portable JSON-Backups.</string>
-    <string name="settings_export_backup">Backup Exportieren</string>
+    <string name="settings_export_backup">Exportieren</string>
     <string name="settings_import">Importieren</string>
 
     <string name="settings_account_title">Konto &amp; Cloud-Sync</string>
@@ -415,4 +415,8 @@
     <string name="msg_pdf_requires_pro">PDF-Export erfordert Pro Workshop</string>
     <string name="msg_pdf_needs_part">Mindestens ein Teil vor dem PDF-Export hinzufügen</string>
     <string name="msg_png_requires_pro">High-Res PNG-Export erfordert Pro Workshop</string>
+    <string name="cut_desc_rip_strip">Streifen für %1$s längs sägen</string>
+    <string name="cut_desc_crosscut_length">%1$s auf Länge kappen</string>
+    <string name="cut_desc_crosscut_bay">Segment für %1$s kappen</string>
+    <string name="cut_desc_rip_width">%1$s auf Breite längs sägen</string>
 </resources>

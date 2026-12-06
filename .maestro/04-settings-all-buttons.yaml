@@ -1,0 +1,139 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "KerfCraft"
+    timeout: 15000
+- tapOn:
+    id: "nav_settings"
+- assertVisible:
+    id: "settings_screen"
+- takeScreenshot: "btn_37_settings_top"
+
+# Offline Backup Export (creates export file for Clear Cache test later)
+- tapOn:
+    id: "offline_export_backup_button"
+- waitForAnimationToEnd:
+    timeout: 1500
+- back
+- extendedWaitUntil:
+    visible: "Exported local backup.*"
+    timeout: 8000
+- takeScreenshot: "btn_38_settings_offline_backup"
+
+# Units, Saw Kerf, Edge Trim & Default Grain Lock
+- scrollUntilVisible:
+    element:
+      id: "settings_grain_length"
+    direction: DOWN
+- tapOn:
+    id: "unit_chip_metric"
+- tapOn:
+    id: "kerf_preset_1"
+- tapOn:
+    id: "trim_preset_1"
+- tapOn:
+    id: "settings_grain_length"
+- takeScreenshot: "btn_39_settings_units_kerf_trim_grain"
+
+# Appearance: Dark theme, Dynamic Color, Haptics
+- scrollUntilVisible:
+    element:
+      id: "haptics_switch"
+    direction: DOWN
+- tapOn:
+    id: "theme_chip_dark"
+- tapOn:
+    id: "dynamic_color_switch"
+- tapOn:
+    id: "haptics_switch"
+- takeScreenshot: "btn_40_settings_dark_theme"
+- tapOn:
+    id: "theme_chip_light"
+- tapOn:
+    id: "dynamic_color_switch"
+- tapOn:
+    id: "haptics_switch"
+- takeScreenshot: "btn_41_settings_light_theme"
+
+# Language Picker Dialog
+- scrollUntilVisible:
+    element:
+      id: "settings_language_card"
+    direction: DOWN
+- tapOn:
+    id: "settings_language_card"
+- assertVisible:
+    id: "language_picker_dialog"
+- takeScreenshot: "btn_42_settings_language_dialog"
+- tapOn:
+    id: "language_picker_cancel_button"
+- assertNotVisible:
+    id: "language_picker_dialog"
+
+# Data & Privacy: Clear Cache, Privacy Policy, Terms of Service
+- scrollUntilVisible:
+    element:
+      id: "terms_service_row"
+    direction: DOWN
+- tapOn:
+    id: "clear_cache_row"
+- tapOn:
+    id: "clear_cache_confirm_button"
+- extendedWaitUntil:
+    visible: "Cleared.*"
+    timeout: 8000
+- takeScreenshot: "btn_43_settings_clear_cache"
+
+- tapOn:
+    id: "privacy_policy_row"
+- assertVisible: "Offline-First Design"
+- takeScreenshot: "btn_44_settings_privacy_dialog"
+- tapOn:
+    id: "legal_dialog_close_button"
+
+- tapOn:
+    id: "terms_service_row"
+- assertVisible: "1. Workshop Instrument Disclaimer"
+- tapOn:
+    id: "legal_dialog_close_button"
+
+# About: Share App & Open-Source Licenses
+- scrollUntilVisible:
+    element:
+      id: "licenses_row"
+    direction: DOWN
+- tapOn:
+    id: "share_app_row"
+- waitForAnimationToEnd:
+    timeout: 1500
+- back
+- tapOn:
+    id: "licenses_row"
+- assertVisible: "Bundled Workshop Typography"
+- takeScreenshot: "btn_45_settings_licenses_dialog"
+- tapOn:
+    id: "legal_dialog_close_button"
+
+# Developer Preview Controls: toggle Pro ON then OFF
+- scrollUntilVisible:
+    element:
+      id: "developer_tools_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_tools_toggle"
+- scrollUntilVisible:
+    element:
+      id: "tier_pro_switch"
+    direction: DOWN
+- tapOn:
+    id: "tier_pro_switch"
+- extendedWaitUntil:
+    visible: "PRO"
+    timeout: 8000
+- takeScreenshot: "btn_46_settings_dev_pro_on"
+- tapOn:
+    id: "tier_pro_switch"
+- assertNotVisible: "PRO"
+- takeScreenshot: "btn_47_settings_dev_free_restored"

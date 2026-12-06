@@ -13,7 +13,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
@@ -29,7 +34,9 @@ import io.appfactory.kerfcraft.ui.WorkshopViewModelDeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -42,14 +49,15 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class AppRootUiTest {
-    @get:Rule
-    val composeRule = createComposeRule()
-
-    @get:Rule
+    @get:Rule(order = 0)
     val tempFolder = TemporaryFolder()
+
+    @get:Rule(order = 1)
+    val composeRule = createComposeRule()
 
     private lateinit var database: KerfCraftDatabase
     private lateinit var dataStoreScope: CoroutineScope
+    private lateinit var viewModelStore: ViewModelStore
     private lateinit var viewModel: WorkshopViewModel
 
     @Before
@@ -72,29 +80,34 @@ class AppRootUiTest {
                 produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
             )
         val optimizer = GuillotineCutOptimizer()
-        viewModel =
-            WorkshopViewModel(
-                WorkshopViewModelDeps(
-                    repository =
-                    WorkshopRepository(
-                        projectDao = database.cutProjectDao(),
-                        inventoryDao = database.workshopInventoryDao(),
-                        optimizer = optimizer,
-                    ),
-                    preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
-                    entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
-                    accountAuthRepository = PlatformAccountAuthRepository(context),
-                    aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+        val deps =
+            WorkshopViewModelDeps(
+                repository =
+                WorkshopRepository(
+                    projectDao = database.cutProjectDao(),
+                    inventoryDao = database.workshopInventoryDao(),
                     optimizer = optimizer,
-                    exporter = CutListExporter(),
-                    appContext = null,
                 ),
+                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+                accountAuthRepository = PlatformAccountAuthRepository(context),
+                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+                optimizer = optimizer,
+                exporter = CutListExporter(),
+                appContext = null,
             )
+        viewModelStore = ViewModelStore()
+        val factory =
+            viewModelFactory {
+                initializer { WorkshopViewModel(deps) }
+            }
+        viewModel = ViewModelProvider(viewModelStore, factory)[WorkshopViewModel::class.java]
     }
 
     @After
     fun tearDown() {
-        dataStoreScope.cancel()
+        viewModelStore.clear()
+        runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         database.close()
     }
 
@@ -103,7 +116,9 @@ class AppRootUiTest {
             AppRoot(viewModel = viewModel)
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty() &&
+                viewModel.uiState.value.projects.size >= 2 &&
+                viewModel.uiState.value.parts.size >= 4
         }
     }
 
@@ -155,7 +170,10 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("shop_pro_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_gate_card").assertDoesNotExist()
         composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
-        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed()
+        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("1 / ", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -170,5 +188,45 @@ class AppRootUiTest {
         }
         composeRule.onNodeWithTag("shop_pro_screen").performScrollToIndex(2)
         composeRule.onAllNodesWithTag("advisor_rec_card").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun cutMap_addEditAndDeletePart_updatesPartsListAndPlan() {
+        launchAndAwaitSeed()
+
+        val initialCount = viewModel.uiState.value.parts.size
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("add_part_button"))
+        composeRule.onNodeWithTag("add_part_button").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextReplacement("Test Cleat")
+        composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.parts.size == initialCount + 1 &&
+                viewModel.uiState.value.parts.any { it.label == "Test Cleat" }
+        }
+        val addedPart = viewModel.uiState.value.parts.first { it.label == "Test Cleat" }
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("edit_part_${addedPart.id}"))
+        composeRule.onNodeWithTag("edit_part_${addedPart.id}").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextReplacement("Updated Cleat")
+        composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.parts.any { it.id == addedPart.id && it.label == "Updated Cleat" }
+        }
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("delete_part_${addedPart.id}"))
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("delete_part_${addedPart.id}").assertIsDisplayed().performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithTag("delete_part_${addedPart.id}").fetchSemanticsNodes().isEmpty() &&
+                viewModel.uiState.value.parts.size == initialCount &&
+                viewModel.uiState.value.parts.none { it.id == addedPart.id }
+        }
     }
 }

@@ -16,6 +16,10 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
@@ -37,10 +41,11 @@ import io.appfactory.kerfcraft.ui.WorkshopViewModelDeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -144,16 +149,17 @@ private class FakeAccountAuthRepository(
 
 @RunWith(RobolectricTestRunner::class)
 class AuthSubscriptionAndBackupTest {
-    @get:Rule
-    val composeRule = createComposeRule()
-
-    @get:Rule
+    @get:Rule(order = 0)
     val tempFolder = TemporaryFolder()
+
+    @get:Rule(order = 1)
+    val composeRule = createComposeRule()
 
     private lateinit var database: KerfCraftDatabase
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var repository: WorkshopRepository
     private lateinit var fakeAuth: FakeAccountAuthRepository
+    private lateinit var viewModelStore: ViewModelStore
     private lateinit var viewModel: WorkshopViewModel
 
     @Before
@@ -180,23 +186,27 @@ class AuthSubscriptionAndBackupTest {
             backupDao = database.workshopBackupDao(),
         )
         fakeAuth = FakeAccountAuthRepository(supportsCloudAuth = true)
-        viewModel = WorkshopViewModel(
-            WorkshopViewModelDeps(
-                repository = repository,
-                preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
-                entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
-                accountAuthRepository = fakeAuth,
-                aiAdvisorRepository = PlatformAiAdvisorRepository(context),
-                optimizer = optimizer,
-                exporter = CutListExporter(),
-                appContext = null,
-            ),
+        val deps = WorkshopViewModelDeps(
+            repository = repository,
+            preferencesRepository = WorkshopPreferencesRepository(prefsDataStore),
+            entitlementRepository = LocalPreviewEntitlementRepository(entitlementDataStore, dataStoreScope),
+            accountAuthRepository = fakeAuth,
+            aiAdvisorRepository = PlatformAiAdvisorRepository(context),
+            optimizer = optimizer,
+            exporter = CutListExporter(),
+            appContext = null,
         )
+        viewModelStore = ViewModelStore()
+        val factory = viewModelFactory {
+            initializer { WorkshopViewModel(deps) }
+        }
+        viewModel = ViewModelProvider(viewModelStore, factory)[WorkshopViewModel::class.java]
     }
 
     @After
     fun tearDown() {
-        dataStoreScope.cancel()
+        viewModelStore.clear()
+        runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         database.close()
     }
 

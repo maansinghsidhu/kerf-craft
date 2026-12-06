@@ -58,9 +58,14 @@ class LocalizationTest {
             val appName = localized.getString(R.string.app_name)
             val settingsTitle = localized.getString(R.string.nav_settings)
             val langTitle = localized.getString(R.string.settings_language_title)
+            val ripDesc = localized.getString(R.string.cut_desc_rip_strip, "Side")
             assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
             assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
+            assertTrue(
+                "Missing formatted arg in cut_desc_rip_strip for ${locale.languageTag}",
+                ripDesc.contains("Side"),
+            )
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
         }
     }

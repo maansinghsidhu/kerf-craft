@@ -16,10 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -27,10 +30,12 @@ import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
 import io.appfactory.kerfcraft.platform.DistributionInfo
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_logout_title)) },
         text = {
             Text(
@@ -48,6 +53,7 @@ fun LogoutConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue: () -> Unit) {
     val context = LocalContext.current
@@ -55,6 +61,7 @@ fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue:
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,6 +92,7 @@ fun DeleteAccountStepOneDialog(email: String, onDismiss: () -> Unit, onContinue:
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: () -> Unit) {
     var confirmInput by rememberSaveable { mutableStateOf("") }
@@ -93,6 +101,7 @@ fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: 
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -122,6 +131,7 @@ fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: 
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReauthenticateForDeleteDialog(
     request: DeleteAccountResult.RequiresRecentLogin,
@@ -134,6 +144,7 @@ fun ReauthenticateForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -187,10 +198,12 @@ fun ReauthenticateForDeleteDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ClearCacheConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_clear_cache_title)) },
         text = {
             Text(
@@ -199,8 +212,16 @@ fun ClearCacheConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag("clear_cache_confirm_button"),
+            ) { Text(stringResource(R.string.dialog_clear_cache_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("clear_cache_cancel_button"),
+            ) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }

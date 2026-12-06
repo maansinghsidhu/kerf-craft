@@ -322,15 +322,21 @@ private fun AccountOrOfflineCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+                Button(
+                    onClick = onExportJson,
+                    modifier = Modifier.weight(1f).testTag("offline_export_backup_button"),
+                ) {
                     Text(
                         stringResource(R.string.settings_export_backup),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                OutlinedButton(onClick = onImportJson, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_import), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(
+                    onClick = onImportJson,
+                    modifier = Modifier.weight(1f).testTag("offline_import_backup_button"),
+                ) {
+                    Text(stringResource(R.string.settings_import), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -624,7 +630,9 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultKerfMm - kerfMm) < 0.1,
                     onClick = { onSetKerfMm(kerfMm) },
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(label, style = MonoDimensionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("kerf_preset_$idx"),
                 )
             }
@@ -636,7 +644,9 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = abs(prefs.defaultEdgeTrimMm - trimMm) < 0.1,
                     onClick = { onSetEdgeTrimMm(trimMm) },
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(label, style = MonoDimensionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
                     modifier = Modifier.testTag("trim_preset_$idx"),
                 )
             }
@@ -647,6 +657,7 @@ private fun UnitsAndKerfCard(
                 FilterChip(
                     selected = prefs.defaultGrainLock == grain,
                     onClick = { onSetDefaultGrain(grain) },
+                    modifier = Modifier.testTag("settings_grain_${grain.name.lowercase(Locale.US)}"),
                     label = {
                         Text(stringResource(grain.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },

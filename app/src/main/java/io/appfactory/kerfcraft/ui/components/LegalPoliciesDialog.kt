@@ -13,10 +13,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.DistributionInfo
@@ -30,6 +33,7 @@ internal fun openExternalUrl(context: Context, url: String) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LegalDocumentDialog(docType: LegalDocumentType, onDismiss: () -> Unit) {
     val title = when (docType) {
@@ -41,6 +45,7 @@ fun LegalDocumentDialog(docType: LegalDocumentType, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(title) },
         text = {
             Column(
@@ -60,7 +65,12 @@ fun LegalDocumentDialog(docType: LegalDocumentType, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+        confirmButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("legal_dialog_close_button"),
+            ) { Text(stringResource(R.string.action_close)) }
+        },
     )
 }
 

@@ -3,8 +3,11 @@ package io.appfactory.kerfcraft.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +49,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -163,15 +168,11 @@ private fun CutMapViewport(
             .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
             .testTag("cutmap_canvas_viewport")
             .pointerInput(Unit) {
-                detectTransformGestures { _, panChange, zoomChange, _ ->
-                    val nextZoom = (currentZoom * zoomChange).coerceIn(0.8f, 3.5f)
-                    val nextPan =
-                        Offset(
-                            x = (currentPan.x + panChange.x).coerceIn(-400f, 400f),
-                            y = (currentPan.y + panChange.y).coerceIn(-300f, 300f),
-                        )
-                    currentOnTransform(nextZoom, nextPan)
-                }
+                detectBlueprintTransform(
+                    zoomProvider = { currentZoom },
+                    panProvider = { currentPan },
+                    onTransform = currentOnTransform,
+                )
             }.pointerInput(Unit) {
                 detectTapGestures { tapOffset ->
                     val hit =
@@ -521,5 +522,36 @@ private fun DrawScope.drawKerfCuts(sheet: SheetLayout, proj: SheetProjection, ke
         val x2 = proj.originX + cut.x2Mm.toFloat() * proj.scale
         val y2 = proj.originY + cut.y2Mm.toFloat() * proj.scale
         drawLine(color = kerfColor, start = Offset(x1, y1), end = Offset(x2, y2), strokeWidth = 2.6f)
+    }
+}
+
+private suspend fun PointerInputScope.detectBlueprintTransform(
+    zoomProvider: () -> Float,
+    panProvider: () -> Offset,
+    onTransform: (Float, Offset) -> Unit,
+) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        do {
+            val event = awaitPointerEvent()
+            val pointerCount = event.changes.count { it.pressed }
+            val activeZoom = zoomProvider()
+            val activePan = panProvider()
+            val isZoomed = activeZoom > 1.01f || activePan != Offset.Zero
+            if (pointerCount > 1 || isZoomed) {
+                val zoomChange = event.calculateZoom()
+                val panChange = event.calculatePan()
+                if (zoomChange != 1f || panChange != Offset.Zero) {
+                    val nextZoom = (activeZoom * zoomChange).coerceIn(0.8f, 3.5f)
+                    val nextPan =
+                        Offset(
+                            x = (activePan.x + panChange.x).coerceIn(-400f, 400f),
+                            y = (activePan.y + panChange.y).coerceIn(-300f, 300f),
+                        )
+                    onTransform(nextZoom, nextPan)
+                    event.changes.forEach { if (it.positionChanged()) it.consume() }
+                }
+            }
+        } while (event.changes.any { it.pressed })
     }
 }

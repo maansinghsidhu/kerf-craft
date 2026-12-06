@@ -1,0 +1,203 @@
+appId: io.appfactory.kerfcraft
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "KerfCraft"
+    timeout: 15000
+- assertVisible:
+    id: "kpi_sheets"
+- assertVisible:
+    id: "cutmap_canvas_card"
+- assertVisible:
+    id: "onboarding_banner"
+- takeScreenshot: "btn_01_cutmap_initial"
+
+# Dismiss onboarding banner & verify gone
+- tapOn:
+    id: "dismiss_onboarding_button"
+- assertNotVisible:
+    id: "onboarding_banner"
+- takeScreenshot: "btn_02_cutmap_onboarding_dismissed"
+
+# Canvas Zoom In / Out / Reset
+- tapOn:
+    id: "canvas_zoom_in"
+- assertVisible: "125%"
+- takeScreenshot: "btn_03_cutmap_zoom_in"
+- tapOn:
+    id: "canvas_zoom_out"
+- assertVisible: "100%"
+- tapOn:
+    id: "canvas_zoom_in"
+- tapOn:
+    id: "canvas_zoom_reset"
+- assertVisible: "100%"
+- takeScreenshot: "btn_04_cutmap_zoom_reset"
+
+# Tap canvas viewport to inspect placed part
+- tapOn:
+    id: "cutmap_canvas_viewport"
+    point: "30%,40%"
+- takeScreenshot: "btn_05_cutmap_part_inspected"
+
+# Stock Preset switch -> multi-sheet pagination
+- tapOn:
+    id: "preset_baltic_5x5"
+- extendedWaitUntil:
+    visible:
+      id: "sheet_tab_2"
+    timeout: 8000
+- takeScreenshot: "btn_06_cutmap_preset_baltic_5x5"
+- tapOn:
+    id: "sheet_tab_2"
+- assertVisible: "Sheet #2.*"
+- takeScreenshot: "btn_07_cutmap_sheet_tab_2"
+- tapOn:
+    id: "preset_ply_4x8"
+- assertVisible: "Sheet #1.*"
+
+# Switch project chip
+- tapOn:
+    id: "project_chip_2"
+- waitForAnimationToEnd:
+    timeout: 2000
+- scrollUntilVisible:
+    element: "Cabinet Side.*"
+    direction: DOWN
+- takeScreenshot: "btn_08_cutmap_switch_project"
+
+# Create New Project dialog (cancel check + real create)
+- scrollUntilVisible:
+    element:
+      id: "new_project_chip"
+    direction: UP
+- tapOn:
+    id: "new_project_chip"
+- assertVisible:
+    id: "new_project_name_input"
+- tapOn:
+    id: "new_project_cancel_button"
+- tapOn:
+    id: "new_project_chip"
+- tapOn:
+    id: "new_project_name_input"
+- inputText: "QA Pantry"
+- hideKeyboard
+- tapOn:
+    id: "new_project_preset_metric_2440"
+- tapOn:
+    id: "new_project_confirm_button"
+- extendedWaitUntil:
+    visible:
+      id: "empty_cutlist_card"
+    timeout: 8000
+- assertVisible:
+    id: "empty_add_part_button"
+- takeScreenshot: "btn_09_cutmap_new_project_empty"
+
+# Empty Add Part -> Cancel check, then Add Part with grain & edge banding
+- tapOn:
+    id: "empty_add_part_button"
+- assertVisible:
+    id: "part_label_input"
+- tapOn:
+    id: "part_cancel_button"
+- tapOn:
+    id: "add_part_button"
+- tapOn:
+    id: "part_label_input"
+- inputText: "Drawer Front"
+- tapOn:
+    id: "part_length_input"
+- eraseText: 20
+- inputText: "24 3/8"
+- tapOn:
+    id: "part_width_input"
+- eraseText: 20
+- inputText: "12"
+- tapOn:
+    id: "part_qty_input"
+- eraseText: 10
+- inputText: "2"
+- hideKeyboard
+- tapOn:
+    id: "part_grain_length"
+- tapOn:
+    id: "part_edge_bottom"
+- tapOn:
+    id: "part_edge_left"
+- tapOn:
+    id: "part_save_button"
+- scrollUntilVisible:
+    element: "Drawer Front.*"
+    direction: DOWN
+- takeScreenshot: "btn_10_cutmap_part_added"
+
+# Edit Part
+- tapOn: "Edit Drawer Front"
+- assertVisible:
+    id: "part_label_input"
+- tapOn:
+    id: "part_label_input"
+- eraseText: 30
+- inputText: "Drawer Front Pro"
+- hideKeyboard
+- tapOn:
+    id: "part_save_button"
+- scrollUntilVisible:
+    element: "Drawer Front Pro.*"
+    direction: DOWN
+- takeScreenshot: "btn_11_cutmap_part_edited"
+
+# Exports (TXT, CSV, locked PDF/PNG in Free tier)
+- scrollUntilVisible:
+    element:
+      id: "export_txt_button"
+    direction: UP
+- tapOn:
+    id: "export_txt_button"
+- waitForAnimationToEnd:
+    timeout: 1500
+- back
+- extendedWaitUntil:
+    visible: "Exported.*"
+    timeout: 8000
+- takeScreenshot: "btn_12_cutmap_export_txt"
+
+- tapOn:
+    id: "export_csv_button"
+- waitForAnimationToEnd:
+    timeout: 1500
+- back
+- extendedWaitUntil:
+    visible: "Exported.*"
+    timeout: 8000
+- takeScreenshot: "btn_13_cutmap_export_csv"
+
+- tapOn:
+    id: "export_pdf_button"
+- extendedWaitUntil:
+    visible: ".*Pro.*"
+    timeout: 8000
+- takeScreenshot: "btn_14_cutmap_export_pdf_locked"
+
+- tapOn:
+    id: "export_png_button"
+- extendedWaitUntil:
+    visible: ".*Pro.*"
+    timeout: 8000
+- takeScreenshot: "btn_15_cutmap_export_png_locked"
+
+# Delete Part & verify empty state returns
+- scrollUntilVisible:
+    element: "Delete Drawer Front Pro"
+    direction: DOWN
+- tapOn: "Delete Drawer Front Pro"
+- scrollUntilVisible:
+    element:
+      id: "empty_cutlist_card"
+    direction: UP
+- assertVisible:
+    id: "empty_cutlist_card"
+- takeScreenshot: "btn_16_cutmap_part_deleted"

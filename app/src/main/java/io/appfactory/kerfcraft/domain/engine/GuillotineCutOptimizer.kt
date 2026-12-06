@@ -4,6 +4,7 @@ import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.CutPlanResult
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.CutStep
+import io.appfactory.kerfcraft.domain.model.CutStepKind
 import io.appfactory.kerfcraft.domain.model.GrainDirection
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.OffcutRect
@@ -220,6 +221,8 @@ class GuillotineCutOptimizer {
                     rect.x + rect.length,
                     cutY,
                     "Rip strip for ${placed.label}",
+                    CutStepKind.RIP_STRIP,
+                    placed.label,
                 )
                 sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, rect.length, remainBottom))
             }
@@ -235,6 +238,8 @@ class GuillotineCutOptimizer {
                     cutX,
                     rect.y + placed.widthMm,
                     "Crosscut ${placed.label} to length",
+                    CutStepKind.CROSSCUT_TO_LENGTH,
+                    placed.label,
                 )
                 sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, placed.widthMm))
             }
@@ -251,6 +256,8 @@ class GuillotineCutOptimizer {
                     cutX,
                     rect.y + rect.width,
                     "Crosscut bay for ${placed.label}",
+                    CutStepKind.CROSSCUT_BAY,
+                    placed.label,
                 )
                 sheet.freeRects.add(FreeRect(rect.x + placed.lengthMm + kerf, rect.y, remainRight, rect.width))
             }
@@ -266,6 +273,8 @@ class GuillotineCutOptimizer {
                     rect.x + placed.lengthMm,
                     cutY,
                     "Rip ${placed.label} to width",
+                    CutStepKind.RIP_TO_WIDTH,
+                    placed.label,
                 )
                 sheet.freeRects.add(FreeRect(rect.x, rect.y + placed.widthMm + kerf, placed.lengthMm, remainBottom))
             }
@@ -283,6 +292,8 @@ class GuillotineCutOptimizer {
         x2: Double,
         y2: Double,
         desc: String,
+        kind: CutStepKind,
+        partLabel: String,
     ) {
         val nextOrder = sheet.cutSteps.size + 1
         sheet.linearCutMm += lengthMm
@@ -299,6 +310,8 @@ class GuillotineCutOptimizer {
                 x2Mm = x2,
                 y2Mm = y2,
                 description = desc,
+                kind = kind,
+                partLabel = partLabel,
             ),
         )
     }

@@ -53,6 +53,7 @@ import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.model.AdvisorRecommendation
 import io.appfactory.kerfcraft.domain.model.CutPlanResult
 import io.appfactory.kerfcraft.domain.model.CutStep
+import io.appfactory.kerfcraft.domain.model.CutStepKind
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.OffcutRect
 import io.appfactory.kerfcraft.domain.model.UnitSystem
@@ -302,7 +303,21 @@ private fun CutStepCheckRow(
         }
     val cutKind = stringResource(if (step.isRip) R.string.shop_cut_rip else R.string.shop_cut_crosscut)
     val fenceStr = DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)
+    val stepDesc =
+        when (step.kind) {
+            CutStepKind.RIP_STRIP -> stringResource(R.string.cut_desc_rip_strip, step.partLabel)
+            CutStepKind.CROSSCUT_TO_LENGTH -> stringResource(R.string.cut_desc_crosscut_length, step.partLabel)
+            CutStepKind.CROSSCUT_BAY -> stringResource(R.string.cut_desc_crosscut_bay, step.partLabel)
+            CutStepKind.RIP_TO_WIDTH -> stringResource(R.string.cut_desc_rip_width, step.partLabel)
+            null -> step.description
+        }
     Surface(
+        onClick = {
+            if (hapticsEnabled) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            onToggle()
+        },
         shape = MaterialTheme.shapes.medium,
         color = bgColor,
         modifier = Modifier.fillMaxWidth().testTag("cut_step_${step.id}"),
@@ -313,13 +328,9 @@ private fun CutStepCheckRow(
         ) {
             Checkbox(
                 checked = checked,
-                onCheckedChange = {
-                    if (hapticsEnabled) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    }
-                    onToggle()
-                },
+                onCheckedChange = null,
             )
+            Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = stringResource(R.string.shop_cut_step_line, step.sheetIndex, step.order, cutKind, fenceStr),
@@ -330,7 +341,7 @@ private fun CutStepCheckRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = step.description,
+                    text = stepDesc,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -427,7 +438,8 @@ private fun OffcutPackingControlCard(
                     Text(
                         stringResource(R.string.shop_offcut_toggle_title),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = stringResource(R.string.shop_offcut_toggle_subtitle),
@@ -479,7 +491,7 @@ private fun BankSheetDropCard(drop: OffcutRect, unitSystem: UnitSystem, onBank: 
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
-            OutlinedButton(onClick = onBank) {
+            OutlinedButton(onClick = onBank, modifier = Modifier.testTag("bank_drop_button")) {
                 Icon(Icons.Outlined.Recycling, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.action_save), maxLines = 1)
@@ -517,7 +529,7 @@ private fun OffcutInventoryRow(offcut: OffcutItem, unitSystem: UnitSystem, canDe
                 )
             }
             if (canDelete) {
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, modifier = Modifier.testTag("delete_offcut_${offcut.id}")) {
                     Icon(
                         Icons.Outlined.DeleteOutline,
                         contentDescription = stringResource(R.string.cd_delete_offcut, offcut.label),
@@ -565,7 +577,7 @@ private fun AiAdvisorControlCard(state: WorkshopUiState, onRunAdvisor: () -> Uni
                     Text(stringResource(R.string.shop_advisor_run), maxLines = 1)
                 }
             } else {
-                OutlinedButton(onClick = onUnlockPro) {
+                OutlinedButton(onClick = onUnlockPro, modifier = Modifier.testTag("advisor_unlock_button")) {
                     Text(
                         stringResource(R.string.shop_advisor_unlock),
                         maxLines = 1,
@@ -604,11 +616,11 @@ private fun AdvisorRecommendationCard(rec: AdvisorRecommendation) {
         modifier = Modifier.fillMaxWidth().testTag("advisor_rec_card"),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = rec.title,
                     style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -318,9 +319,11 @@ private fun SpeciesAndQuarterSelectors(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(BoardFootEngine.speciesPresets, key = { it.name }) { preset ->
+            val speciesTag = preset.name.lowercase(Locale.US).replace(' ', '_')
             FilterChip(
                 selected = selectedSpecies == preset.name,
                 onClick = { onSelectSpecies(preset) },
+                modifier = Modifier.testTag("species_chip_$speciesTag"),
                 label = {
                     val label = preset.labelRes?.let { stringResource(it) } ?: preset.name
                     Text(label, maxLines = 1)
@@ -385,7 +388,7 @@ private fun BoardFootInputFields(
             label = { Text(stringResource(R.string.lumber_qty_short)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag("bf_qty_input"),
         )
         OutlinedTextField(
             value = priceText,
@@ -393,7 +396,7 @@ private fun BoardFootInputFields(
             label = { Text(stringResource(R.string.lumber_price_per_bf)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag("bf_price_input"),
         )
     }
 }
@@ -416,7 +419,7 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
                 ),
                 style = MonoDimensionStyle,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             val formattedCost = DimensionFormatter.formatCurrency(preview.estimatedCost)
@@ -428,6 +431,7 @@ private fun BoardFootPreviewFooter(preview: BoardFootSummary, onAdd: () -> Unit)
         }
         Button(onClick = onAdd, modifier = Modifier.testTag("bf_add_tally_button")) {
             Icon(Icons.Outlined.Add, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
             Text(stringResource(R.string.action_add), maxLines = 1)
         }
     }
@@ -478,7 +482,7 @@ private fun LumberTallyRow(item: LumberLineItem, unitSystem: UnitSystem, onDelet
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDelete, modifier = Modifier.testTag("delete_lumber_${item.id}")) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = stringResource(R.string.cd_remove_lumber, item.label),
@@ -520,6 +524,7 @@ private fun FractionConverterCard() {
                 FilterChip(
                     selected = !parseAsMetric,
                     onClick = { parseAsMetric = false },
+                    modifier = Modifier.testTag("fraction_mode_inches"),
                     label = {
                         Text(
                             stringResource(R.string.fraction_input_inches),
@@ -531,6 +536,7 @@ private fun FractionConverterCard() {
                 FilterChip(
                     selected = parseAsMetric,
                     onClick = { parseAsMetric = true },
+                    modifier = Modifier.testTag("fraction_mode_mm"),
                     label = {
                         Text(
                             stringResource(R.string.fraction_input_mm),
@@ -602,6 +608,7 @@ private fun FractionQuickChips(selectedInput: String, onSelect: (String) -> Unit
             FilterChip(
                 selected = selectedInput == chip,
                 onClick = { onSelect(chip) },
+                modifier = Modifier.testTag("fraction_quick_${chip.replace('/', '_')}"),
                 label = { Text("$chip\"") },
             )
         }
