@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
@@ -40,7 +39,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -181,14 +179,13 @@ class AppRootUiTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp")
     fun cutMap_addEditAndDeletePart_updatesPartsListAndPlan() {
         launchAndAwaitSeed()
 
         val initialCount = viewModel.uiState.value.parts.size
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("add_part_button"))
         composeRule.onNodeWithTag("add_part_button").assertIsDisplayed().performClick()
-        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextInput("Test Cleat")
+        composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextReplacement("Test Cleat")
         composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
