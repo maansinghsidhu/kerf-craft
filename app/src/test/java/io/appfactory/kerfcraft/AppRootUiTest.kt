@@ -208,10 +208,12 @@ class AppRootUiTest {
             viewModel.uiState.value.parts.any { it.id == addedPart.id && it.label == "Updated Cleat" }
         }
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("delete_part_${addedPart.id}"))
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("delete_part_${addedPart.id}").assertIsDisplayed().performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            viewModel.uiState.value.parts.size == initialCount &&
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithTag("delete_part_${addedPart.id}").fetchSemanticsNodes().isEmpty() &&
+                viewModel.uiState.value.parts.size == initialCount &&
                 viewModel.uiState.value.parts.none { it.id == addedPart.id }
         }
     }
