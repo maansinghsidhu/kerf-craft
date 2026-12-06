@@ -105,7 +105,9 @@ class AppRootUiTest {
             AppRoot(viewModel = viewModel)
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty() &&
+                viewModel.uiState.value.projects.size >= 2 &&
+                viewModel.uiState.value.parts.size >= 4
         }
     }
 
@@ -188,7 +190,8 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("part_save_button").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            viewModel.uiState.value.parts.size == initialCount + 1
+            viewModel.uiState.value.parts.size == initialCount + 1 &&
+                viewModel.uiState.value.parts.any { it.label == "Test Cleat" }
         }
         val addedPart = viewModel.uiState.value.parts.first { it.label == "Test Cleat" }
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("edit_part_${addedPart.id}"))
@@ -203,7 +206,8 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("delete_part_${addedPart.id}").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            viewModel.uiState.value.parts.size == initialCount
+            viewModel.uiState.value.parts.size == initialCount &&
+                viewModel.uiState.value.parts.none { it.id == addedPart.id }
         }
     }
 }
