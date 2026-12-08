@@ -130,7 +130,7 @@ fun CutMapCanvasCard(
                     pan = nextPan
                 },
                 onSelectPart = { hit ->
-                    if (hapticsEnabled) {
+                    if (hapticsEnabled && (hit != null || selectedPart != null)) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     }
                     onSelectPart(hit)
@@ -572,10 +572,16 @@ private fun DrawScope.drawPlacedParts(
             )
         }
 
-        if (w > 64f && h > 34f) {
-            drawContext.canvas.nativeCanvas.drawText(part.label.take(12), left + w / 2f, top + h / 2f - 2f, labelPaint)
+        val lineGap = (labelPaint.textSize * 0.25f).coerceAtLeast(2f)
+        val minTextHeight = labelPaint.textSize + dimPaint.textSize + lineGap + 6f
+        val minTextWidth = (labelPaint.textSize * 3.2f).coerceAtLeast(48f)
+        if (w > minTextWidth && h > minTextHeight) {
+            val centerY = top + h / 2f
+            val labelY = centerY - (lineGap / 2f)
+            val dimY = centerY + dimPaint.textSize + (lineGap / 2f)
+            drawContext.canvas.nativeCanvas.drawText(part.label.take(12), left + w / 2f, labelY, labelPaint)
             val dim = DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem)
-            drawContext.canvas.nativeCanvas.drawText(dim, left + w / 2f, top + h / 2f + 18f, dimPaint)
+            drawContext.canvas.nativeCanvas.drawText(dim, left + w / 2f, dimY, dimPaint)
         }
     }
 }

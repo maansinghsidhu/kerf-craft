@@ -239,3 +239,12 @@ tasks
     }.configureEach {
         enabled = false
     }
+
+// Aggregate dual-flavor debug unit tests for standard `testDebugUnitTest` release gates
+if (tasks.findByName("testDebugUnitTest") == null) {
+    tasks.register("testDebugUnitTest") {
+        group = "verification"
+        description = "Runs unit tests for both fossDebug and playDebug variants."
+        dependsOn("testFossDebugUnitTest", "testPlayDebugUnitTest")
+    }
+}

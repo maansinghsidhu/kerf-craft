@@ -72,8 +72,12 @@ fun LumberScreen(
     modifier: Modifier = Modifier,
 ) {
     var activeTab by rememberSaveable { mutableStateOf(initialSubTab) }
+    var lastConsumedLaunchId by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(launchEventId) }
     LaunchedEffect(launchEventId, initialSubTab) {
-        if (launchEventId > 0) activeTab = initialSubTab
+        if (launchEventId > 0 && launchEventId != lastConsumedLaunchId) {
+            lastConsumedLaunchId = launchEventId
+            activeTab = initialSubTab
+        }
     }
 
     LazyColumn(

@@ -1,5 +1,6 @@
 package io.appfactory.kerfcraft
 
+import io.appfactory.kerfcraft.data.repository.sanitizeProject
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
 import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
 import io.appfactory.kerfcraft.domain.model.CutPart
@@ -346,5 +347,40 @@ class GuillotineCutOptimizerTest {
         assertEquals(0.0, plan.estimatedEdgeBandingCost, 1e-6)
         assertEquals(0.0, plan.estimatedHardwareCost, 1e-6)
         assertEquals(0.0, plan.estimatedTotalCost, 1e-6)
+    }
+
+    @Test
+    fun optimize_reportsOverflowPartsBeyondMaxTotalInstancesInUnplacedParts() {
+        val project =
+            CutProject(
+                id = 1L,
+                name = "Instance Cap Overflow",
+                materialName = "Ply",
+                stockLengthMm = 2438.4,
+                stockWidthMm = 1219.2,
+                sheetCost = 1e308,
+                hardwareCost = 1e308,
+                kerfMm = 3.175,
+                edgeTrimMm = 0.0,
+            )
+        val sanitizedProject = sanitizeProject(project)
+        val parts =
+            (1..12).map { idx ->
+                CutPart(
+                    id = idx.toLong(),
+                    label = "Batch-$idx",
+                    lengthMm = 150.0,
+                    widthMm = 100.0,
+                    quantity = 99,
+                )
+            }
+        val plan = optimizer.optimize(sanitizedProject, parts)
+        val placedCount = plan.sheets.sumOf { it.placedParts.size }
+        val unplacedQtySum = plan.unplacedParts.sumOf { it.quantity }
+
+        assertEquals(GuillotineCutOptimizer.MAX_TOTAL_INSTANCES, placedCount)
+        assertEquals(12 * 99 - GuillotineCutOptimizer.MAX_TOTAL_INSTANCES, unplacedQtySum)
+        assertTrue(plan.unplacedParts.isNotEmpty())
+        assertTrue(plan.estimatedTotalCost.isFinite())
     }
 }

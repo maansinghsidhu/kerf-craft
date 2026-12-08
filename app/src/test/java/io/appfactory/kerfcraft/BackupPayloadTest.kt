@@ -251,11 +251,12 @@ class BackupPayloadTest {
                 )
             }
         val result = optimizer.optimize(project, hugeParts)
-        val totalPlacedOrUnplaced = result.sheets.sumOf { it.placedParts.size } + result.unplacedParts.size
+        val totalPlaced = result.sheets.sumOf { it.placedParts.size }
         assertTrue(
-            "Expected <= ${GuillotineCutOptimizer.MAX_TOTAL_INSTANCES}",
-            totalPlacedOrUnplaced <= GuillotineCutOptimizer.MAX_TOTAL_INSTANCES,
+            "Expected placed <= ${GuillotineCutOptimizer.MAX_TOTAL_INSTANCES}",
+            totalPlaced <= GuillotineCutOptimizer.MAX_TOTAL_INSTANCES,
         )
+        assertEquals(listOf("P3", "P4"), result.unplacedParts.map { it.label })
 
         try {
             optimizer.optimize(project, hugeParts) { throw CancellationException("cancelled") }

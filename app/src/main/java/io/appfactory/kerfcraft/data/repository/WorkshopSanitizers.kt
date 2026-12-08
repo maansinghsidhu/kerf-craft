@@ -17,7 +17,10 @@ internal fun sanitizePositiveDim(value: Double, fallback: Double): Double = if (
     fallback
 }
 
-internal fun sanitizeNonNegative(value: Double): Double = if (value.isFinite()) value.coerceAtLeast(0.0) else 0.0
+private const val MAX_MONETARY_VALUE = 1_000_000_000.0
+
+internal fun sanitizeNonNegative(value: Double): Double =
+    if (value.isFinite()) value.coerceIn(0.0, MAX_MONETARY_VALUE) else 0.0
 
 internal fun sanitizeProject(project: CutProject): CutProject = project.copy(
     name = project.name.trim().take(WorkshopRepository.MAX_TEXT_LENGTH).ifBlank { "Untitled Project" },

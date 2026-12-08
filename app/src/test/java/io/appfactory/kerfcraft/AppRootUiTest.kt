@@ -1,7 +1,12 @@
 package io.appfactory.kerfcraft
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -186,10 +191,16 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("shop_pro_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_gate_card").assertDoesNotExist()
         composeRule.onNodeWithTag("cut_sequence_header").assertIsDisplayed()
-        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsDisplayed().performClick()
+        composeRule
+            .onNodeWithTag("cut_step_S1-C1")
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
+            .assertIsOff()
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("1 / ", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("cut_step_S1-C1").assertIsOn()
 
         composeRule.onNodeWithTag("shop_subtab_advisor").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -250,21 +261,34 @@ class AppRootUiTest {
 
     @Test
     fun savedStateRestoresOverridesAndRapidMutationsDoNotOverwrite() {
+        val restoredStore = ViewModelStore()
         val restored =
-            WorkshopViewModel(
-                deps = deps,
-                savedStateHandle =
-                SavedStateHandle(
-                    mapOf(
-                        "selected_sheet_index" to 1,
-                        "editing_part_id" to 7L,
-                        "auth_success_tick" to 4,
-                    ),
-                ),
-            )
+            ViewModelProvider(
+                restoredStore,
+                viewModelFactory {
+                    initializer {
+                        WorkshopViewModel(
+                            deps = deps,
+                            savedStateHandle =
+                            SavedStateHandle(
+                                mapOf(
+                                    "selected_sheet_index" to 1,
+                                    "editing_part_id" to 7L,
+                                    "auth_success_tick" to 4,
+                                    "pending_reauth_email" to "shop@kerfcraft.app",
+                                    "pending_reauth_needs_pwd" to true,
+                                ),
+                            ),
+                        )
+                    }
+                },
+            )[WorkshopViewModel::class.java]
         assertEquals(1, restored.uiState.value.selectedSheetIndex)
         assertEquals(7L, restored.uiState.value.editingPartId)
         assertEquals(4, restored.uiState.value.authSuccessTick)
+        assertEquals("shop@kerfcraft.app", restored.uiState.value.pendingReauthForDelete?.email)
+        assertEquals(true, restored.uiState.value.pendingReauthForDelete?.requiresPassword)
+        restoredStore.clear()
 
         launchAndAwaitSeed()
         val preset = WorkshopTemplates.standardSheets.last()
@@ -290,5 +314,34 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("fraction_converter_card").assertIsDisplayed()
         composeRule.onNodeWithTag("lumber_screen").performScrollToNode(hasTestTag("fraction_quick_3_8"))
         composeRule.onNodeWithTag("fraction_quick_3_8").assertIsDisplayed().performClick()
+    }
+
+    @Test
+    fun lumberSubTab_survivesBottomNavSwitchWithLaunchEventId() {
+        composeRule.setContent {
+            AppRoot(viewModel = viewModel, launchEventId = 1)
+        }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("kpi_sheets").fetchSemanticsNodes().isNotEmpty() &&
+                viewModel.uiState.value.projects.size >= 2
+        }
+
+        composeRule.onNodeWithTag("nav_lumber").performClick()
+        composeRule.waitForIdle()
+        composeRule
+            .onNodeWithTag("lumber_subtab_fractions")
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("lumber_screen").performScrollToKey("fraction_converter")
+        composeRule.onNodeWithTag("fraction_converter_card").assertIsDisplayed()
+
+        // Switch away to Cut-Map and back to Lumber while launchEventId == 1 remains active
+        composeRule.onNodeWithTag("nav_cutmap").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("nav_lumber").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("lumber_screen").performScrollToKey("fraction_converter")
+        composeRule.onNodeWithTag("fraction_converter_card").assertIsDisplayed()
     }
 }

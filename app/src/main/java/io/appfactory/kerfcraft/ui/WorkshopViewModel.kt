@@ -35,6 +35,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -55,11 +56,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 private const val KEY_SELECTED_SHEET_INDEX = "selected_sheet_index"
 private const val KEY_COMPLETED_CUT_STEP_IDS = "completed_cut_step_ids"
 private const val KEY_EDITING_PART_ID = "editing_part_id"
 private const val KEY_AUTH_SUCCESS_TICK = "auth_success_tick"
+private const val KEY_PENDING_REAUTH_EMAIL = "pending_reauth_email"
+private const val KEY_PENDING_REAUTH_NEEDS_PWD = "pending_reauth_needs_pwd"
 
 internal data class LocalUiOverrides(
     val selectedSheetIndex: Int = 0,
@@ -104,6 +108,7 @@ private data class AccountSnapshot(
     val account: AccountState,
     val sync: CloudSyncState,
     val overrides: LocalUiOverrides,
+    val isLoading: Boolean = false,
 )
 
 private class CutPlanDispatchContext(
@@ -112,6 +117,7 @@ private class CutPlanDispatchContext(
     val projectMutationMutex: Mutex,
     val launchSafe: (suspend () -> Unit) -> Unit,
     val updateOverrides: ((LocalUiOverrides) -> LocalUiOverrides) -> Unit,
+    val cancelAdvisor: () -> Unit,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -120,12 +126,21 @@ class WorkshopViewModel(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val projectMutationMutex = Mutex()
+    private val seedingComplete = MutableStateFlow(false)
+    private var advisorJob: Job? = null
     private val overrides =
         MutableStateFlow(
             LocalUiOverrides(
                 selectedSheetIndex = (savedStateHandle.get<Any?>(KEY_SELECTED_SHEET_INDEX) as? Number)?.toInt() ?: 0,
                 editingPartId = (savedStateHandle.get<Any?>(KEY_EDITING_PART_ID) as? Number)?.toLong(),
                 authSuccessTick = (savedStateHandle.get<Any?>(KEY_AUTH_SUCCESS_TICK) as? Number)?.toInt() ?: 0,
+                pendingReauthForDelete =
+                savedStateHandle.get<String>(KEY_PENDING_REAUTH_EMAIL)?.let { email ->
+                    DeleteAccountResult.RequiresRecentLogin(
+                        requiresPassword = savedStateHandle.get<Boolean>(KEY_PENDING_REAUTH_NEEDS_PWD) == true,
+                        email = email,
+                    )
+                },
                 completedCutStepIds =
                 savedStateHandle
                     .get<List<String>>(KEY_COMPLETED_CUT_STEP_IDS)
@@ -168,12 +183,17 @@ class WorkshopViewModel(
             projectMutationMutex = projectMutationMutex,
             launchSafe = ::launchSafe,
             updateOverrides = ::updateOverrides,
+            cancelAdvisor = ::cancelAdvisorJob,
         )
 
     init {
         launchSafe {
-            deps.repository.ensureSeeded()
-            refreshWorkshopWidget(deps.appContext)
+            try {
+                deps.repository.ensureSeeded()
+                refreshWorkshopWidget(deps.appContext)
+            } finally {
+                seedingComplete.value = true
+            }
         }
     }
 
@@ -225,19 +245,25 @@ class WorkshopViewModel(
             .mapLatest { inputs ->
                 val ctx = currentCoroutineContext()
                 inputs.activeProject?.let { project ->
-                    deps.optimizer.optimize(
-                        project = project,
-                        parts = inputs.parts,
-                        offcuts = inputs.offcuts,
-                        useOffcutsFirst = inputs.useOffcutsFirst,
-                        checkCancelled = { ctx.ensureActive() },
-                    )
+                    runSuspendCatching {
+                        deps.optimizer.optimize(
+                            project = project,
+                            parts = inputs.parts,
+                            offcuts = inputs.offcuts,
+                            useOffcutsFirst = inputs.useOffcutsFirst,
+                            checkCancelled = { ctx.ensureActive() },
+                        )
+                    }.getOrElse { err ->
+                        withContext(Dispatchers.Main.immediate) { postStreamError(err) }
+                        null
+                    }
                 }
-            }.catch { err ->
+            }.flowOn(Dispatchers.Default)
+            .catch { err ->
                 if (err is CancellationException) throw err
                 postStreamError(err)
                 emit(null)
-            }.flowOn(Dispatchers.Default)
+            }
 
     private val plannedCoreFlow = combine(coreDataFlow, planFlow, ::PlannedCoreSnapshot)
 
@@ -256,7 +282,8 @@ class WorkshopViewModel(
             deps.accountAuthRepository.accountState,
             deps.accountAuthRepository.syncState,
             overrides,
-        ) { account, sync, ov -> AccountSnapshot(account, sync, ov) }
+            seedingComplete,
+        ) { account, sync, ov, seeded -> AccountSnapshot(account, sync, ov, isLoading = !seeded) }
 
     val uiState: StateFlow<WorkshopUiState> =
         combine(
@@ -277,8 +304,14 @@ class WorkshopViewModel(
                 selectedSheetIndex = overrides.value.selectedSheetIndex,
                 editingPartId = overrides.value.editingPartId,
                 authSuccessTick = overrides.value.authSuccessTick,
+                pendingReauthForDelete = overrides.value.pendingReauthForDelete,
             ),
         )
+
+    private fun cancelAdvisorJob() {
+        advisorJob?.cancel()
+        advisorJob = null
+    }
 
     private fun updateOverrides(transform: (LocalUiOverrides) -> LocalUiOverrides) {
         var updatedState: LocalUiOverrides? = null
@@ -292,6 +325,8 @@ class WorkshopViewModel(
             savedStateHandle[KEY_COMPLETED_CUT_STEP_IDS] = ArrayList(next.completedCutStepIds)
             savedStateHandle[KEY_EDITING_PART_ID] = next.editingPartId
             savedStateHandle[KEY_AUTH_SUCCESS_TICK] = next.authSuccessTick
+            savedStateHandle[KEY_PENDING_REAUTH_EMAIL] = next.pendingReauthForDelete?.email
+            savedStateHandle[KEY_PENDING_REAUTH_NEEDS_PWD] = next.pendingReauthForDelete?.requiresPassword
         }
     }
 
@@ -452,6 +487,7 @@ class WorkshopViewModel(
                 launchSafe { deps.preferencesRepository.setUnitSystem(action.unitSystem) }
             is WorkshopAction.SetKerfMm ->
                 launchSafe {
+                    cancelAdvisorJob()
                     projectMutationMutex.withLock {
                         deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
                         val activeId = deps.preferencesRepository.preferences.first().activeProjectId
@@ -459,11 +495,14 @@ class WorkshopViewModel(
                             deps.repository.updateProject(it.copy(kerfMm = action.kerfMm))
                         }
                     }
-                    updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
+                    updateOverrides {
+                        it.copy(selectedPlacedPart = null, advisorReport = null, isAnalyzingAdvisor = false)
+                    }
                     refreshWorkshopWidget(deps.appContext)
                 }
             is WorkshopAction.SetEdgeTrimMm ->
                 launchSafe {
+                    cancelAdvisorJob()
                     projectMutationMutex.withLock {
                         deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
                         val activeId = deps.preferencesRepository.preferences.first().activeProjectId
@@ -471,16 +510,24 @@ class WorkshopViewModel(
                             deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm))
                         }
                     }
-                    updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
+                    updateOverrides {
+                        it.copy(selectedPlacedPart = null, advisorReport = null, isAnalyzingAdvisor = false)
+                    }
                     refreshWorkshopWidget(deps.appContext)
                 }
             is WorkshopAction.SetDefaultGrain ->
                 launchSafe { deps.preferencesRepository.setDefaultGrainLock(action.grain) }
             is WorkshopAction.SetUseOffcutsFirst ->
                 launchSafe {
+                    cancelAdvisorJob()
                     deps.preferencesRepository.setUseOffcutsFirst(action.enabled)
                     updateOverrides {
-                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                        it.copy(
+                            selectedSheetIndex = 0,
+                            selectedPlacedPart = null,
+                            advisorReport = null,
+                            isAnalyzingAdvisor = false,
+                        )
                     }
                 }
             else -> Unit
@@ -519,23 +566,45 @@ class WorkshopViewModel(
                 ),
             )
         } else if (project != null && plan != null) {
-            launchSafe {
-                updateOverrides { it.copy(isAnalyzingAdvisor = true) }
-                val report =
-                    deps.aiAdvisorRepository.analyzeCutPlan(
-                        project = project,
-                        parts = state.parts,
-                        plan = plan,
-                        offcuts = state.offcuts,
-                        unitSystem = state.preferences.unitSystem,
-                    )
-                updateOverrides {
-                    it.copy(
-                        isAnalyzingAdvisor = false,
-                        advisorReport = if (uiState.value.isPro) report else null,
-                    )
+            cancelAdvisorJob()
+            advisorJob =
+                viewModelScope.launch(exceptionHandler) {
+                    runSuspendCatching {
+                        updateOverrides { it.copy(isAnalyzingAdvisor = true) }
+                        val report =
+                            deps.aiAdvisorRepository.analyzeCutPlan(
+                                project = project,
+                                parts = state.parts,
+                                plan = plan,
+                                offcuts = state.offcuts,
+                                unitSystem = state.preferences.unitSystem,
+                            )
+                        updateOverrides {
+                            it.copy(
+                                isAnalyzingAdvisor = false,
+                                advisorReport =
+                                if (uiState.value.isPro && uiState.value.activeProject?.id == project.id) {
+                                    report
+                                } else {
+                                    null
+                                },
+                            )
+                        }
+                    }.onFailure { err ->
+                        updateOverrides {
+                            it.copy(
+                                isAnalyzingAdvisor = false,
+                                statusMessage =
+                                err.message
+                                    ?: resolveWorkshopText(
+                                        deps.appContext,
+                                        R.string.msg_file_action_failed,
+                                        "Workshop operation failed.",
+                                    ),
+                            )
+                        }
+                    }
                 }
-            }
         }
     }
 
@@ -577,7 +646,7 @@ private fun buildWorkshopUiState(
     val safeSheetIdx =
         if (plan == null || plan.sheets.isEmpty()) 0 else ov.selectedSheetIndex.coerceIn(0, plan.sheets.lastIndex)
     return WorkshopUiState(
-        isLoading = false,
+        isLoading = accSnap.isLoading,
         projects = core.projects,
         activeProject = core.activeProject,
         parts = core.parts,
@@ -613,6 +682,7 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
     when (action) {
         is WorkshopAction.SelectProject ->
             ctx.launchSafe {
+                ctx.cancelAdvisor()
                 ctx.deps.preferencesRepository.setActiveProjectId(action.projectId)
                 ctx.updateOverrides {
                     it.copy(
@@ -621,6 +691,7 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
                         editingPartId = null,
                         completedCutStepIds = emptySet(),
                         advisorReport = null,
+                        isAnalyzingAdvisor = false,
                     )
                 }
                 refreshWorkshopWidget(ctx.deps.appContext)
@@ -628,6 +699,7 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
         is WorkshopAction.CreateProject -> createNewWorkshopProject(ctx, action)
         is WorkshopAction.ApplyStockPreset ->
             ctx.launchSafe {
+                ctx.cancelAdvisor()
                 ctx.projectMutationMutex.withLock {
                     val activeId = ctx.deps.preferencesRepository.preferences.first().activeProjectId
                     val project = ctx.deps.repository.getActiveProject(activeId) ?: return@withLock
@@ -641,7 +713,12 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
                     )
                 }
                 ctx.updateOverrides {
-                    it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                    it.copy(
+                        selectedSheetIndex = 0,
+                        selectedPlacedPart = null,
+                        advisorReport = null,
+                        isAnalyzingAdvisor = false,
+                    )
                 }
                 refreshWorkshopWidget(ctx.deps.appContext)
             }
@@ -651,6 +728,7 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
 
 private fun createNewWorkshopProject(ctx: CutPlanDispatchContext, action: WorkshopAction.CreateProject) {
     ctx.launchSafe {
+        ctx.cancelAdvisor()
         val prefs = ctx.stateProvider().preferences
         val fallbackTitle =
             resolveWorkshopText(ctx.deps.appContext, R.string.msg_untitled_project, "Untitled Cut Project")
@@ -675,6 +753,7 @@ private fun createNewWorkshopProject(ctx: CutPlanDispatchContext, action: Worksh
                 editingPartId = null,
                 completedCutStepIds = emptySet(),
                 advisorReport = null,
+                isAnalyzingAdvisor = false,
                 statusMessage =
                 resolveWorkshopText(
                     ctx.deps.appContext,
@@ -693,21 +772,29 @@ private fun handlePartAndStepAction(ctx: CutPlanDispatchContext, action: Worksho
         is WorkshopAction.SavePart ->
             ctx.stateProvider().activeProject?.id?.let { projectId ->
                 ctx.launchSafe {
+                    ctx.cancelAdvisor()
                     ctx.deps.repository.savePart(action.part.copy(projectId = projectId))
                     ctx.updateOverrides {
-                        it.copy(selectedPlacedPart = null, editingPartId = null, advisorReport = null)
+                        it.copy(
+                            selectedPlacedPart = null,
+                            editingPartId = null,
+                            advisorReport = null,
+                            isAnalyzingAdvisor = false,
+                        )
                     }
                     refreshWorkshopWidget(ctx.deps.appContext)
                 }
             }
         is WorkshopAction.DeletePart ->
             ctx.launchSafe {
+                ctx.cancelAdvisor()
                 ctx.deps.repository.deletePart(action.partId)
                 ctx.updateOverrides {
                     it.copy(
                         selectedPlacedPart = null,
                         editingPartId = if (it.editingPartId == action.partId) null else it.editingPartId,
                         advisorReport = null,
+                        isAnalyzingAdvisor = false,
                     )
                 }
                 refreshWorkshopWidget(ctx.deps.appContext)
@@ -740,6 +827,9 @@ private fun handleEntitlementAction(
     when (action) {
         is WorkshopAction.SetPreviewTier ->
             ctx.launchSafe {
+                if (action.tier == AppTier.FREE) {
+                    ctx.cancelAdvisor()
+                }
                 ctx.deps.entitlementRepository.setPreviewTier(action.tier)
                 if (action.tier == AppTier.FREE) {
                     ctx.updateOverrides {

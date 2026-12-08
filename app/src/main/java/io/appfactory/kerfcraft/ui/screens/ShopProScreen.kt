@@ -321,15 +321,22 @@ private fun CutStepCheckRow(
             null -> step.description
         }
     Surface(
-        onClick = {
-            if (hapticsEnabled) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
-            onToggle()
-        },
         shape = MaterialTheme.shapes.medium,
         color = bgColor,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("cut_step_${step.id}"),
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = {
+                    if (hapticsEnabled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    }
+                    onToggle()
+                },
+            ).testTag("cut_step_${step.id}"),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

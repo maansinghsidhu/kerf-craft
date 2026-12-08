@@ -18,7 +18,7 @@ interface CutProjectDao {
     @Query("SELECT COUNT(*) FROM cut_projects")
     suspend fun countProjects(): Int
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertProject(entity: CutProjectEntity): Long
 
     @Update

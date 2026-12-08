@@ -67,10 +67,10 @@ class GuillotineCutOptimizer {
         checkCancelled()
         val kerf = project.kerfMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
         val trim = project.edgeTrimMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
-        val expanded = expandAndSortParts(parts, checkCancelled)
+        val (expanded, overflowParts) = expandAndSortParts(parts, checkCancelled)
         val workingSheets = mutableListOf<WorkingSheet>()
         val availableOffcuts = if (useOffcutsFirst) expandOffcuts(offcuts) else mutableListOf()
-        val unplaced = mutableListOf<CutPart>()
+        val unplaced = mutableListOf<CutPart>().apply { addAll(overflowParts) }
 
         for (instance in expanded) {
             checkCancelled()
@@ -426,29 +426,37 @@ private fun createFullWorkingSheet(sheetIndex: Int, project: CutProject, trim: D
         )
     }
 
-private fun expandAndSortParts(parts: List<CutPart>, checkCancelled: () -> Unit): List<PartInstance> {
+private fun expandAndSortParts(
+    parts: List<CutPart>,
+    checkCancelled: () -> Unit,
+): Pair<List<PartInstance>, List<CutPart>> {
     val estimatedCap = minOf(parts.sumOf { it.quantity.coerceIn(0, 64) }, GuillotineCutOptimizer.MAX_TOTAL_INSTANCES)
     val result = ArrayList<PartInstance>(estimatedCap)
+    val overflowParts = mutableListOf<CutPart>()
     for (part in parts) {
         checkCancelled()
         val isUsable =
             part.lengthMm.isPositiveDimension() &&
                 part.widthMm.isPositiveDimension() &&
                 part.quantity > 0
-        val remainingBudget = GuillotineCutOptimizer.MAX_TOTAL_INSTANCES - result.size
-        if (isUsable && remainingBudget > 0) {
-            val safeQty = part.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
-            val cappedQty = minOf(safeQty, remainingBudget)
-            for (idx in 1..cappedQty) {
-                result.add(PartInstance(part, idx))
-            }
+        if (!isUsable) continue
+        val safeQty = part.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
+        val remainingBudget = (GuillotineCutOptimizer.MAX_TOTAL_INSTANCES - result.size).coerceAtLeast(0)
+        val cappedQty = minOf(safeQty, remainingBudget)
+        for (idx in 1..cappedQty) {
+            result.add(PartInstance(part, idx))
+        }
+        if (safeQty > cappedQty) {
+            overflowParts.add(part.copy(quantity = safeQty - cappedQty))
         }
     }
-    return result.sortedWith(
-        compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
-            .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
-            .thenBy { it.part.label },
-    )
+    val sorted =
+        result.sortedWith(
+            compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
+                .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
+                .thenBy { it.part.label },
+        )
+    return sorted to overflowParts
 }
 
 private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> = offcuts

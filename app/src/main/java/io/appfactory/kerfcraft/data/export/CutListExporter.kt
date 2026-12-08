@@ -124,15 +124,18 @@ class CutListExporter {
         val widthPx = 1600
         val heightPx = 1080
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val spec = BlueprintPageSpec(widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
-        drawBlueprintPage(canvas, spec)
-        val file = File(exportsDir(context), "${slugifyFileName(project.name)}_sheet${sheet.sheetIndex}.png")
-        FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        try {
+            val canvas = Canvas(bitmap)
+            val spec = BlueprintPageSpec(widthPx.toFloat(), heightPx.toFloat(), project, sheet, unitSystem)
+            drawBlueprintPage(canvas, spec)
+            val file = File(exportsDir(context), "${slugifyFileName(project.name)}_sheet${sheet.sheetIndex}.png")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            file
+        } finally {
+            bitmap.recycle()
         }
-        bitmap.recycle()
-        file
     }
 
     suspend fun exportBlueprintPdf(
