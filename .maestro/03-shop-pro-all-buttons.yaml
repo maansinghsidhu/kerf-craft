@@ -28,13 +28,18 @@ appId: io.appfactory.kerfcraft
     id: "subscription_screen"
 - takeScreenshot: "btn_25_subscription_from_advisor"
 
-# Exercise Subscription plan cards, legal dialog, and Activate Pro
-- tapOn:
-    id: "plan_card_monthly"
-- tapOn:
-    id: "plan_card_yearly"
-- tapOn:
-    id: "plan_card_lifetime"
+# Exercise Subscription plan cards (Play flavor), legal dialog, and Activate Pro
+- runFlow:
+    when:
+      visible:
+        id: "plan_card_monthly"
+    commands:
+      - tapOn:
+          id: "plan_card_monthly"
+      - tapOn:
+          id: "plan_card_yearly"
+      - tapOn:
+          id: "plan_card_lifetime"
 - takeScreenshot: "btn_26_subscription_lifetime_selected"
 
 - scrollUntilVisible:
