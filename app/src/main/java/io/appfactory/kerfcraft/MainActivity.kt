@@ -33,8 +33,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         if (savedInstanceState == null) {
             launchRoute = parseLaunchRoute(intent)
             launchEventId = 1
@@ -62,15 +65,6 @@ class MainActivity : ComponentActivity() {
                 initialLumberSubTab = launchRoute.lumberSubTab,
                 triggerNewProjectOnLaunch = launchRoute.openNewProject,
                 launchEventId = launchEventId,
-                onResolvedDarkTheme = { isDark ->
-                    val style =
-                        if (isDark) {
-                            SystemBarStyle.dark(Color.TRANSPARENT)
-                        } else {
-                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                        }
-                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                },
             )
         }
     }

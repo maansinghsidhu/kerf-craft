@@ -1,0 +1,3 @@
+• Uyarlanabilir tam ekran kenar boşluklu Android 16 (API 36) desteği.
+• Pro Workshop planları için Google Play Billing v8 entegrasyonu.
+• Geliştirilmiş kesim planı kontrastı, ondalık giriş ve 13 dil iyileştirmesi.

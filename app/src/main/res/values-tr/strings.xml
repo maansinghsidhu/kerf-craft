@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft reklam ağı, telemetri veya izleyici içermez. Bu FOSS sürümü Google Play Services, Firebase veya internet izni içermez.</string>
     <string name="legal_privacy_b2_play">KerfCraft reklam ağı, telemetri veya izleyici içermez. İsteğe bağlı bulut özellikleri çevrimdışı çekirdekten tamamen ayrıdır.</string>
     <string name="legal_privacy_h3">İsteğe Bağlı Bulut ve YZ (Play)</string>
-    <string name="legal_privacy_b3">Google Play sürümünde giriş yaparsanız yedekleriniz izole KerfCraft veritabanında kullanıcı kimliğiniz altında saklanır. Pro YZ Danışmanı çalıştırıldığında aktif ölçüler Firebase AI Logic üzerinden Gemini\'ye gönderilir.</string>
+    <string name="legal_privacy_b3">Google Play sürümünde giriş yaptığınızda oturum ve yedekleriniz aktarım sırasında TLS ile şifrelenir ve izole KerfCraft veritabanında saklanır. Pro YZ Danışmanı kullanıldığında yalnızca etkin plaka ve parça ölçüleri (asla e-posta veya kişisel veri değil) Firebase AI Logic üzerinden Gemini\'ye gönderilir.</string>
     <string name="legal_privacy_h4">Veri Haklarınız ve Hesap Silme</string>
     <string name="legal_privacy_b4">İstediğiniz zaman JSON yedeği dışa aktarabilirsiniz. Play kullanıcıları Ayarlar -&gt; Hesap ve Bulut Eşitleme -&gt; Hesabı Sil üzerinden hesaplarını silebilir.</string>
 
     <string name="legal_terms_h1">1. Atölye Aracı Uyarısı</string>
     <string name="legal_terms_b1">KerfCraft planlama kolaylığı için 2D yerleşim, kerf ve kesim sırası hesaplar. Kesim öncesi fiziksel ölçüleri, bıçak kalınlığını ve güvenliği daima doğrulayın.</string>
     <string name="legal_terms_h2">2. İsteğe Bağlı Hesaplar ve Planlar</string>
-    <string name="legal_terms_b2">Temel optimizasyon, hesaplayıcılar ve TXT/CSV/JSON dışa aktarma ücretsiz ve çevrimdışıdır. Pro abonelikler Google Play üzerinden yönetilir ve istenildiği zaman iptal edilebilir.</string>
+    <string name="legal_terms_b2">Temel kesim optimizasyonu, hesaplayıcılar ve TXT/CSV/JSON dışa aktarma ücretsiz ve çevrimdışı kalır. Pro Workshop abonelikleri Google Play üzerinden yönetilir ve istenen anda iptal edilebilir.</string>
     <string name="legal_terms_h3">3. Açık Kaynak Lisansı</string>
     <string name="legal_terms_b3">KerfCraft kaynak kodu Apache License 2.0 altında lisanslanmıştır.</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">%1$s ile Devam Et (%2$s)</string>
     <string name="sub_cta_preview">Pro Workshop\'u Aç (%1$s)</string>
     <string name="sub_note_foss">FOSS sürümü tüm Pro araçlara tam çevrimdışı erişim içerir.</string>
-    <string name="sub_note_preview">Mağaza ödemesi yakında — tüm Pro araçları hemen ücretsiz deneyin.</string>
+    <string name="sub_note_preview">Yerel hata ayıklama modu — mağaza ödemesi olmadan Pro Workshop araçlarını test edin.</string>
     <string name="sub_return_free">Ücretsiz Plana Dön</string>
     <string name="sub_restore_purchases">Satın Alımları Geri Yükle</string>
     <string name="sub_manage_plan">Planı Yönet</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">YZ Kesim ve Birleştirme Danışmanı</string>
     <string name="sub_val_unlimited">Sınırsız</string>
     <string name="sub_val_included">Dahil</string>
-    <string name="sub_val_preview">Önizleme</string>
+    <string name="sub_val_summary">Özet</string>
     <string name="sub_val_interactive">Etkileşimli</string>
 
     <string name="msg_saved_offcut">\"%1$s\" artığı kaydedildi</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">%1$s parçasını boyuna enine kes</string>
     <string name="cut_desc_crosscut_bay">%1$s için bölüm enine kesimi</string>
     <string name="cut_desc_rip_width">%1$s parçasını enine göre boy kes</string>
+    <string name="cta_start_intro_7d">%1$s ile 7 gün başlat</string>
+    <string name="plan_intro_then_cycle">7 gün %1$s, ardından %2$s</string>
+    <string name="sub_disclosure_renewal">7 gün tanıtım %1$s, ardından %2$s. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s olarak faturalandırılır. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_pending_notice">Google Play satın alımınız onay bekliyor. Tamamlandığında Pro otomatik açılır.</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop artık aktif.</string>
+    <string name="msg_purchase_unavailable">Satın alma tamamlanamadı. Tekrar deneyin.</string>
+    <string name="cycle_short_monthly">/ay</string>
+    <string name="cycle_short_yearly">/yıl</string>
 </resources>

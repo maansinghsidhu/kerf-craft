@@ -11,10 +11,7 @@ import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.AiAdvisorRepository
 import io.appfactory.kerfcraft.platform.EntitlementRepository
 import io.appfactory.kerfcraft.platform.InAppReviewHelper
-import io.appfactory.kerfcraft.platform.LocalPreviewEntitlementRepository
-import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
-import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
-import io.appfactory.kerfcraft.platform.PlatformInAppReviewHelper
+import io.appfactory.kerfcraft.platform.PlatformFactory
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -34,16 +31,16 @@ class AppContainer(context: Context) {
         WorkshopPreferencesRepository(appContext)
     }
     val entitlementRepository: EntitlementRepository by lazy {
-        LocalPreviewEntitlementRepository(appContext)
+        PlatformFactory.createEntitlementRepository(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
-        PlatformAccountAuthRepository(appContext)
+        PlatformFactory.createAccountAuthRepository(appContext)
     }
     val aiAdvisorRepository: AiAdvisorRepository by lazy {
-        PlatformAiAdvisorRepository(appContext)
+        PlatformFactory.createAiAdvisorRepository(appContext)
     }
     val inAppReviewHelper: InAppReviewHelper by lazy {
-        PlatformInAppReviewHelper()
+        PlatformFactory.createInAppReviewHelper()
     }
     val exporter: CutListExporter by lazy { CutListExporter() }
 }

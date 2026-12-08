@@ -1,8 +1,5 @@
 package io.appfactory.kerfcraft.ui.components
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +35,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.AppLocaleManager
+import io.appfactory.kerfcraft.ui.findActivity
 
 @Composable
 fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
@@ -138,10 +136,4 @@ fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
     )
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

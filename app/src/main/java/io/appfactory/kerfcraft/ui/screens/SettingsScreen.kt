@@ -1,6 +1,5 @@
 package io.appfactory.kerfcraft.ui.screens
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,10 +18,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -62,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.kerfcraft.BuildConfig
@@ -88,6 +90,7 @@ import io.appfactory.kerfcraft.ui.components.LegalDocumentDialog
 import io.appfactory.kerfcraft.ui.components.LogoutConfirmationDialog
 import io.appfactory.kerfcraft.ui.components.ReauthenticateForDeleteDialog
 import io.appfactory.kerfcraft.ui.components.openExternalUrl
+import io.appfactory.kerfcraft.ui.findActivity
 import io.appfactory.kerfcraft.ui.theme.MonoDimensionStyle
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -243,7 +246,7 @@ private fun SettingsDialogsHost(
     onDismissLegal: () -> Unit,
     onAction: (WorkshopAction) -> Unit,
 ) {
-    val activity = context as? Activity
+    val activity = context.findActivity()
     if (showLogoutDialog) {
         LogoutConfirmationDialog(
             onDismiss = onDismissLogout,
@@ -384,13 +387,13 @@ private fun AccountLegalLinks() {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         TextButton(
             onClick = { openExternalUrl(context, privacyUrl) },
-            modifier = Modifier.testTag("account_privacy_link_button"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("account_privacy_link_button"),
         ) {
             Text(stringResource(R.string.label_privacy_portal))
         }
         TextButton(
             onClick = { openExternalUrl(context, deletionUrl) },
-            modifier = Modifier.testTag("account_delete_portal_link_button"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("account_delete_portal_link_button"),
         ) {
             Text(stringResource(R.string.label_account_deletion_portal))
         }
@@ -511,7 +514,12 @@ private fun AccountSyncActionButtons(
             Text(stringResource(R.string.settings_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    @OptIn(ExperimentalLayoutApi::class)
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         OutlinedButton(
             onClick = onRequestLogout,
             enabled = !isBusy,
@@ -827,6 +835,7 @@ private fun DeveloperPreviewSection(isPro: Boolean, onSetPreviewTier: (AppTier) 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable { expanded = !expanded }
                     .padding(vertical = 4.dp)
                     .testTag("developer_tools_toggle"),
@@ -868,7 +877,13 @@ private fun SettingsToggleRow(
     testTag: String,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 4.dp)
+            .testTag(testTag),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -883,7 +898,7 @@ private fun SettingsToggleRow(
             )
         }
         Spacer(Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(testTag))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -895,7 +910,12 @@ private fun SettingsActionRow(
     testTag: String,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).testTag(testTag),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp)
+            .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

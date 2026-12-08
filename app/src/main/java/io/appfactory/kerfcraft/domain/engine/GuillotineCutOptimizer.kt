@@ -62,16 +62,19 @@ class GuillotineCutOptimizer {
         parts: List<CutPart>,
         offcuts: List<OffcutItem> = emptyList(),
         useOffcutsFirst: Boolean = false,
+        checkCancelled: () -> Unit = {},
     ): CutPlanResult {
+        checkCancelled()
         val kerf = project.kerfMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
         val trim = project.edgeTrimMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
-        val expanded = expandAndSortParts(parts)
+        val expanded = expandAndSortParts(parts, checkCancelled)
         val workingSheets = mutableListOf<WorkingSheet>()
         val availableOffcuts = if (useOffcutsFirst) expandOffcuts(offcuts) else mutableListOf()
         val unplaced = mutableListOf<CutPart>()
 
         for (instance in expanded) {
-            if (!placeInExistingSheets(workingSheets, instance, kerf)) {
+            checkCancelled()
+            if (!placeInExistingSheets(workingSheets, instance, kerf, checkCancelled)) {
                 val opened =
                     openMatchingOffcut(workingSheets, availableOffcuts, instance, kerf) ||
                         openFullSheet(workingSheets, project, trim, instance, kerf)
@@ -81,15 +84,22 @@ class GuillotineCutOptimizer {
             }
         }
 
+        checkCancelled()
         val layouts = workingSheets.map { finalizeSheet(it, kerf) }
         return buildPlanResult(project, layouts, unplaced, parts)
     }
 
-    private fun placeInExistingSheets(sheets: List<WorkingSheet>, instance: PartInstance, kerf: Double): Boolean {
+    private fun placeInExistingSheets(
+        sheets: List<WorkingSheet>,
+        instance: PartInstance,
+        kerf: Double,
+        checkCancelled: () -> Unit,
+    ): Boolean {
         var bestSheet: WorkingSheet? = null
         var bestCandidate: FitCandidate? = null
 
         for (sheet in sheets) {
+            checkCancelled()
             val candidate = findBestFit(sheet.freeRects, instance.part) ?: continue
             if (bestCandidate == null || isBetterCandidate(candidate, bestCandidate)) {
                 bestSheet = sheet
@@ -388,6 +398,7 @@ class GuillotineCutOptimizer {
     companion object {
         const val MIN_REUSABLE_OFFCUT_MM = 150.0
         const val MAX_ITEM_QUANTITY = 500
+        const val MAX_TOTAL_INSTANCES = 1_000
     }
 }
 
@@ -415,21 +426,30 @@ private fun createFullWorkingSheet(sheetIndex: Int, project: CutProject, trim: D
         )
     }
 
-private fun expandAndSortParts(parts: List<CutPart>): List<PartInstance> = parts
-    .filter {
-        it.lengthMm.isPositiveDimension() &&
-            it.widthMm.isPositiveDimension() &&
-            it.quantity > 0
+private fun expandAndSortParts(parts: List<CutPart>, checkCancelled: () -> Unit): List<PartInstance> {
+    val estimatedCap = minOf(parts.sumOf { it.quantity.coerceIn(0, 64) }, GuillotineCutOptimizer.MAX_TOTAL_INSTANCES)
+    val result = ArrayList<PartInstance>(estimatedCap)
+    for (part in parts) {
+        checkCancelled()
+        val isUsable =
+            part.lengthMm.isPositiveDimension() &&
+                part.widthMm.isPositiveDimension() &&
+                part.quantity > 0
+        val remainingBudget = GuillotineCutOptimizer.MAX_TOTAL_INSTANCES - result.size
+        if (isUsable && remainingBudget > 0) {
+            val safeQty = part.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
+            val cappedQty = minOf(safeQty, remainingBudget)
+            for (idx in 1..cappedQty) {
+                result.add(PartInstance(part, idx))
+            }
+        }
     }
-    .flatMap { part ->
-        val safeQty = part.quantity.coerceAtMost(GuillotineCutOptimizer.MAX_ITEM_QUANTITY)
-        (1..safeQty).map { idx -> PartInstance(part, idx) }
-    }
-    .sortedWith(
+    return result.sortedWith(
         compareByDescending<PartInstance> { it.part.lengthMm * it.part.widthMm }
             .thenByDescending { max(it.part.lengthMm, it.part.widthMm) }
             .thenBy { it.part.label },
     )
+}
 
 private fun expandOffcuts(offcuts: List<OffcutItem>): MutableList<OffcutItem> = offcuts
     .filter { it.lengthMm.isPositiveDimension() && it.widthMm.isPositiveDimension() && it.quantity > 0 }

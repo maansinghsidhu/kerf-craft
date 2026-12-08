@@ -1,6 +1,6 @@
 # KerfCraft — Kebijakan Privasi
 
-**Pembaruan Terakhir:** 2026-12-03 · **ID Paket:** `io.appfactory.kerfcraft`
+**Pembaruan Terakhir:** 2026-12-07 · **ID Paket:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **Bahasa:** [English](../../PRIVACY_POLICY.md) | [Español](PRIVACY_POLICY.es.md) | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | [Italiano](PRIVACY_POLICY.it.md) | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | [हिन्दी](PRIVACY_POLICY.hi.md) | **Bahasa Indonesia** | [Türkçe](PRIVACY_POLICY.tr.md) | [العربية](PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft tidak mengandung **SDK iklan**, **analitik perilaku**, atau **pustaka 
 Build sumber terbuka `foss` (didistribusikan di F-Droid, IzzyOnDroid, dan GitHub Releases) memuat **nol kode Google Play Services atau Firebase** dan menyatakan **nol izin `INTERNET`**. Semua proyek dan cadangan JSON tetap berada di perangkat Anda.
 
 ## 4. Sinkronisasi Cloud & Penasihat AI Opsional (Varian `play`)
-Login akun bersifat opsional. Jika Anda masuk di build Google Play, sesi Anda terisolasi di KerfCraft (`kerf-craft-2xssd`) dan cadangan disimpan di Firestore (`kerf-craft`) di bawah ID Anda. Jika menjalankan Penasihat AI Pro, dimensi rencana potong aktif dikirim ke Gemini melalui Firebase AI Logic.
+Login akun bersifat opsional. Jika masuk di build Google Play, sesi dan cadangan dienkripsi saat transmisi (TLS) dan disimpan terisolasi di KerfCraft (`kerf-craft-2xssd` / `kerf-craft`). Saat memanggil Penasihat AI Pro, hanya ukuran papan dan potongan aktif (tanpa email atau data pribadi) yang dikirim ke Gemini melalui Firebase AI Logic.
 
 ## 5. Portabilitas Data Lokal & Penghapusan Akun
 Anda memegang kendali penuh atas data Anda:

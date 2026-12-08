@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft tidak memuat jaringan iklan, telemetri, atau pelacak. Versi FOSS ini bebas kode Google Play/Firebase dan tanpa izin internet.</string>
     <string name="legal_privacy_b2_play">KerfCraft tidak memuat jaringan iklan, telemetri, atau pelacak. Fitur cloud opsional terpisah sepenuhnya dari fungsi offline inti.</string>
     <string name="legal_privacy_h3">Sinkronisasi &amp; AI Opsional (Play)</string>
-    <string name="legal_privacy_b3">Jika masuk di Google Play, cadangan disimpan di database khusus KerfCraft. Saat memakai Penasihat AI Pro, dimensi aktif dikirim ke Gemini via Firebase AI Logic.</string>
+    <string name="legal_privacy_b3">Jika masuk di build Google Play, sesi dan cadangan dienkripsi saat transmisi (TLS) dan disimpan di database terisolasi KerfCraft. Saat memanggil Penasihat AI Pro, hanya ukuran papan dan potongan aktif (tanpa email atau data pribadi) yang dikirim ke Gemini lewat Firebase AI Logic.</string>
     <string name="legal_privacy_h4">Hak Data &amp; Penghapusan Akun</string>
     <string name="legal_privacy_b4">Anda dapat mengekspor cadangan JSON kapan saja. Pengguna Play dapat menghapus akun di Setelan -&gt; Akun &amp; Sinkronisasi Cloud -&gt; Hapus Akun.</string>
 
     <string name="legal_terms_h1">1. Penafian Alat Bengkel</string>
     <string name="legal_terms_b1">KerfCraft menghitung tata letak 2D, jarak kerf, urutan potong, dan estimasi board-foot untuk perencanaan. Selalu periksa ukuran meteran, tebal mata gergaji, dan keselamatan sebelum memotong.</string>
     <string name="legal_terms_h2">2. Akun &amp; Paket Opsional</string>
-    <string name="legal_terms_b2">Optimasi dasar, kalkulator, dan ekspor TXT/CSV/JSON tetap gratis dan offline. Paket Pro dikelola via Google Play dan dapat dibatalkan kapan saja.</string>
+    <string name="legal_terms_b2">Optimasi utama, kalkulator, serta ekspor TXT/CSV/JSON tetap gratis dan offline. Fitur Pro Workshop dikelola melalui langganan Google Play dan dapat dibatalkan kapan saja.</string>
     <string name="legal_terms_h3">3. Lisensi Sumber Terbuka</string>
     <string name="legal_terms_b3">Kode sumber KerfCraft dilisensikan di bawah Apache License 2.0.</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">Lanjutkan dengan %1$s (%2$s)</string>
     <string name="sub_cta_preview">Buka Pro Workshop (%1$s)</string>
     <string name="sub_note_foss">Versi FOSS mencakup akses offline penuh ke semua alat Pro Workshop.</string>
-    <string name="sub_note_preview">Pembayaran toko segera hadir — coba semua alat Pro Workshop gratis sekarang.</string>
+    <string name="sub_note_preview">Mode debug lokal — uji alat Pro Workshop tanpa pembayaran toko.</string>
     <string name="sub_return_free">Kembali ke Paket Gratis</string>
     <string name="sub_restore_purchases">Pulihkan Pembelian</string>
     <string name="sub_manage_plan">Kelola Paket</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">Penasihat AI Potong &amp; Sambungan</string>
     <string name="sub_val_unlimited">Tak Terbatas</string>
     <string name="sub_val_included">Termasuk</string>
-    <string name="sub_val_preview">Pratinjau</string>
+    <string name="sub_val_summary">Ringkasan</string>
     <string name="sub_val_interactive">Interaktif</string>
 
     <string name="msg_saved_offcut">Sisa \"%1$s\" tersimpan</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">Potong melintang %1$s sesuai panjang</string>
     <string name="cut_desc_crosscut_bay">Potong melintang bagian untuk %1$s</string>
     <string name="cut_desc_rip_width">Belah %1$s sesuai lebar</string>
+    <string name="cta_start_intro_7d">Mulai 7 hari seharga %1$s</string>
+    <string name="plan_intro_then_cycle">7 hari %1$s, lalu %2$s</string>
+    <string name="sub_disclosure_renewal">Promo 7 hari %1$s, lalu %2$s. Diperpanjang otomatis kecuali dibatalkan di Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Ditagih %1$s. Diperpanjang otomatis kecuali dibatalkan di Google Play.</string>
+    <string name="sub_pending_notice">Pembelian Google Play Anda menunggu konfirmasi. Pro otomatis terbuka setelah selesai.</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop kini aktif.</string>
+    <string name="msg_purchase_unavailable">Tidak dapat menyelesaikan pembelian. Coba lagi.</string>
+    <string name="cycle_short_monthly">/bln</string>
+    <string name="cycle_short_yearly">/thn</string>
 </resources>

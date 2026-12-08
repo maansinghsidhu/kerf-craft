@@ -1,6 +1,6 @@
 # KerfCraft — Gizlilik Politikası
 
-**Son Güncelleme:** 2026-12-03 · **Paket Kimliği:** `io.appfactory.kerfcraft`
+**Son Güncelleme:** 2026-12-07 · **Paket Kimlikleri:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **Diller:** [English](../../PRIVACY_POLICY.md) | [Español](PRIVACY_POLICY.es.md) | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | [Italiano](PRIVACY_POLICY.it.md) | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | [हिन्दी](PRIVACY_POLICY.hi.md) | [Bahasa Indonesia](PRIVACY_POLICY.id.md) | **Türkçe** | [العربية](PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft **hiçbir reklam SDK'sı**, **davranışsal analitik** veya **üçünc
 F-Droid, IzzyOnDroid ve GitHub Releases'te dağıtılan `foss` sürümü **sıfır Google Play Services veya Firebase kodu** içerir ve **sıfır `INTERNET` izni** beyan eder. Tüm projeleriniz ve JSON yedekleriniz cihazınızda kalır.
 
 ## 4. İsteğe Bağlı Bulut Eşitleme ve YZ Danışmanı (`play` Sürümü)
-Hesap girişi isteğe bağlıdır. Google Play sürümünde giriş yaparsanız verileriniz izole KerfCraft alanında (`kerf-craft`) saklanır. Pro YZ Danışmanı çalıştırıldığında aktif ölçüler Firebase AI Logic üzerinden Gemini'ye gönderilir.
+Hesap girişi isteğe bağlıdır. Google Play sürümünde giriş yaparsanız oturumunuz ve yedekleriniz aktarım sırasında TLS ile şifrelenip izole KerfCraft alanına (`kerf-craft`) kaydedilir. Pro YZ Danışmanı yalnızca etkin plaka ve parça ölçülerini (asla e-posta veya kişisel veri değil) Firebase AI Logic üzerinden Gemini'ye gönderir.
 
 ## 5. Veri Taşınabilirliği ve Hesap Silme
 Her zaman tam kontrole sahipsiniz:

@@ -1,6 +1,6 @@
 # KerfCraft — Privacy Policy
 
-**Last Updated:** 2026-12-03 · **Package IDs:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
+**Last Updated:** 2026-12-07 · **Package IDs:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **Languages:** English | [Español](docs/i18n/PRIVACY_POLICY.es.md) | [Português (Brasil)](docs/i18n/PRIVACY_POLICY.pt-BR.md) | [Français](docs/i18n/PRIVACY_POLICY.fr.md) | [Deutsch](docs/i18n/PRIVACY_POLICY.de.md) | [Italiano](docs/i18n/PRIVACY_POLICY.it.md) | [日本語](docs/i18n/PRIVACY_POLICY.ja.md) | [한국어](docs/i18n/PRIVACY_POLICY.ko.md) | [简体中文](docs/i18n/PRIVACY_POLICY.zh-CN.md) | [हिन्दी](docs/i18n/PRIVACY_POLICY.hi.md) | [Bahasa Indonesia](docs/i18n/PRIVACY_POLICY.id.md) | [Türkçe](docs/i18n/PRIVACY_POLICY.tr.md) | [العربية](docs/i18n/PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft contains **no advertising SDKs**, **no behavioral analytics**, and **n
 The open-source `foss` build (distributed on F-Droid, IzzyOnDroid, and GitHub Releases) includes **zero Google Play Services or Firebase code** and declares **zero `INTERNET` permission**. All projects, presets, and JSON backups stay strictly on your device.
 
 ## 4. Optional Cloud Sync & AI Advisor (`play` Flavor)
-Account sign-in is strictly optional. If you choose to sign in with Google or Email in the Google Play build, your session is scoped to KerfCraft's isolated Firebase Identity Platform tenant (`kerf-craft-2xssd`) and your backups are stored in KerfCraft's dedicated Firestore database (`kerf-craft`) under your user ID. If you invoke the Pro AI Advisor in the Play build, active cut-plan dimensions are sent to Gemini via Firebase AI Logic to generate optimization tips.
+Account sign-in is strictly optional. If you choose to sign in with Google or Email in the Google Play build, your authentication session and backups are encrypted in transit (TLS) and stored in KerfCraft's isolated Firebase Identity Platform tenant (`kerf-craft-2xssd`) and dedicated Firestore database (`kerf-craft`) under your user ID. In-app purchases are processed strictly by Google Play Billing. If you explicitly tap **Run AI Advisor** in the Play build, only active stock/sheet and part dimensions (never your email address or personal identifiers) are sent to Google Gemini via Firebase AI Logic to generate workshop tips.
 
 ## 5. Local Data Portability & Account Deletion
 You maintain full control over your data at all times:

@@ -1,0 +1,3 @@
+• Dukungan Android 16 (API 36) dengan tampilan edge-to-edge adaptif.
+• Integrasi Google Play Billing v8 untuk paket Pro Workshop.
+• Peningkatan kontras cetak biru, input desimal, dan penyempurnaan 13 bahasa.

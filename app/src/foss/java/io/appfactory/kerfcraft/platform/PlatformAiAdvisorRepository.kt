@@ -9,6 +9,8 @@ import io.appfactory.kerfcraft.domain.model.CutPlanResult
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.UnitSystem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * FOSS-flavor AI Advisor: 100% offline deterministic Smart Heuristic Engine.
@@ -26,8 +28,10 @@ class PlatformAiAdvisorRepository(
         plan: CutPlanResult,
         offcuts: List<OffcutItem>,
         unitSystem: UnitSystem,
-    ): AdvisorReport = heuristicAdvisor.analyze(
-        input = AdvisorInput(project, parts, plan, offcuts, unitSystem),
-        engineLabel = "Offline Smart Heuristic Engine (FOSS)",
-    )
+    ): AdvisorReport = withContext(Dispatchers.Default) {
+        heuristicAdvisor.analyze(
+            input = AdvisorInput(project, parts, plan, offcuts, unitSystem),
+            engineLabel = "Offline Smart Heuristic Engine (FOSS)",
+        )
+    }
 }

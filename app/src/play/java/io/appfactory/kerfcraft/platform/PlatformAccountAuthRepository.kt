@@ -2,6 +2,9 @@ package io.appfactory.kerfcraft.platform
 
 import android.app.Activity
 import android.content.Context
+import android.os.Build
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
@@ -11,6 +14,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import io.appfactory.kerfcraft.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,9 +23,15 @@ import kotlinx.coroutines.tasks.await
 /**
  * Play-flavor Google OAuth (Credential Manager) + Email/Password Firebase Auth +
  * Isolated Tenant & Named Firestore Database repository (`kerf-craft-2xssd` / `kerf-craft`).
- * Automatically falls back to a Local Preview session when `google-services.json` is absent in public CI.
+ * Local preview session fallback is strictly restricted to [BuildConfig.DEBUG] / Robolectric tests.
  */
 class PlatformAccountAuthRepository(private val context: Context) : AccountAuthRepository {
+    private val appContext = context.applicationContext
+    private val isRobolectric: Boolean
+        get() = Build.FINGERPRINT.equals("robolectric", ignoreCase = true)
+    private val allowLocalPreview: Boolean
+        get() = BuildConfig.DEBUG || isRobolectric
+
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
 
@@ -31,12 +41,12 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
     override val supportsCloudAuth: Boolean = true
 
     override val isFirebaseConfigured: Boolean
-        get() = FirebaseApp.getApps(context).isNotEmpty()
+        get() = FirebaseApp.getApps(appContext).isNotEmpty()
 
     private fun resolveWebClientId(): String {
         if (BuildConfig.GOOGLE_WEB_CLIENT_ID.isNotBlank()) return BuildConfig.GOOGLE_WEB_CLIENT_ID
-        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-        return if (resId != 0) context.getString(resId) else ""
+        val resId = appContext.resources.getIdentifier("default_web_client_id", "string", appContext.packageName)
+        return if (resId != 0) appContext.getString(resId) else ""
     }
 
     private fun tenantAuth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
@@ -61,21 +71,27 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
 
     override suspend fun signIn(activity: Activity?): Result<AccountState.SignedIn> {
         val webClientId = resolveWebClientId()
-        if (!isFirebaseConfigured) {
-            return activatePreviewSession("Google Preview User", "preview@kerfcraft.app", "Google (Preview)")
-        }
-        if (webClientId.isBlank() || activity == null) {
-            return Result.failure(
+        return if (!isFirebaseConfigured && allowLocalPreview) {
+            activatePreviewSession("Google Preview User", "preview@kerfcraft.app", "Google (Preview)")
+        } else if (!isFirebaseConfigured || webClientId.isBlank() || activity == null) {
+            Result.failure(
                 IllegalStateException("Google Sign-In is unavailable right now. Try Email & Password."),
             )
+        } else {
+            runCatching {
+                val googleCred = fetchGoogleIdToken(activity, webClientId)
+                val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
+                val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
+                val user = checkNotNull(authResult.user) { "Sign-in did not return a user profile." }
+                user.toSignedInState(googleCred.displayName ?: "Google User").also { _accountState.value = it }
+            }.fold(
+                onSuccess = { Result.success(it) },
+                onFailure = { err ->
+                    if (err is CancellationException) throw err
+                    Result.failure(IllegalStateException(friendlyAuthErrorMessage(err), err))
+                },
+            )
         }
-        return runCatching {
-            val googleCred = fetchGoogleIdToken(activity, webClientId)
-            val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
-            val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
-            val user = checkNotNull(authResult.user) { "Sign-in did not return a user profile." }
-            user.toSignedInState(googleCred.displayName ?: "Google User").also { _accountState.value = it }
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
     }
 
     override suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> {
@@ -87,13 +103,23 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
             return Result.failure(IllegalArgumentException("Password must be at least $MIN_PASSWORD_LEN characters."))
         }
         if (!isFirebaseConfigured) {
-            return activatePreviewSession(cleanEmail.substringBefore("@"), cleanEmail, "Email (Preview)")
+            return if (allowLocalPreview) {
+                activatePreviewSession(cleanEmail.substringBefore("@"), cleanEmail, "Email (Preview)")
+            } else {
+                Result.failure(IllegalStateException("Cloud sign-in is unavailable right now."))
+            }
         }
         return runCatching {
             val result = tenantAuth().signInWithEmailAndPassword(cleanEmail, password).await()
             val user = checkNotNull(result.user) { "Sign-in did not return a user profile." }
             user.toSignedInState(cleanEmail.substringBefore("@")).also { _accountState.value = it }
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
+        }.fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { err ->
+                if (err is CancellationException) throw err
+                Result.failure(IllegalStateException(friendlyAuthErrorMessage(err), err))
+            },
+        )
     }
 
     override suspend fun signUpWithEmail(
@@ -110,15 +136,26 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
             return Result.failure(IllegalArgumentException("Password must be at least $MIN_PASSWORD_LEN characters."))
         }
         if (!isFirebaseConfigured) {
-            return activatePreviewSession(cleanName, cleanEmail, "Email (Preview)")
+            return if (allowLocalPreview) {
+                activatePreviewSession(cleanName, cleanEmail, "Email (Preview)")
+            } else {
+                Result.failure(IllegalStateException("Account creation is unavailable right now."))
+            }
         }
         return runCatching {
             val result = tenantAuth().createUserWithEmailAndPassword(cleanEmail, password).await()
             val user = checkNotNull(result.user) { "Account creation did not return a user profile." }
             val profileUpdate = UserProfileChangeRequest.Builder().setDisplayName(cleanName).build()
             runCatching { user.updateProfile(profileUpdate).await() }
+                .onFailure { if (it is CancellationException) throw it }
             user.toSignedInState(cleanName).copy(displayName = cleanName).also { _accountState.value = it }
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
+        }.fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { err ->
+                if (err is CancellationException) throw err
+                Result.failure(IllegalStateException(friendlyAuthErrorMessage(err), err))
+            },
+        )
     }
 
     override suspend fun sendPasswordReset(email: String): Result<Unit> {
@@ -126,11 +163,23 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         if (cleanEmail.isEmpty() || !cleanEmail.contains("@")) {
             return Result.failure(IllegalArgumentException("Enter your account email address first."))
         }
-        if (!isFirebaseConfigured) return Result.success(Unit)
+        if (!isFirebaseConfigured) {
+            return if (allowLocalPreview) {
+                Result.success(Unit)
+            } else {
+                Result.failure(IllegalStateException("Password reset is unavailable right now."))
+            }
+        }
         return runCatching {
             tenantAuth().sendPasswordResetEmail(cleanEmail).await()
             Unit
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
+        }.fold(
+            onSuccess = { Result.success(Unit) },
+            onFailure = { err ->
+                if (err is CancellationException) throw err
+                Result.failure(IllegalStateException(friendlyAuthErrorMessage(err), err))
+            },
+        )
     }
 
     override suspend fun syncBackup(payloadJson: String, itemCount: Int, preferences: Map<String, Any>): Result<Long> {
@@ -141,9 +190,12 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         }
         val nowMs = System.currentTimeMillis()
         _syncState.value = _syncState.value.copy(status = CloudSyncStatus.SYNCING, statusDetail = "Syncing...")
-        if (!isFirebaseConfigured || current.isPreviewSession) {
+        if ((!isFirebaseConfigured || current.isPreviewSession) && allowLocalPreview) {
             _syncState.value = CloudSyncState(CloudSyncStatus.SYNCED, nowMs, "Preview sync complete")
             return Result.success(nowMs)
+        }
+        if (!isFirebaseConfigured || current.isPreviewSession) {
+            return Result.failure(IllegalStateException("Cloud sync is unavailable right now."))
         }
         return runCatching {
             val db = tenantFirestore()
@@ -158,19 +210,25 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
             userDoc.collection("preferences").document(PREFS_DOC_ID).set(prefsDoc).await()
             _syncState.value = CloudSyncState(CloudSyncStatus.SYNCED, nowMs, "Synced $itemCount workshop items")
             nowMs
-        }.onFailure { err ->
-            _syncState.value = _syncState.value.copy(
-                status = CloudSyncStatus.ERROR,
-                statusDetail = friendlyAuthErrorMessage(err),
-            )
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
+        }.fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { err ->
+                if (err is CancellationException) throw err
+                val friendly = friendlyAuthErrorMessage(err)
+                _syncState.value = _syncState.value.copy(status = CloudSyncStatus.ERROR, statusDetail = friendly)
+                Result.failure(IllegalStateException(friendly, err))
+            },
+        )
     }
 
     override suspend fun restoreBackup(): Result<CloudRestoreData> {
         val current = _accountState.value as? AccountState.SignedIn
             ?: return Result.failure(IllegalStateException("Sign in first to restore from the cloud."))
-        if (!isFirebaseConfigured || current.isPreviewSession) {
+        if ((!isFirebaseConfigured || current.isPreviewSession) && allowLocalPreview) {
             return Result.success(CloudRestoreData(payloadJson = null))
+        }
+        if (!isFirebaseConfigured || current.isPreviewSession) {
+            return Result.failure(IllegalStateException("Cloud restore is unavailable right now."))
         }
         return runCatching {
             val db = tenantFirestore()
@@ -179,21 +237,28 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
             val prefsSnap = userDoc.collection("preferences").document(PREFS_DOC_ID).get().await()
             val prefsMap = prefsSnap.data?.mapValues { (_, v) -> v?.toString().orEmpty() }.orEmpty()
             CloudRestoreData(payloadJson = backupSnap.getString("payloadJson"), preferencesMap = prefsMap)
-        }.recoverCatching { throw IllegalStateException(friendlyAuthErrorMessage(it), it) }
+        }.fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { err ->
+                if (err is CancellationException) throw err
+                Result.failure(IllegalStateException(friendlyAuthErrorMessage(err), err))
+            },
+        )
     }
 
     override suspend fun deleteAccount(reauthPassword: String?, activity: Activity?): DeleteAccountResult {
         val current = _accountState.value as? AccountState.SignedIn
-        if (current == null) {
+            ?: return DeleteAccountResult.Failure("No signed-in account to delete.")
+        if ((!isFirebaseConfigured || current.isPreviewSession) && allowLocalPreview) {
             resetLocalSession()
             return DeleteAccountResult.Success
         }
         if (!isFirebaseConfigured || current.isPreviewSession) {
-            resetLocalSession()
-            return DeleteAccountResult.Success
+            return DeleteAccountResult.Failure("Cloud account deletion is unavailable right now.")
         }
         val user = tenantAuth().currentUser
         if (user == null) {
+            clearCredentialsSafely()
             resetLocalSession()
             return DeleteAccountResult.Success
         }
@@ -204,9 +269,11 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         return runCatching {
             deleteUserFirestoreDocs(user.uid)
             user.delete().await()
+            clearCredentialsSafely()
             resetLocalSession()
             DeleteAccountResult.Success
         }.getOrElse { err ->
+            if (err is CancellationException) throw err
             if (err is FirebaseAuthRecentLoginRequiredException) {
                 DeleteAccountResult.RequiresRecentLogin(requiresPassword = !usesGoogle, email = user.email.orEmpty())
             } else {
@@ -217,8 +284,9 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
 
     override suspend fun signOut() {
         if (isFirebaseConfigured) {
-            runCatching { tenantAuth().signOut() }
+            runCatching { tenantAuth().signOut() }.onFailure { if (it is CancellationException) throw it }
         }
+        clearCredentialsSafely()
         resetLocalSession()
     }
 
@@ -233,7 +301,10 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
                 val cred = EmailAuthProvider.getCredential(user.email.orEmpty(), reauthPassword)
                 user.reauthenticate(cred).await()
                 null
-            }.getOrElse { DeleteAccountResult.Failure(friendlyAuthErrorMessage(it)) }
+            }.getOrElse { err ->
+                if (err is CancellationException) throw err
+                DeleteAccountResult.Failure(friendlyAuthErrorMessage(err))
+            }
         }
         if (usesGoogle && activity != null) {
             val webClientId = resolveWebClientId()
@@ -247,10 +318,18 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
                 val cred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
                 user.reauthenticate(cred).await()
                 null
-            }.getOrElse { DeleteAccountResult.Failure(friendlyAuthErrorMessage(it)) }
+            }.getOrElse { err ->
+                if (err is CancellationException) throw err
+                DeleteAccountResult.Failure(friendlyAuthErrorMessage(err))
+            }
         }
-        val lastSignInMs = user.metadata?.lastSignInTimestamp ?: 0L
-        val isStale = lastSignInMs <= 0L || (System.currentTimeMillis() - lastSignInMs) > RECENT_LOGIN_WINDOW_MS
+        val tokenAuthSec =
+            runCatching { user.getIdToken(false).await().authTimestamp }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
+        val authEpochSec = tokenAuthSec ?: (user.metadata?.lastSignInTimestamp?.div(1000L) ?: 0L)
+        val nowSec = System.currentTimeMillis() / 1000L
+        val isStale = authEpochSec <= 0L || (nowSec - authEpochSec) > RECENT_LOGIN_WINDOW_SEC
         return if (isStale) {
             DeleteAccountResult.RequiresRecentLogin(requiresPassword = !usesGoogle, email = user.email.orEmpty())
         } else {
@@ -265,6 +344,14 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         backups.documents.forEach { it.reference.delete().await() }
         val prefs = userDoc.collection("preferences").get().await()
         prefs.documents.forEach { it.reference.delete().await() }
+    }
+
+    private suspend fun clearCredentialsSafely() {
+        if (!isRobolectric) {
+            runCatching {
+                CredentialManager.create(appContext).clearCredentialState(ClearCredentialStateRequest())
+            }.onFailure { if (it is CancellationException) throw it }
+        }
     }
 
     private fun activatePreviewSession(name: String, email: String, provider: String): Result<AccountState.SignedIn> {
@@ -292,6 +379,6 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         const val MIN_PASSWORD_LEN = 6
         const val MAX_BACKUP_BYTES = 512_000
         const val MAX_ITEM_COUNT = 100_000
-        const val RECENT_LOGIN_WINDOW_MS = 60_000L
+        const val RECENT_LOGIN_WINDOW_SEC = 240L
     }
 }

@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft में कोई विज्ञापन SDK या ट्रैकिंग नहीं है। इस FOSS संस्करण में Google Play Services, Firebase या इंटरनेट अनुमति शामिल नहीं है।</string>
     <string name="legal_privacy_b2_play">KerfCraft में कोई विज्ञापन SDK या ट्रैकिंग नहीं है। वैकल्पिक क्लाउड सुविधाएं मुख्य ऑफ़लाइन कार्यक्षमता से अलग हैं।</string>
     <string name="legal_privacy_h3">वैकल्पिक क्लाउड सिंक व AI (Play)</string>
-    <string name="legal_privacy_b3">Google Play बिल्ड में साइन इन करने पर आपका बैकअप KerfCraft के अलग डेटाबेस में सहेजा जाता है। Pro AI सलाहकार चलाने पर कट-प्लान माप Firebase AI Logic के माध्यम से Gemini को भेजे जाते हैं।</string>
+    <string name="legal_privacy_b3">Google Play बिल्ड में साइन इन करने पर आपका सत्र और बैकअप TLS एन्क्रिप्शन द्वारा सुरक्षित होकर KerfCraft के पृथक डेटाबेस में सहेजे जाते हैं। Pro AI सलाहकार चलाने पर केवल सक्रिय शीट और भाग के माप (कभी ईमेल या व्यक्तिगत डेटा नहीं) Firebase AI Logic से Gemini को भेजे जाते हैं।</string>
     <string name="legal_privacy_h4">आपके डेटा अधिकार व खाता हटाना</string>
     <string name="legal_privacy_b4">आप कभी भी JSON बैकअप एक्सपोर्ट कर सकते हैं। Play उपयोगकर्ता सेटिंग्स -&gt; खाता और क्लाउड सिंक -&gt; खाता हटाएं से खाता हटा सकते हैं।</string>
 
     <string name="legal_terms_h1">1. वर्कशॉप उपकरण अस्वीकरण</string>
     <string name="legal_terms_b1">KerfCraft योजना की सुविधा के लिए 2D लेआउट, केर्फ़, कट क्रम और बोर्ड-फ़ुट की गणना करता है। लकड़ी काटने से पहले हमेशा वास्तविक माप, ब्लेड मोटाई और सुरक्षा जांचें।</string>
     <string name="legal_terms_h2">2. वैकल्पिक खाते और प्लान</string>
-    <string name="legal_terms_b2">मुख्य ऑप्टिमाइज़र, कैलकुलेटर और TXT/CSV/JSON एक्सपोर्ट मुफ़्त और ऑफ़लाइन रहते हैं। Pro सदस्यता Google Play से प्रबंधित होती है और कभी भी रद्द की जा सकती है।</string>
+    <string name="legal_terms_b2">मुख्य कट-लिस्ट ऑप्टिमाइज़ेशन, कैलकुलेटर और TXT/CSV/JSON एक्सपोर्ट मुफ़्त व ऑफ़लाइन हैं। Pro Workshop Google Play सदस्यता से प्रबंधित होते हैं और कभी भी रद्द किए जा सकते हैं।</string>
     <string name="legal_terms_h3">3. ओपन सोर्स लाइसेंस</string>
     <string name="legal_terms_b3">KerfCraft का सोर्स कोड Apache License 2.0 के अंतर्गत लाइसेंस प्राप्त है।</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">%1$s के साथ जारी रखें (%2$s)</string>
     <string name="sub_cta_preview">Pro Workshop अनलॉक करें (%1$s)</string>
     <string name="sub_note_foss">FOSS बिल्ड में सभी Pro Workshop टूल का पूर्ण ऑफ़लाइन एक्सेस शामिल है।</string>
-    <string name="sub_note_preview">स्टोर चेकआउट जल्द आ रहा है — अभी सभी Pro टूल मुफ़्त आज़माएं।</string>
+    <string name="sub_note_preview">लोकल डीबग मोड — बिना स्टोर भुगतान के Pro Workshop टूल जांचें।</string>
     <string name="sub_return_free">मुफ़्त प्लान पर लौटें</string>
     <string name="sub_restore_purchases">खरीदारी रीस्टोर करें</string>
     <string name="sub_manage_plan">प्लान प्रबंधित करें</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">AI शॉप कट व जॉइनरी सलाहकार</string>
     <string name="sub_val_unlimited">असीमित</string>
     <string name="sub_val_included">शामिल</string>
-    <string name="sub_val_preview">प्रीव्यू</string>
+    <string name="sub_val_summary">सारांश</string>
     <string name="sub_val_interactive">इंटरैक्टिव</string>
 
     <string name="msg_saved_offcut">टुकड़ा \"%1$s\" सहेजा गया</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">%1$s को लंबाई पर क्रॉसकट करें</string>
     <string name="cut_desc_crosscut_bay">%1$s के लिए भाग क्रॉसकट करें</string>
     <string name="cut_desc_rip_width">%1$s को चौड़ाई पर रिप करें</string>
+    <string name="cta_start_intro_7d">%1$s में 7 दिन शुरू करें</string>
+    <string name="plan_intro_then_cycle">7 दिन %1$s में, फिर %2$s</string>
+    <string name="sub_disclosure_renewal">7 दिन का परिचय %1$s में, फिर %2$s। Google Play में रद्द न करने पर स्वतः नवीनीकरण होगा।</string>
+    <string name="sub_disclosure_renewal_standard">%1$s पर बिल किया जाएगा। Google Play में रद्द न करने पर स्वतः नवीनीकरण होगा।</string>
+    <string name="sub_pending_notice">आपकी Google Play खरीदारी पुष्टि के लिए लंबित है। पूरा होते ही Pro अपने आप अनलॉक हो जाएगा।</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop अब सक्रिय है।</string>
+    <string name="msg_purchase_unavailable">खरीदारी पूरी नहीं हो सकी। पुनः प्रयास करें।</string>
+    <string name="cycle_short_monthly">/माह</string>
+    <string name="cycle_short_yearly">/वर्ष</string>
 </resources>

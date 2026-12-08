@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft ne contient aucune régie publicitaire, télémétrie ou traceur. Cette version FOSS n\'inclut aucun code Google Play/Firebase ni permission réseau.</string>
     <string name="legal_privacy_b2_play">KerfCraft ne contient aucune régie publicitaire, télémétrie ou traceur. Les fonctions cloud optionnelles sont séparées du cœur hors ligne.</string>
     <string name="legal_privacy_h3">Synchro Optionnelle &amp; IA (Play)</string>
-    <string name="legal_privacy_b3">Si vous vous connectez sur Google Play, votre session est isolée sur l\'espace KerfCraft et vos sauvegardes sont liées à votre ID. Le Conseiller IA Pro envoie les cotes actives à Gemini via Firebase AI Logic.</string>
+    <string name="legal_privacy_b3">Si vous vous connectez sur Google Play, votre session et vos sauvegardes sont chiffrées en transit (TLS) et stockées dans la base isolée de KerfCraft. Le Conseiller IA Pro envoie uniquement les cotes de débit actives (jamais votre e-mail ni donnée personnelle) à Gemini via Firebase AI Logic.</string>
     <string name="legal_privacy_h4">Vos Droits &amp; Suppression</string>
     <string name="legal_privacy_b4">Exportez vos projets en JSON à tout moment. Sur Play, supprimez votre compte dans Réglages -&gt; Compte &amp; Synchro Cloud -&gt; Supprimer Compte.</string>
 
     <string name="legal_terms_h1">1. Avertissement d\'Atelier</string>
     <string name="legal_terms_b1">KerfCraft calcule des calepinages 2D, traits de scie, séquences et pieds-planche à titre indicatif. Vérifiez toujours vos mesures, la lame et la sécurité avant toute découpe.</string>
     <string name="legal_terms_h2">2. Comptes &amp; Offres Optionnelles</string>
-    <string name="legal_terms_b2">L\'optimisation de base, calculateurs et exports TXT/CSV/JSON restent gratuits et hors ligne. Les abonnements Pro sont gérés par Google Play et résiliables à tout moment.</string>
+    <string name="legal_terms_b2">L\'optimisation de débit, les calculateurs et les exports TXT/CSV/JSON restent gratuits hors ligne. Pro Workshop est géré via les abonnements Google Play, résiliables à tout moment.</string>
     <string name="legal_terms_h3">3. Licence Open Source</string>
     <string name="legal_terms_b3">Le code source de KerfCraft est sous licence Apache License 2.0.</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">Continuer avec %1$s (%2$s)</string>
     <string name="sub_cta_preview">Débloquer Pro Workshop (%1$s)</string>
     <string name="sub_note_foss">L\'édition FOSS inclut l\'accès complet hors ligne à tous les outils Pro.</string>
-    <string name="sub_note_preview">Paiement en boutique bientôt disponible — essayez Pro Workshop gratuitement.</string>
+    <string name="sub_note_preview">Mode débogage local — testez Pro Workshop sans paiement en boutique.</string>
     <string name="sub_return_free">Revenir à l\'Offre Gratuite</string>
     <string name="sub_restore_purchases">Restaurer les Achats</string>
     <string name="sub_manage_plan">Gérer l\'Abonnement</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">Conseiller IA Débit &amp; Assemblage</string>
     <string name="sub_val_unlimited">Illimité</string>
     <string name="sub_val_included">Inclus</string>
-    <string name="sub_val_preview">Aperçu</string>
+    <string name="sub_val_summary">Résumé</string>
     <string name="sub_val_interactive">Interactif</string>
 
     <string name="msg_saved_offcut">Chute \"%1$s\" enregistrée</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">Tronçonner %1$s à longueur</string>
     <string name="cut_desc_crosscut_bay">Tronçonner la travée pour %1$s</string>
     <string name="cut_desc_rip_width">Déligner %1$s à largeur</string>
+    <string name="cta_start_intro_7d">Essayer 7 jours pour %1$s</string>
+    <string name="plan_intro_then_cycle">7 jours à %1$s, puis %2$s</string>
+    <string name="sub_disclosure_renewal">Offre de 7 jours à %1$s, puis %2$s. Renouvellement automatique sauf résiliation dans Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Facturé %1$s. Renouvellement automatique sauf résiliation dans Google Play.</string>
+    <string name="sub_pending_notice">Votre achat Google Play est en attente de confirmation. Pro se débloque automatiquement dès validation.</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop est maintenant actif.</string>
+    <string name="msg_purchase_unavailable">Impossible de finaliser l\'achat. Réessayez.</string>
+    <string name="cycle_short_monthly">/mois</string>
+    <string name="cycle_short_yearly">/an</string>
 </resources>

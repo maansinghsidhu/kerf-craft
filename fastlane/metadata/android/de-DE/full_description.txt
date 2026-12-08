@@ -2,35 +2,28 @@ KerfCraft ist das präzise 2D-Zuschnitt- und Holzbau-Werkzeug für Tischler, Sch
 
 100 % offline, datenschutzfreundlich und komplett werbefrei.
 
----
+KOSTENLOSE FUNKTIONEN (100 % OFFLINE & OHNE WERBUNG)
+• Unbegrenzte 2D-Zuschnittprojekte: Planen Sie Sperrholz, Massivholzplatten und Plattenwerkstoffe mit eigenen Rohformaten.
+• Präziser Sägeschnitt (Kerf): Konfigurierbare Sägeblattstärke sorgt für millimetergenaue oder zollgenaue Zuschnitte.
+• Interaktiver 2D-Schnittplan: Zoomen, verschieben und inspizieren Sie Teile mit Maßen, Ausbeute % und Verschnitt.
+• Zwei Einheitensysteme: Nahtloser Wechsel zwischen imperialen Bruch-Zoll (z. B. 24 3/8") und metrischen Millimetern.
+• Board-Foot- & Kostenrechner: Berechnen Sie Holzvolumen und Materialkosten im Handumdrehen.
+• Standard-Plattenbibliothek: Enthält 4x8 ft, 5x5 Birke-Multiplex und metrische Formate (2440x1220 mm).
+• TXT- & CSV-Export: Zuschnittlisten offline und ohne Konto exportieren.
+• Lokales JSON-Backup: Gesamte Projektdatenbank lokal sichern und wiederherstellen.
 
-### 🪵 Kostenlose Funktionen (100 % Offline & Ohne Werbung)
-- **Unbegrenzte 2D-Zuschnittprojekte**: Planen Sie Sperrholz, Massivholzplatten und Plattenwerkstoffe mit eigenen Rohformaten.
-- **Präziser Sägeschnitt (Kerf)**: Konfigurierbare Sägeblattstärke sorgt für millimetergenaue oder zollgenaue Zuschnitte.
-- **Interaktiver 2D-Schnittplan**: Zoomen, verschieben und inspizieren Sie Teile mit Maßen, Ausbeute % und Verschnitt.
-- **Zwei Einheitensysteme**: Nahtloser Wechsel zwischen imperialen Bruch-Zoll (z. B. 24 3/8") und metrischen Millimetern.
-- **Board-Foot- & Kostenrechner**: Berechnen Sie Holzvolumen und Materialkosten im Handumdrehen.
-- **Standard-Plattenbibliothek**: Enthält 4x8 ft, 5x5 Birke-Multiplex und metrische Formate (2440x1220 mm).
-- **TXT- & CSV-Export**: Zuschnittlisten offline und ohne Konto exportieren.
-- **Lokales JSON-Backup**: Gesamte Projektdatenbank lokal sichern und wiederherstellen.
+PRO WORKSHOP WERKZEUGE
+• Mehrplatten- & Reststückverwaltung: Nutzt vorhandene Werkstattreste zuerst, bevor neue Platten angeschnitten werden.
+• Schritt-für-Schritt-Schnittfolge: Interaktive Checkliste für Längs- und Querschnitte an Tischkreissäge oder Tauchsäge.
+• Kantenband-Längenberechnung: Ermitteln Sie den exakten Bedarf an ABS-, Furnier- oder Melaminkanten.
+• PDF-Werkstattplan & High-Res PNG: Skalierte Baupläne für die Werkstatt oder Kundenfreigabe exportieren.
+• KI-Werkstattberater: Kontextbezogene Schnitt- und Verbindungstipps mit Gemini für weniger Verschnitt.
 
----
+⚡ Native Android-Funktionen
+• Glance Startbildschirm-Widget: Aktive Plattenanzahl und Verschnitt % direkt auf dem Homescreen.
+• App-Shortcuts: Direktstart für Neues Projekt, Holzrechner und Bruchrechner.
+• Material 3 Edge-to-Edge: Helles Birkenholz- und dunkles Shou-Sugi-Ban-Design mit technischer JetBrains Mono Typografie.
 
-### 🪚 Pro Workshop Werkzeuge
-- **Mehrplatten- & Reststückverwaltung**: Nutzt vorhandene Werkstattreste zuerst, bevor neue Platten angeschnitten werden.
-- **Schritt-für-Schritt-Schnittfolge**: Interaktive Checkliste für Längs- und Querschnitte an Tischkreissäge oder Tauchsäge.
-- **Kantenband-Längenberechnung**: Ermitteln Sie den exakten Bedarf an ABS-, Furnier- oder Melaminkanten.
-- **PDF-Werkstattplan & High-Res PNG**: Skalierte Baupläne für die Werkstatt oder Kundenfreigabe exportieren.
-- **KI-Werkstattberater**: Kontextbezogene Schnitt- und Verbindungstipps (Gemini über Firebase AI Logic in Play, lokale Heuristik-Engine in FOSS).
-
----
-
-### ⚡ Native Android-Funktionen
-- **Glance Startbildschirm-Widget**: Aktive Plattenanzahl und Verschnitt % direkt auf dem Homescreen.
-- **App-Shortcuts**: Direktstart für Neues Projekt, Holzrechner und Bruchrechner.
-- **Material 3 Edge-to-Edge**: Helles Birkenholz- und dunkles Shou-Sugi-Ban-Design mit technischer JetBrains Mono Typografie.
-
----
-
-### 🔒 Datenschutz & Open Source
-Die FOSS-Version von KerfCraft benötigt keine Internetberechtigung, enthält keinerlei Tracker und läuft vollständig lokal. Optionale Cloud-Synchronisierung in der Google-Play-Version ist freiwillig und jederzeit vollständig löschbar.
+DATENSCHUTZ & OFFLINE-GARANTIE
+• 100 % offline: Schnittlisten, Platten und Reststücke bleiben lokal in Room SQLite – ohne Werbung und ohne Tracker.
+• Optionale Cloud: Melden Sie sich bei Bedarf per Google oder E-Mail für TLS-verschlüsselte Backups an, inklusive JSON-Export und direkter Kontolöschung in der App.

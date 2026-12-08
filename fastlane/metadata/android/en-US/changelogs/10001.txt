@@ -1,0 +1,3 @@
+• Target Android 16 (API 36) with adaptive edge-to-edge display cutout support.
+• Google Play Billing v8 integration for KerfCraft Pro Workshop plans.
+• Improved comma/decimal dimension parsing, high-contrast blueprint labels, and 13-language refinement.

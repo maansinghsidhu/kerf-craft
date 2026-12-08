@@ -1,10 +1,10 @@
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.27"
-coreKtx = "1.15.0"
-lifecycle = "2.8.7"
-activityCompose = "1.9.3"
+agp = "8.10.1"
+kotlin = "2.2.21"
+ksp = "2.2.21-2.0.5"
+coreKtx = "1.17.0"
+lifecycle = "2.9.4"
+activityCompose = "1.12.4"
 composeBom = "2024.12.01"
 navigationCompose = "2.8.5"
 coroutines = "1.9.0"
@@ -15,9 +15,10 @@ workManager = "2.9.1"
 serializationJson = "1.7.3"
 credentials = "1.5.0"
 googleid = "1.1.1"
-firebaseBom = "33.16.0"
+firebaseBom = "34.0.0"
+playBilling = "8.0.0"
 googleServices = "4.4.2"
-detekt = "1.23.7"
+detekt = "1.23.8"
 spotless = "6.25.0"
 junit = "4.13.2"
 robolectric = "4.14.1"
@@ -58,6 +59,7 @@ firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.r
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 firebase-ai = { group = "com.google.firebase", name = "firebase-ai" }
+play-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "playBilling" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }

@@ -34,6 +34,8 @@ import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.AccountState
 import io.appfactory.kerfcraft.platform.AiAdvisorRepository
 import io.appfactory.kerfcraft.platform.AppTier
+import io.appfactory.kerfcraft.platform.BillingCatalogState
+import io.appfactory.kerfcraft.platform.BillingPlanOption
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
 import io.appfactory.kerfcraft.platform.EntitlementRepository
@@ -156,6 +158,10 @@ sealed interface WorkshopAction {
 
     data class SetPreviewTier(val tier: AppTier) : WorkshopAction
 
+    data class SelectBillingPlan(val plan: BillingPlanOption) : WorkshopAction
+
+    data class PurchasePlan(val plan: BillingPlanOption, val activity: Activity?) : WorkshopAction
+
     data object RestorePurchases : WorkshopAction
 
     data object RunAiAdvisor : WorkshopAction
@@ -215,6 +221,8 @@ data class WorkshopUiState(
     val preferences: WorkshopPreferences = WorkshopPreferences(),
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val selectedBillingPlan: BillingPlanOption = BillingPlanOption.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
     val syncState: CloudSyncState = CloudSyncState(),

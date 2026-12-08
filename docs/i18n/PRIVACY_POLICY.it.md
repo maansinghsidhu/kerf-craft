@@ -1,6 +1,6 @@
 # KerfCraft — Informativa sulla Privacy
 
-**Ultimo aggiornamento:** 2026-12-03 · **ID pacchetto:** `io.appfactory.kerfcraft`
+**Ultimo aggiornamento:** 2026-12-07 · **ID pacchetto:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **Lingue:** [English](../../PRIVACY_POLICY.md) | [Español](PRIVACY_POLICY.es.md) | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | **Italiano** | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | [हिन्दी](PRIVACY_POLICY.hi.md) | [Bahasa Indonesia](PRIVACY_POLICY.id.md) | [Türkçe](PRIVACY_POLICY.tr.md) | [العربية](PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft non contiene **alcun SDK pubblicitario**, **alcuna analitica comportam
 La versione `foss` (F-Droid, IzzyOnDroid, GitHub Releases) include **zero codice Google Play Services o Firebase** e dichiara **zero permessi `INTERNET`**. Tutti i progetti e backup JSON restano sul dispositivo.
 
 ## 4. Sync Cloud & Consulente IA Opzionali (Variante `play`)
-L'accesso è facoltativo. Scegliendo Google o Email su Google Play, la sessione è isolata su KerfCraft (`kerf-craft-2xssd`) e i backup risiedono in Firestore (`kerf-craft`). Il Consulente IA Pro invia le quote attive a Gemini tramite Firebase AI Logic.
+L'accesso è facoltativo. Scegliendo Google o Email su Google Play, sessione e backup viaggiano cifrati (TLS) e risiedono nell'area isolata di KerfCraft (`kerf-craft-2xssd` / `kerf-craft`). Il Consulente IA Pro invia a Gemini tramite Firebase AI Logic solo le misure attive di pannelli e tagli (mai e-mail o dati personali).
 
 ## 5. Portabilità dei Dati ed Eliminazione Account
 Hai pieno controllo in ogni momento:

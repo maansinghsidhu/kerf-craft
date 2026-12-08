@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.appfactory.kerfcraft.AppContainer
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferences
+import io.appfactory.kerfcraft.data.repository.getActiveProject
 import io.appfactory.kerfcraft.domain.engine.BoardFootEngine
 import io.appfactory.kerfcraft.domain.model.AdvisorReport
 import io.appfactory.kerfcraft.domain.model.CutPart
@@ -25,6 +26,8 @@ import io.appfactory.kerfcraft.platform.AccountState
 import io.appfactory.kerfcraft.platform.ActiveCutListWidget
 import io.appfactory.kerfcraft.platform.AppLocaleManager
 import io.appfactory.kerfcraft.platform.AppTier
+import io.appfactory.kerfcraft.platform.BillingCatalogState
+import io.appfactory.kerfcraft.platform.BillingPlanOption
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
 import io.appfactory.kerfcraft.platform.EntitlementSource
@@ -32,23 +35,31 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private const val KEY_SELECTED_SHEET_INDEX = "selected_sheet_index"
 private const val KEY_COMPLETED_CUT_STEP_IDS = "completed_cut_step_ids"
 private const val KEY_EDITING_PART_ID = "editing_part_id"
+private const val KEY_AUTH_SUCCESS_TICK = "auth_success_tick"
 
 internal data class LocalUiOverrides(
     val selectedSheetIndex: Int = 0,
@@ -85,6 +96,8 @@ private data class SettingsTierSnapshot(
     val prefs: WorkshopPreferences,
     val tier: AppTier,
     val source: EntitlementSource,
+    val selectedPlan: BillingPlanOption,
+    val billingCatalog: BillingCatalogState,
 )
 
 private data class AccountSnapshot(
@@ -96,6 +109,7 @@ private data class AccountSnapshot(
 private class CutPlanDispatchContext(
     val deps: WorkshopViewModelDeps,
     val stateProvider: () -> WorkshopUiState,
+    val projectMutationMutex: Mutex,
     val launchSafe: (suspend () -> Unit) -> Unit,
     val updateOverrides: ((LocalUiOverrides) -> LocalUiOverrides) -> Unit,
 )
@@ -105,11 +119,13 @@ class WorkshopViewModel(
     private val deps: WorkshopViewModelDeps,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
+    private val projectMutationMutex = Mutex()
     private val overrides =
         MutableStateFlow(
             LocalUiOverrides(
-                selectedSheetIndex = savedStateHandle.get<Int>(KEY_SELECTED_SHEET_INDEX) ?: 0,
-                editingPartId = savedStateHandle.get<Long>(KEY_EDITING_PART_ID),
+                selectedSheetIndex = (savedStateHandle.get<Any?>(KEY_SELECTED_SHEET_INDEX) as? Number)?.toInt() ?: 0,
+                editingPartId = (savedStateHandle.get<Any?>(KEY_EDITING_PART_ID) as? Number)?.toLong(),
+                authSuccessTick = (savedStateHandle.get<Any?>(KEY_AUTH_SUCCESS_TICK) as? Number)?.toInt() ?: 0,
                 completedCutStepIds =
                 savedStateHandle
                     .get<List<String>>(KEY_COMPLETED_CUT_STEP_IDS)
@@ -149,6 +165,7 @@ class WorkshopViewModel(
         CutPlanDispatchContext(
             deps = deps,
             stateProvider = { uiState.value },
+            projectMutationMutex = projectMutationMutex,
             launchSafe = ::launchSafe,
             updateOverrides = ::updateOverrides,
         )
@@ -184,6 +201,10 @@ class WorkshopViewModel(
             lumberFlow,
         ) { projects, active, parts, offcuts, lumber ->
             CoreSnapshot(projects, active, parts, offcuts, lumber)
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            postStreamError(err)
+            emit(CoreSnapshot(emptyList(), null, emptyList(), emptyList(), emptyList()))
         }
 
     private val planFlow: Flow<CutPlanResult?> =
@@ -201,15 +222,21 @@ class WorkshopViewModel(
                 useOffcutsFirst = tier == AppTier.PRO && useOffcutsPref,
             )
         }.distinctUntilChanged()
-            .map { inputs ->
+            .mapLatest { inputs ->
+                val ctx = currentCoroutineContext()
                 inputs.activeProject?.let { project ->
                     deps.optimizer.optimize(
                         project = project,
                         parts = inputs.parts,
                         offcuts = inputs.offcuts,
                         useOffcutsFirst = inputs.useOffcutsFirst,
+                        checkCancelled = { ctx.ensureActive() },
                     )
                 }
+            }.catch { err ->
+                if (err is CancellationException) throw err
+                postStreamError(err)
+                emit(null)
             }.flowOn(Dispatchers.Default)
 
     private val plannedCoreFlow = combine(coreDataFlow, planFlow, ::PlannedCoreSnapshot)
@@ -219,6 +246,8 @@ class WorkshopViewModel(
             prefsFlow,
             deps.entitlementRepository.tier,
             deps.entitlementRepository.source,
+            deps.entitlementRepository.selectedPlan,
+            deps.entitlementRepository.billingCatalog,
             ::SettingsTierSnapshot,
         )
 
@@ -236,10 +265,19 @@ class WorkshopViewModel(
             accountSnapshotFlow,
         ) { planned, settings, accSnap ->
             buildWorkshopUiState(planned, settings, accSnap, deps)
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            postStreamError(err)
+            emit(WorkshopUiState(isLoading = false, statusMessage = err.message))
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = WorkshopUiState(editingPartId = overrides.value.editingPartId),
+            initialValue =
+            WorkshopUiState(
+                selectedSheetIndex = overrides.value.selectedSheetIndex,
+                editingPartId = overrides.value.editingPartId,
+                authSuccessTick = overrides.value.authSuccessTick,
+            ),
         )
 
     private fun updateOverrides(transform: (LocalUiOverrides) -> LocalUiOverrides) {
@@ -253,7 +291,14 @@ class WorkshopViewModel(
             savedStateHandle[KEY_SELECTED_SHEET_INDEX] = next.selectedSheetIndex
             savedStateHandle[KEY_COMPLETED_CUT_STEP_IDS] = ArrayList(next.completedCutStepIds)
             savedStateHandle[KEY_EDITING_PART_ID] = next.editingPartId
+            savedStateHandle[KEY_AUTH_SUCCESS_TICK] = next.authSuccessTick
         }
+    }
+
+    private fun postStreamError(err: Throwable) {
+        val fallback =
+            resolveWorkshopText(deps.appContext, R.string.msg_file_action_failed, "Workshop operation failed.")
+        updateOverrides { it.copy(statusMessage = err.message ?: fallback) }
     }
 
     private fun launchSafe(block: suspend () -> Unit) {
@@ -309,6 +354,8 @@ class WorkshopViewModel(
             is WorkshopAction.SetHapticsEnabled,
             WorkshopAction.DismissOnboarding,
             is WorkshopAction.SetPreviewTier,
+            is WorkshopAction.SelectBillingPlan,
+            is WorkshopAction.PurchasePlan,
             WorkshopAction.RestorePurchases,
             -> handleAppSettingsAction(action)
 
@@ -405,16 +452,24 @@ class WorkshopViewModel(
                 launchSafe { deps.preferencesRepository.setUnitSystem(action.unitSystem) }
             is WorkshopAction.SetKerfMm ->
                 launchSafe {
-                    deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
-                    uiState.value.activeProject?.let { deps.repository.updateProject(it.copy(kerfMm = action.kerfMm)) }
+                    projectMutationMutex.withLock {
+                        deps.preferencesRepository.setDefaultKerfMm(action.kerfMm)
+                        val activeId = deps.preferencesRepository.preferences.first().activeProjectId
+                        deps.repository.getActiveProject(activeId)?.let {
+                            deps.repository.updateProject(it.copy(kerfMm = action.kerfMm))
+                        }
+                    }
                     updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
                     refreshWorkshopWidget(deps.appContext)
                 }
             is WorkshopAction.SetEdgeTrimMm ->
                 launchSafe {
-                    deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
-                    uiState.value.activeProject?.let {
-                        deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm))
+                    projectMutationMutex.withLock {
+                        deps.preferencesRepository.setDefaultEdgeTrimMm(action.trimMm)
+                        val activeId = deps.preferencesRepository.preferences.first().activeProjectId
+                        deps.repository.getActiveProject(activeId)?.let {
+                            deps.repository.updateProject(it.copy(edgeTrimMm = action.trimMm))
+                        }
                     }
                     updateOverrides { it.copy(selectedPlacedPart = null, advisorReport = null) }
                     refreshWorkshopWidget(deps.appContext)
@@ -442,58 +497,11 @@ class WorkshopViewModel(
                 launchSafe { deps.preferencesRepository.setHapticsEnabled(action.enabled) }
             WorkshopAction.DismissOnboarding ->
                 launchSafe { deps.preferencesRepository.dismissOnboarding() }
-            is WorkshopAction.SetPreviewTier ->
-                launchSafe {
-                    deps.entitlementRepository.setPreviewTier(action.tier)
-                    if (action.tier == AppTier.FREE) {
-                        updateOverrides {
-                            it.copy(
-                                advisorReport = null,
-                                isAnalyzingAdvisor = false,
-                                selectedSheetIndex = 0,
-                                selectedPlacedPart = null,
-                            )
-                        }
-                    }
-                    postMessage(
-                        if (action.tier == AppTier.PRO) {
-                            resolveWorkshopText(
-                                deps.appContext,
-                                R.string.msg_pro_active,
-                                "KerfCraft Pro Workshop active",
-                            )
-                        } else {
-                            resolveWorkshopText(deps.appContext, R.string.msg_switched_free, "Switched to Free plan")
-                        },
-                    )
-                }
-            WorkshopAction.RestorePurchases ->
-                launchSafe {
-                    deps.entitlementRepository.refreshEntitlements()
-                    val currentTier = deps.entitlementRepository.tier.value
-                    val msg =
-                        when {
-                            currentTier == AppTier.PRO ->
-                                resolveWorkshopText(
-                                    deps.appContext,
-                                    R.string.msg_plan_restored,
-                                    "Pro Workshop plan restored.",
-                                )
-                            !deps.accountAuthRepository.supportsCloudAuth ->
-                                resolveWorkshopText(
-                                    deps.appContext,
-                                    R.string.msg_offline_free_active,
-                                    "Offline Free plan active.",
-                                )
-                            else ->
-                                resolveWorkshopText(
-                                    deps.appContext,
-                                    R.string.msg_no_active_purchase,
-                                    "No active purchase found — currently on Free plan.",
-                                )
-                        }
-                    postMessage(msg)
-                }
+            is WorkshopAction.SetPreviewTier,
+            is WorkshopAction.SelectBillingPlan,
+            is WorkshopAction.PurchasePlan,
+            WorkshopAction.RestorePurchases,
+            -> handleEntitlementAction(cutPlanContext, action, ::postMessage)
             else -> Unit
         }
     }
@@ -584,6 +592,8 @@ private fun buildWorkshopUiState(
         preferences = settings.prefs,
         tier = settings.tier,
         entitlementSource = settings.source,
+        selectedBillingPlan = settings.selectedPlan,
+        billingCatalog = settings.billingCatalog,
         isBillingLive = deps.entitlementRepository.isBillingLive,
         accountState = accSnap.account,
         syncState = accSnap.sync,
@@ -617,8 +627,10 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
             }
         is WorkshopAction.CreateProject -> createNewWorkshopProject(ctx, action)
         is WorkshopAction.ApplyStockPreset ->
-            ctx.stateProvider().activeProject?.let { project ->
-                ctx.launchSafe {
+            ctx.launchSafe {
+                ctx.projectMutationMutex.withLock {
+                    val activeId = ctx.deps.preferencesRepository.preferences.first().activeProjectId
+                    val project = ctx.deps.repository.getActiveProject(activeId) ?: return@withLock
                     ctx.deps.repository.updateProject(
                         project.copy(
                             materialName = action.preset.name,
@@ -627,11 +639,11 @@ private fun handleProjectAction(ctx: CutPlanDispatchContext, action: WorkshopAct
                             sheetCost = action.preset.costPerSheet,
                         ),
                     )
-                    ctx.updateOverrides {
-                        it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
-                    }
-                    refreshWorkshopWidget(ctx.deps.appContext)
                 }
+                ctx.updateOverrides {
+                    it.copy(selectedSheetIndex = 0, selectedPlacedPart = null, advisorReport = null)
+                }
+                refreshWorkshopWidget(ctx.deps.appContext)
             }
         else -> Unit
     }
@@ -718,6 +730,101 @@ private fun handlePartAndStepAction(ctx: CutPlanDispatchContext, action: Worksho
             }
         else -> Unit
     }
+}
+
+private fun handleEntitlementAction(
+    ctx: CutPlanDispatchContext,
+    action: WorkshopAction,
+    postMessage: (String) -> Unit,
+) {
+    when (action) {
+        is WorkshopAction.SetPreviewTier ->
+            ctx.launchSafe {
+                ctx.deps.entitlementRepository.setPreviewTier(action.tier)
+                if (action.tier == AppTier.FREE) {
+                    ctx.updateOverrides {
+                        it.copy(
+                            advisorReport = null,
+                            isAnalyzingAdvisor = false,
+                            selectedSheetIndex = 0,
+                            selectedPlacedPart = null,
+                        )
+                    }
+                }
+                val (resId, fallback) =
+                    if (action.tier == AppTier.PRO) {
+                        R.string.msg_pro_active to "KerfCraft Pro Workshop active"
+                    } else {
+                        R.string.msg_switched_free to "Switched to Free plan"
+                    }
+                postMessage(resolveWorkshopText(ctx.deps.appContext, resId, fallback))
+            }
+        is WorkshopAction.SelectBillingPlan ->
+            ctx.launchSafe { ctx.deps.entitlementRepository.selectPlan(action.plan) }
+        is WorkshopAction.PurchasePlan -> purchaseBillingPlan(ctx, action, postMessage)
+        WorkshopAction.RestorePurchases -> restoreBillingPurchases(ctx, postMessage)
+        else -> Unit
+    }
+}
+
+private fun purchaseBillingPlan(
+    ctx: CutPlanDispatchContext,
+    action: WorkshopAction.PurchasePlan,
+    postMessage: (String) -> Unit,
+) {
+    ctx.launchSafe {
+        ctx.deps.entitlementRepository
+            .purchaseOrPreviewUpgrade(action.plan, action.activity)
+            .onSuccess { activatedTier ->
+                if (activatedTier == AppTier.PRO) {
+                    postMessage(
+                        resolveWorkshopText(
+                            ctx.deps.appContext,
+                            R.string.sub_pro_unlocked,
+                            "KerfCraft Pro Workshop is now active.",
+                        ),
+                    )
+                }
+            }.onFailure { err ->
+                val fallback =
+                    resolveWorkshopText(
+                        ctx.deps.appContext,
+                        R.string.msg_purchase_unavailable,
+                        "Could not complete purchase.",
+                    )
+                postMessage(err.message ?: fallback)
+            }
+    }
+}
+
+private fun restoreBillingPurchases(ctx: CutPlanDispatchContext, postMessage: (String) -> Unit) {
+    ctx.launchSafe {
+        ctx.deps.entitlementRepository
+            .restorePurchases()
+            .onSuccess { currentTier -> postMessage(resolveRestoreMessage(ctx, currentTier)) }
+            .onFailure { err ->
+                val fallback =
+                    resolveWorkshopText(
+                        ctx.deps.appContext,
+                        R.string.msg_no_active_purchase,
+                        "No active purchase found — currently on Free plan.",
+                    )
+                postMessage(err.message ?: fallback)
+            }
+    }
+}
+
+private fun resolveRestoreMessage(ctx: CutPlanDispatchContext, currentTier: AppTier): String = when {
+    currentTier == AppTier.PRO ->
+        resolveWorkshopText(ctx.deps.appContext, R.string.msg_plan_restored, "Pro Workshop plan restored.")
+    !ctx.deps.accountAuthRepository.supportsCloudAuth ->
+        resolveWorkshopText(ctx.deps.appContext, R.string.msg_offline_free_active, "Offline Free plan active.")
+    else ->
+        resolveWorkshopText(
+            ctx.deps.appContext,
+            R.string.msg_no_active_purchase,
+            "No active purchase found — currently on Free plan.",
+        )
 }
 
 private suspend fun refreshWorkshopWidget(appContext: Context?) {

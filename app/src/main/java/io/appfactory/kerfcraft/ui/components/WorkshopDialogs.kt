@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
@@ -145,7 +149,8 @@ fun PartEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 text =
@@ -221,6 +226,7 @@ private fun PartEditorForm(
                 onValueChange = { onChange(draft.copy(lengthText = it)) },
                 label = { Text(stringResource(R.string.label_length_unit, unitShort)) },
                 placeholder = { Text(unitHint) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("part_length_input"),
             )
@@ -229,6 +235,7 @@ private fun PartEditorForm(
                 onValueChange = { onChange(draft.copy(widthText = it)) },
                 label = { Text(stringResource(R.string.label_width_unit, unitShort)) },
                 placeholder = { Text(unitHint) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("part_width_input"),
             )
@@ -306,7 +313,8 @@ fun NewProjectDialog(onDismiss: () -> Unit, onCreate: (String, StockSheetPreset)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_new_project_title), maxLines = 1) },
         text = {
             Column(
@@ -355,18 +363,31 @@ fun AddOffcutDialog(unitSystem: UnitSystem, onDismiss: () -> Unit, onAdd: (Offcu
     val context = LocalContext.current
     val initialLabel = stringResource(R.string.default_offcut_label)
     var label by rememberSaveable { mutableStateOf(initialLabel) }
-    var lengthText by rememberSaveable(unitSystem) {
+    var lastUnit by rememberSaveable { mutableStateOf(unitSystem) }
+    var lengthText by rememberSaveable {
         mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "36" else "915")
     }
-    var widthText by rememberSaveable(unitSystem) {
+    var widthText by rememberSaveable {
         mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "18" else "457")
+    }
+    LaunchedEffect(unitSystem) {
+        if (lastUnit != unitSystem) {
+            if (lengthText == (if (lastUnit == UnitSystem.IMPERIAL) "36" else "915")) {
+                lengthText = if (unitSystem == UnitSystem.IMPERIAL) "36" else "915"
+            }
+            if (widthText == (if (lastUnit == UnitSystem.IMPERIAL) "18" else "457")) {
+                widthText = if (unitSystem == UnitSystem.IMPERIAL) "18" else "457"
+            }
+            lastUnit = unitSystem
+        }
     }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val unitShort = stringResource(unitSystem.shortLabelRes)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_add_offcut_title), maxLines = 1) },
         text = {
             AddOffcutForm(
@@ -432,7 +453,10 @@ private fun AddOffcutForm(
     onLengthChange: (String) -> Unit,
     onWidthChange: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         OutlinedTextField(
             value = label,
             onValueChange = onLabelChange,
@@ -445,6 +469,7 @@ private fun AddOffcutForm(
                 value = lengthText,
                 onValueChange = onLengthChange,
                 label = { Text(stringResource(R.string.label_length_unit, unitShort)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("offcut_length_input"),
             )
@@ -452,6 +477,7 @@ private fun AddOffcutForm(
                 value = widthText,
                 onValueChange = onWidthChange,
                 label = { Text(stringResource(R.string.label_width_unit, unitShort)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("offcut_width_input"),
             )

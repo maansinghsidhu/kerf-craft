@@ -1,0 +1,3 @@
+• Supporto Android 16 (API 36) con layout edge-to-edge adattivo.
+• Integrazione Google Play Billing v8 per i piani Pro Workshop.
+• Migliore contrasto schemi, supporto decimali con virgola e rifinitura in 13 lingue.

@@ -14,6 +14,9 @@ import io.appfactory.kerfcraft.domain.model.CutPlanResult
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.UnitSystem
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
@@ -34,26 +37,29 @@ class PlatformAiAdvisorRepository(
         plan: CutPlanResult,
         offcuts: List<OffcutItem>,
         unitSystem: UnitSystem,
-    ): AdvisorReport {
+    ): AdvisorReport = withContext(Dispatchers.Default) {
         val input = AdvisorInput(project, parts, plan, offcuts, unitSystem)
         if (!supportsCloudAi) {
-            return fallbackAdvisor.analyze(
+            return@withContext fallbackAdvisor.analyze(
                 input = input,
                 engineLabel = "Offline Heuristic Advisor",
             )
         }
 
-        return runCatching {
+        runCatching {
             val model = Firebase.ai.generativeModel(MODEL_NAME)
             val prompt = buildWorkshopPrompt(input)
             val text =
-                model
-                    .generateContent(prompt)
-                    .text
-                    .orEmpty()
-                    .trim()
+                withContext(Dispatchers.IO) {
+                    model
+                        .generateContent(prompt)
+                        .text
+                        .orEmpty()
+                        .trim()
+                }
             parseGeminiResponse(text, input)
-        }.getOrElse {
+        }.getOrElse { err ->
+            if (err is CancellationException) throw err
             fallbackAdvisor.analyze(
                 input = input,
                 engineLabel = "Offline Heuristic Advisor",

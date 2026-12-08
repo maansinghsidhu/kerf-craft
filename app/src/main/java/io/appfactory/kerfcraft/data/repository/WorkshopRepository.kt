@@ -12,6 +12,7 @@ import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.WorkshopBackupPayload
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class WidgetCutSnapshot(
@@ -193,12 +194,22 @@ class WorkshopRepository(
     }
 }
 
+suspend fun WorkshopRepository.getActiveProject(preferredProjectId: Long?): CutProject? {
+    ensureSeeded()
+    val projects = observeProjects().first()
+    return projects.firstOrNull { it.id == preferredProjectId } ?: projects.firstOrNull()
+}
+
 private fun validateBackupPayload(payload: WorkshopBackupPayload) {
     require(payload.schemaVersion == WorkshopRepository.SUPPORTED_BACKUP_SCHEMA_VERSION) {
         "Unsupported backup schema version: ${payload.schemaVersion}"
     }
     require(payload.projects.size <= WorkshopRepository.MAX_BACKUP_PROJECTS) { "Backup exceeds project limit." }
     require(payload.parts.size <= WorkshopRepository.MAX_BACKUP_PARTS) { "Backup exceeds part limit." }
+    val totalInstances = payload.parts.sumOf { it.quantity.coerceIn(0, WorkshopRepository.MAX_ITEM_QUANTITY).toLong() }
+    require(totalInstances <= GuillotineCutOptimizer.MAX_TOTAL_INSTANCES.toLong()) {
+        "Backup exceeds total expanded part instance limit."
+    }
     require(payload.offcuts.size <= WorkshopRepository.MAX_BACKUP_OFFCUTS) { "Backup exceeds offcut limit." }
     require(payload.lumberItems.size <= WorkshopRepository.MAX_BACKUP_LUMBER) { "Backup exceeds lumber limit." }
     val projectIds = payload.projects.map { it.id }.toSet()

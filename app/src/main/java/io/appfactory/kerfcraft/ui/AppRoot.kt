@@ -1,11 +1,28 @@
 package io.appfactory.kerfcraft.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,23 +38,27 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.data.preferences.ThemeMode
@@ -48,6 +69,7 @@ import io.appfactory.kerfcraft.ui.screens.SettingsScreen
 import io.appfactory.kerfcraft.ui.screens.ShopProScreen
 import io.appfactory.kerfcraft.ui.screens.SubscriptionScreen
 import io.appfactory.kerfcraft.ui.theme.KerfCraftTheme
+import android.graphics.Color as AndroidColor
 
 @Composable
 fun AppRoot(
@@ -75,6 +97,10 @@ fun AppRoot(
         }
     }
 
+    LaunchedEffect(activeModal) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
+
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Long)
@@ -87,6 +113,7 @@ fun AppRoot(
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
+    SystemBarsEdgeToEdgeEffect(useDarkTheme = darkTheme)
     LaunchedEffect(darkTheme) { onResolvedDarkTheme?.invoke(darkTheme) }
 
     KerfCraftTheme(darkTheme = darkTheme, dynamicColor = state.preferences.dynamicColor) {
@@ -95,6 +122,7 @@ fun AppRoot(
             currentDestination = currentDestination,
             activeModal = activeModal,
             initialLumberSubTab = initialLumberSubTab,
+            launchEventId = launchEventId,
             pendingNewProject = pendingNewProject,
             snackbarHostState = snackbarHostState,
             onSelectDestination = { currentDestination = it },
@@ -113,6 +141,7 @@ private fun AppShellContent(
     currentDestination: KerfDestination,
     activeModal: WorkshopModalRoute,
     initialLumberSubTab: LumberSubTab,
+    launchEventId: Int,
     pendingNewProject: Boolean,
     snackbarHostState: SnackbarHostState,
     onSelectDestination: (KerfDestination) -> Unit,
@@ -125,56 +154,85 @@ private fun AppShellContent(
         BackHandler { onSetModal(WorkshopModalRoute.NONE) }
     }
 
-    when {
-        activeModal == WorkshopModalRoute.AUTH && state.supportsCloudAuth ->
-            AuthScreen(
-                state = state,
-                onGoogleSignIn = { onAction(WorkshopAction.SignIn(it)) },
-                onEmailSignIn = { email, pwd -> onAction(WorkshopAction.SignInWithEmail(email, pwd)) },
-                onEmailSignUp = { name, email, pwd ->
-                    onAction(WorkshopAction.SignUpWithEmail(name, email, pwd))
-                },
-                onSendPasswordReset = { email -> onAction(WorkshopAction.SendPasswordReset(email)) },
-                onClearError = { onAction(WorkshopAction.ClearAuthFeedback) },
-                onContinueOffline = { onSetModal(WorkshopModalRoute.NONE) },
-                modifier = modifier.semantics { testTagsAsResourceId = true },
-            )
+    val barInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val showModalOverlay =
+        activeModal == WorkshopModalRoute.SUBSCRIPTION ||
+            (activeModal == WorkshopModalRoute.AUTH && state.supportsCloudAuth)
 
-        activeModal == WorkshopModalRoute.SUBSCRIPTION ->
-            SubscriptionScreen(
-                state = state,
-                onSetTier = { onAction(WorkshopAction.SetPreviewTier(it)) },
-                onRestorePurchases = { onAction(WorkshopAction.RestorePurchases) },
-                onBack = { onSetModal(WorkshopModalRoute.NONE) },
-                modifier = modifier.semantics { testTagsAsResourceId = true },
-            )
-
-        else ->
-            Scaffold(
-                modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                topBar = { KerfCraftTopBar(isPro = state.isPro) },
-                bottomBar = { KerfCraftBottomBar(current = currentDestination, onSelect = onSelectDestination) },
-            ) { innerPadding ->
-                AppDestinationHost(
-                    destination = currentDestination,
+    Box(modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+        when {
+            activeModal == WorkshopModalRoute.AUTH && state.supportsCloudAuth ->
+                AuthScreen(
                     state = state,
-                    initialLumberSubTab = initialLumberSubTab,
-                    pendingNewProject = pendingNewProject,
-                    onConsumedNewProject = onConsumedNewProject,
-                    onOpenAuth = { onSetModal(WorkshopModalRoute.AUTH) },
-                    onOpenSubscription = { onSetModal(WorkshopModalRoute.SUBSCRIPTION) },
-                    onAction = onAction,
-                    modifier = Modifier.padding(innerPadding),
+                    onGoogleSignIn = { onAction(WorkshopAction.SignIn(it)) },
+                    onEmailSignIn = { email, pwd -> onAction(WorkshopAction.SignInWithEmail(email, pwd)) },
+                    onEmailSignUp = { name, email, pwd ->
+                        onAction(WorkshopAction.SignUpWithEmail(name, email, pwd))
+                    },
+                    onSendPasswordReset = { email -> onAction(WorkshopAction.SendPasswordReset(email)) },
+                    onClearError = { onAction(WorkshopAction.ClearAuthFeedback) },
+                    onContinueOffline = { onSetModal(WorkshopModalRoute.NONE) },
                 )
-            }
+
+            activeModal == WorkshopModalRoute.SUBSCRIPTION ->
+                SubscriptionScreen(
+                    state = state,
+                    onSelectPlan = { onAction(WorkshopAction.SelectBillingPlan(it)) },
+                    onPurchasePlan = { plan, activity -> onAction(WorkshopAction.PurchasePlan(plan, activity)) },
+                    onSetTier = { onAction(WorkshopAction.SetPreviewTier(it)) },
+                    onRestorePurchases = { onAction(WorkshopAction.RestorePurchases) },
+                    onBack = { onSetModal(WorkshopModalRoute.NONE) },
+                )
+
+            else ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = barInsets,
+                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                    topBar = {
+                        KerfCraftTopBar(
+                            isPro = state.isPro,
+                            windowInsets = barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+                        )
+                    },
+                    bottomBar = {
+                        KerfCraftBottomBar(
+                            current = currentDestination,
+                            onSelect = onSelectDestination,
+                            windowInsets = barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        )
+                    },
+                ) { innerPadding ->
+                    AppDestinationHost(
+                        destination = currentDestination,
+                        state = state,
+                        initialLumberSubTab = initialLumberSubTab,
+                        launchEventId = launchEventId,
+                        pendingNewProject = pendingNewProject,
+                        onConsumedNewProject = onConsumedNewProject,
+                        onOpenAuth = { onSetModal(WorkshopModalRoute.AUTH) },
+                        onOpenSubscription = { onSetModal(WorkshopModalRoute.SUBSCRIPTION) },
+                        onAction = onAction,
+                        modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+                    )
+                }
+        }
+
+        if (showModalOverlay) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier =
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(16.dp),
+            )
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun KerfCraftTopBar(isPro: Boolean) {
+private fun KerfCraftTopBar(isPro: Boolean, windowInsets: WindowInsets) {
     CenterAlignedTopAppBar(
+        windowInsets = windowInsets,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -206,14 +264,21 @@ private fun KerfCraftTopBar(isPro: Boolean) {
 }
 
 @Composable
-private fun KerfCraftBottomBar(current: KerfDestination, onSelect: (KerfDestination) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+private fun KerfCraftBottomBar(
+    current: KerfDestination,
+    onSelect: (KerfDestination) -> Unit,
+    windowInsets: WindowInsets,
+) {
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        windowInsets = windowInsets,
+    ) {
         KerfDestination.entries.forEach { dest ->
             val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = current == dest,
                 onClick = { onSelect(dest) },
-                icon = { Icon(dest.icon, contentDescription = label) },
+                icon = { Icon(dest.icon, contentDescription = null) },
                 label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(dest.testTag),
             )
@@ -226,6 +291,7 @@ private fun AppDestinationHost(
     destination: KerfDestination,
     state: WorkshopUiState,
     initialLumberSubTab: LumberSubTab,
+    launchEventId: Int,
     pendingNewProject: Boolean,
     onConsumedNewProject: () -> Unit,
     onOpenAuth: () -> Unit,
@@ -234,54 +300,98 @@ private fun AppDestinationHost(
     modifier: Modifier = Modifier,
 ) {
     val appContext = LocalContext.current.applicationContext
-    when (destination) {
-        KerfDestination.CUT_MAP ->
-            CutMapScreen(
-                state = state,
-                openNewProjectOnLaunch = pendingNewProject,
-                onConsumedNewProjectTrigger = onConsumedNewProject,
-                onSelectProject = { onAction(WorkshopAction.SelectProject(it)) },
-                onCreateProject = { name, preset -> onAction(WorkshopAction.CreateProject(name, preset)) },
-                onApplyPreset = { onAction(WorkshopAction.ApplyStockPreset(it)) },
-                onSetEditingPartId = { onAction(WorkshopAction.SetEditingPartId(it)) },
-                onSavePart = { onAction(WorkshopAction.SavePart(it)) },
-                onDeletePart = { onAction(WorkshopAction.DeletePart(it)) },
-                onSelectSheet = { onAction(WorkshopAction.SelectSheet(it)) },
-                onSelectPlacedPart = { onAction(WorkshopAction.SelectPlacedPart(it)) },
-                onDismissOnboarding = { onAction(WorkshopAction.DismissOnboarding) },
-                onExportText = { onAction(WorkshopAction.ExportText(appContext)) },
-                onExportCsv = { onAction(WorkshopAction.ExportCsv(appContext)) },
-                onExportPdf = { onAction(WorkshopAction.ExportPdf(appContext)) },
-                onExportPng = { onAction(WorkshopAction.ExportPng(appContext)) },
-                modifier = modifier,
-            )
-        KerfDestination.LUMBER ->
-            LumberScreen(
-                state = state,
-                initialSubTab = initialLumberSubTab,
-                onAddLumberItem = { onAction(WorkshopAction.AddLumberItem(it)) },
-                onDeleteLumberItem = { onAction(WorkshopAction.DeleteLumberItem(it)) },
-                modifier = modifier,
-            )
-        KerfDestination.SHOP ->
-            ShopProScreen(
-                state = state,
-                onOpenSubscription = onOpenSubscription,
-                onToggleStepDone = { onAction(WorkshopAction.ToggleCutStep(it)) },
-                onToggleUseOffcutsFirst = { onAction(WorkshopAction.SetUseOffcutsFirst(it)) },
-                onAddOffcut = { onAction(WorkshopAction.AddOffcut(it)) },
-                onSaveReusableDrop = { rect, sheetIdx -> onAction(WorkshopAction.SaveReusableDrop(rect, sheetIdx)) },
-                onDeleteOffcut = { onAction(WorkshopAction.DeleteOffcut(it)) },
-                onRunAiAdvisor = { onAction(WorkshopAction.RunAiAdvisor) },
-                modifier = modifier,
-            )
-        KerfDestination.SETTINGS ->
-            SettingsScreen(
-                state = state,
-                onAction = onAction,
-                onOpenAuth = onOpenAuth,
-                onOpenSubscription = onOpenSubscription,
-                modifier = modifier,
-            )
+    val saveableStateHolder = rememberSaveableStateHolder()
+    Crossfade(targetState = destination, label = "kerfcraft_tab_fade") { activeDest ->
+        saveableStateHolder.SaveableStateProvider(activeDest.name) {
+            when (activeDest) {
+                KerfDestination.CUT_MAP ->
+                    CutMapScreen(
+                        state = state,
+                        openNewProjectOnLaunch = pendingNewProject,
+                        onConsumedNewProjectTrigger = onConsumedNewProject,
+                        onSelectProject = { onAction(WorkshopAction.SelectProject(it)) },
+                        onCreateProject = { name, preset -> onAction(WorkshopAction.CreateProject(name, preset)) },
+                        onApplyPreset = { onAction(WorkshopAction.ApplyStockPreset(it)) },
+                        onSetEditingPartId = { onAction(WorkshopAction.SetEditingPartId(it)) },
+                        onSavePart = { onAction(WorkshopAction.SavePart(it)) },
+                        onDeletePart = { onAction(WorkshopAction.DeletePart(it)) },
+                        onSelectSheet = { onAction(WorkshopAction.SelectSheet(it)) },
+                        onSelectPlacedPart = { onAction(WorkshopAction.SelectPlacedPart(it)) },
+                        onDismissOnboarding = { onAction(WorkshopAction.DismissOnboarding) },
+                        onExportText = { onAction(WorkshopAction.ExportText(appContext)) },
+                        onExportCsv = { onAction(WorkshopAction.ExportCsv(appContext)) },
+                        onExportPdf = { onAction(WorkshopAction.ExportPdf(appContext)) },
+                        onExportPng = { onAction(WorkshopAction.ExportPng(appContext)) },
+                        modifier = modifier,
+                    )
+                KerfDestination.LUMBER ->
+                    LumberScreen(
+                        state = state,
+                        initialSubTab = initialLumberSubTab,
+                        launchEventId = launchEventId,
+                        onAddLumberItem = { onAction(WorkshopAction.AddLumberItem(it)) },
+                        onDeleteLumberItem = { onAction(WorkshopAction.DeleteLumberItem(it)) },
+                        modifier = modifier,
+                    )
+                KerfDestination.SHOP ->
+                    ShopProScreen(
+                        state = state,
+                        onOpenSubscription = onOpenSubscription,
+                        onToggleStepDone = { onAction(WorkshopAction.ToggleCutStep(it)) },
+                        onToggleUseOffcutsFirst = { onAction(WorkshopAction.SetUseOffcutsFirst(it)) },
+                        onAddOffcut = { onAction(WorkshopAction.AddOffcut(it)) },
+                        onSaveReusableDrop = { rect, sheetIdx ->
+                            onAction(WorkshopAction.SaveReusableDrop(rect, sheetIdx))
+                        },
+                        onDeleteOffcut = { onAction(WorkshopAction.DeleteOffcut(it)) },
+                        onRunAiAdvisor = { onAction(WorkshopAction.RunAiAdvisor) },
+                        modifier = modifier,
+                    )
+                KerfDestination.SETTINGS ->
+                    SettingsScreen(
+                        state = state,
+                        onAction = onAction,
+                        onOpenAuth = onOpenAuth,
+                        onOpenSubscription = onOpenSubscription,
+                        modifier = modifier,
+                    )
+            }
+        }
     }
+}
+
+@Composable
+private fun SystemBarsEdgeToEdgeEffect(useDarkTheme: Boolean) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val componentActivity = context.findComponentActivity()
+    if (!view.isInEditMode) {
+        DisposableEffect(componentActivity, view, useDarkTheme) {
+            val barStyle =
+                SystemBarStyle.auto(
+                    lightScrim = AndroidColor.TRANSPARENT,
+                    darkScrim = AndroidColor.TRANSPARENT,
+                ) { useDarkTheme }
+            componentActivity?.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            (componentActivity?.window ?: view.context.findActivity()?.window)?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !useDarkTheme
+                    isAppearanceLightNavigationBars = !useDarkTheme
+                }
+            }
+            onDispose {}
+        }
+    }
+}
+
+internal tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
+}
+
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

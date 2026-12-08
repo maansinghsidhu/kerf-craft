@@ -1,5 +1,7 @@
 package io.appfactory.kerfcraft.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -45,6 +49,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -238,7 +243,7 @@ private fun ProWorkshopGateCard(onOpenSubscription: () -> Unit) {
             Text(
                 text = stringResource(R.string.shop_pro_gate_body),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Button(onClick = onOpenSubscription, modifier = Modifier.testTag("unlock_pro_preview_button")) {
                 Icon(Icons.Outlined.LockOpen, contentDescription = null)
@@ -274,7 +279,8 @@ private fun CutSequenceHeaderCard(totalSteps: Int, doneCount: Int, isPro: Boolea
                     maxLines = 1,
                 )
             }
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            val animatedProgress by animateFloatAsState(targetValue = progress, label = "cut_progress")
+            LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth())
             if (!isPro) {
                 Text(
                     text = stringResource(R.string.shop_sequence_locked_note, totalSteps),
@@ -295,12 +301,15 @@ private fun CutStepCheckRow(
     onToggle: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val bgColor =
+    val bgColor by animateColorAsState(
+        targetValue =
         if (checked) {
             MaterialTheme.colorScheme.tertiaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
-        }
+        },
+        label = "cut_step_bg",
+    )
     val cutKind = stringResource(if (step.isRip) R.string.shop_cut_rip else R.string.shop_cut_crosscut)
     val fenceStr = DimensionFormatter.formatDimension(step.fenceSettingMm, unitSystem)
     val stepDesc =
@@ -320,7 +329,7 @@ private fun CutStepCheckRow(
         },
         shape = MaterialTheme.shapes.medium,
         color = bgColor,
-        modifier = Modifier.fillMaxWidth().testTag("cut_step_${step.id}"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("cut_step_${step.id}"),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -430,7 +439,16 @@ private fun OffcutPackingControlCard(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .toggleable(
+                        value = isPro && useOffcutsFirst,
+                        enabled = isPro,
+                        role = Role.Switch,
+                        onValueChange = onToggleUseOffcutsFirst,
+                    ).testTag("use_offcuts_first_switch"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -450,8 +468,7 @@ private fun OffcutPackingControlCard(
                 Switch(
                     checked = isPro && useOffcutsFirst,
                     enabled = isPro,
-                    onCheckedChange = onToggleUseOffcutsFirst,
-                    modifier = Modifier.testTag("use_offcuts_first_switch"),
+                    onCheckedChange = null,
                 )
             }
             OutlinedButton(

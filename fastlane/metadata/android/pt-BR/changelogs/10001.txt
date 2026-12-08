@@ -1,0 +1,3 @@
+• Suporte ao Android 16 (API 36) com borda-a-borda adaptativa.
+• Integração com Google Play Billing v8 para os planos Pro Workshop.
+• Melhorias de contraste, entrada decimal e localização nos 13 idiomas.

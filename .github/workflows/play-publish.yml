@@ -3,6 +3,14 @@ name: Google Play Release & Localized ASO Publish
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "build_only (build signed AAB artifact) or upload_draft (upload AAB + 13-locale metadata)"
+        required: true
+        default: "upload_draft"
+        type: choice
+        options:
+          - build_only
+          - upload_draft
       track:
         description: "Google Play track (internal, alpha, beta, production)"
         required: true
@@ -14,7 +22,7 @@ on:
           - beta
           - production
       status:
-        description: "Release status (draft until Play Console app is first created, then completed)"
+        description: "Release status (keep draft until ready to publish)"
         required: true
         default: "draft"
         type: choice
@@ -22,10 +30,20 @@ on:
           - draft
           - completed
           - inProgress
+      skip_upload_aab:
+        description: "Skip AAB upload (metadata & screenshots only, e.g. after manual 1st AAB upload)"
+        required: false
+        default: false
+        type: boolean
+      changes_not_sent_for_review:
+        description: "Set true only if Google Play requires manual Publishing Overview send-for-review"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-and-publish-play:
-    name: Build Signed Play AAB & Upload 13-Locale Storefront
+    name: Build Signed Play AAB & Stage 13-Locale Storefront
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -41,17 +59,24 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode Play Upload Keystore
+      - name: Decode Play Upload Keystore & Firebase Config
         env:
           KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::Missing PLAY_KEYSTORE_BASE64 secret. Configure signing secrets before publishing."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > app/upload-keystore.jks
+          if [ -n "$GOOGLE_SERVICES_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_BASE64" | base64 -d > app/src/play/google-services.json
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 secret not set; building without live Firebase config."
+          fi
 
       - name: Build Signed Play Release AAB
+        if: ${{ inputs.mode == 'build_only' || !inputs.skip_upload_aab }}
         env:
           PLAY_KEYSTORE_PATH: upload-keystore.jks
           PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
@@ -61,19 +86,69 @@ jobs:
           chmod +x gradlew
           ./gradlew bundlePlayRelease --no-daemon
 
-      - name: Verify 16 KB Page Alignment (Android 15+ Play Requirement)
+      - name: Verify Signed AAB
+        if: ${{ inputs.mode == 'build_only' || !inputs.skip_upload_aab }}
         run: |
           AAB=$(find app/build/outputs/bundle/playRelease -name "*.aab" | head -n 1)
           echo "Built AAB: $AAB ($(du -h "$AAB" | cut -f1))"
           ls -lh "$AAB"
+          jarsigner -verify "$AAB"
 
-      - name: Upload AAB & 13-Language Fastlane Metadata to Google Play
-        uses: r0adkll/upload-google-play@v1
+      - name: Upload Signed AAB & Mapping Artifact
+        if: ${{ inputs.mode == 'build_only' || !inputs.skip_upload_aab }}
+        uses: actions/upload-artifact@v4
         with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ vars.PLAY_PACKAGE_NAME }}
-          releaseFiles: app/build/outputs/bundle/playRelease/*.aab
-          track: ${{ inputs.track }}
-          status: ${{ inputs.status }}
-          whatsNewDirectory: fastlane/metadata/android
-          mappingFile: app/build/outputs/mapping/playRelease/mapping.txt
+          name: kerf-craft-play-release-aab
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
+          retention-days: 14
+
+      - name: Set up Ruby & Fastlane Supply
+        if: ${{ inputs.mode == 'upload_draft' }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Fastlane
+        if: ${{ inputs.mode == 'upload_draft' }}
+        run: gem install fastlane --no-document
+
+      - name: Upload 13-Language Storefront & Release to Google Play
+        if: ${{ inputs.mode == 'upload_draft' }}
+        env:
+          GOOGLE_PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GOOGLE_PLAY_JSON" ]; then
+            echo "::error::Missing GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_PLAY_JSON" > play-service-account.json
+          trap 'rm -f play-service-account.json app/upload-keystore.jks app/src/play/google-services.json' EXIT
+
+          REVIEW_FLAG=""
+          if [ "${{ inputs.changes_not_sent_for_review }}" = "true" ]; then
+            REVIEW_FLAG="--changes_not_sent_for_review true"
+          fi
+
+          EXTRA_ARGS=""
+          if [ "${{ inputs.skip_upload_aab }}" = "true" ]; then
+            EXTRA_ARGS="--skip_upload_aab true --skip_upload_changelogs true $REVIEW_FLAG"
+          else
+            AAB=$(find app/build/outputs/bundle/playRelease -name "*.aab" | head -n 1)
+            MAPPING="app/build/outputs/mapping/playRelease/mapping.txt"
+            EXTRA_ARGS="--aab $AAB --mapping $MAPPING $REVIEW_FLAG"
+          fi
+
+          fastlane supply \
+            --json_key play-service-account.json \
+            --package_name com.kerfcraft \
+            --track "${{ inputs.track }}" \
+            --release_status "${{ inputs.status }}" \
+            --metadata_path fastlane/metadata/android \
+            --skip_upload_apk true \
+            $EXTRA_ARGS
+
+      - name: Clean up Secrets
+        if: always()
+        run: rm -f app/upload-keystore.jks app/src/play/google-services.json play-service-account.json

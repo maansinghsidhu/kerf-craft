@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft 不含任何广告 SDK、遥测或跨应用追踪。此 FOSS 发行版不含 Google Play 服务或 Firebase 代码，亦无网络权限。</string>
     <string name="legal_privacy_b2_play">KerfCraft 不含任何广告 SDK、遥测或跨应用追踪。可选云端功能与核心离线功能严格隔离。</string>
     <string name="legal_privacy_h3">可选云同步与 AI（Play 版）</string>
-    <string name="legal_privacy_b3">若在 Google Play 版登录，您的备份将存储在隔离的 KerfCraft 数据库中。调用 Pro AI 顾问时，当前排料尺寸会通过 Firebase AI Logic 发送至 Gemini。</string>
+    <string name="legal_privacy_b3">在 Google Play 版中登录时，您的会话与备份通过 TLS 加密传输并存储于 KerfCraft 独立数据库中。调用 Pro AI 顾问时，仅将当前板材与零件尺寸（不含邮箱或个人数据）通过 Firebase AI Logic 发送至 Gemini。</string>
     <string name="legal_privacy_h4">数据权利与账号注销</string>
     <string name="legal_privacy_b4">您随时可以导出 JSON 备份。Play 版用户可在 设置 -&gt; 账号与云同步 -&gt; 删除账号 中永久删除云端数据与账号。</string>
 
     <string name="legal_terms_h1">1. 工坊工具免责声明</string>
     <string name="legal_terms_b1">KerfCraft 计算 2D 排料、锯缝余量、开料顺序和板英尺估算仅供规划参考。实际锯切前请务必核对卷尺尺寸、锯片厚度与操作安全。</string>
     <string name="legal_terms_h2">2. 可选账号与订阅</string>
-    <string name="legal_terms_b2">核心排料优化、计算器及 TXT/CSV/JSON 导出永久免费且支持离线。Pro 订阅由 Google Play 管理，可随时取消。</string>
+    <string name="legal_terms_b2">核心排料优化、计算器及 TXT/CSV/JSON 导出保持免费且可离线使用。Pro Workshop 订阅通过 Google Play 管理，可随时取消。</string>
     <string name="legal_terms_h3">3. 开源协议</string>
     <string name="legal_terms_b3">KerfCraft 源代码基于 Apache License 2.0 开源发布。</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">使用 %1$s 继续 (%2$s)</string>
     <string name="sub_cta_preview">解锁 Pro Workshop (%1$s)</string>
     <string name="sub_note_foss">FOSS 版本包含所有 Pro Workshop 工具的完整离线使用权。</string>
-    <string name="sub_note_preview">商店结算即将上线 — 现可免费体验所有 Pro Workshop 工具。</string>
+    <string name="sub_note_preview">本地调试模式 — 无需商店结算即可测试 Pro Workshop 工具。</string>
     <string name="sub_return_free">返回免费方案</string>
     <string name="sub_restore_purchases">恢复购买</string>
     <string name="sub_manage_plan">管理方案</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">AI 木工排料与榫卯顾问</string>
     <string name="sub_val_unlimited">无限制</string>
     <string name="sub_val_included">已包含</string>
-    <string name="sub_val_preview">预览</string>
+    <string name="sub_val_summary">摘要</string>
     <string name="sub_val_interactive">交互式</string>
 
     <string name="msg_saved_offcut">已保存余料“%1$s”</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">将 %1$s 横截定长</string>
     <string name="cut_desc_crosscut_bay">为 %1$s 横截板区</string>
     <string name="cut_desc_rip_width">将 %1$s 纵切定宽</string>
+    <string name="cta_start_intro_7d">%1$s 开启 7 天体验</string>
+    <string name="plan_intro_then_cycle">前 7 天 %1$s，之后 %2$s</string>
+    <string name="sub_disclosure_renewal">前 7 天优惠价 %1$s，之后按 %2$s 自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_disclosure_renewal_standard">按 %1$s 计费，自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_pending_notice">您的 Google Play 购买正在等待确认，完成后将自动解锁 Pro。</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop 已激活。</string>
+    <string name="msg_purchase_unavailable">无法完成购买，请重试。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

@@ -1,5 +1,7 @@
 package io.appfactory.kerfcraft.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CenterFocusStrong
@@ -52,11 +55,17 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.model.GrainDirection
@@ -132,10 +141,74 @@ fun CutMapCanvasCard(
                 grainColor = colors.secondary,
                 offcutColor = colors.tertiary,
             )
-            if (selectedPart != null) {
-                SelectedPartInspector(part = selectedPart, unitSystem = unitSystem)
+            AnimatedVisibility(visible = selectedPart != null) {
+                selectedPart?.let { SelectedPartInspector(part = it, unitSystem = unitSystem) }
             }
         }
+    }
+}
+
+private class CutMapPaintResources(
+    val labelPaint: android.graphics.Paint,
+    val dimPaint: android.graphics.Paint,
+    val trimDash: PathEffect,
+    val offcutDash: PathEffect,
+)
+
+@Composable
+private fun rememberCutMapPaints(): CutMapPaintResources {
+    val colors = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val trimDash = remember { PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) }
+    val offcutDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 6f)) }
+    val labelTextPx = with(density) { 9.5f.sp.toPx() }
+    val dimTextPx = with(density) { 8.sp.toPx() }
+    val labelPaint =
+        remember(colors.onSurface, labelTextPx) {
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.onSurface.toArgb()
+                textAlign = android.graphics.Paint.Align.CENTER
+                textSize = labelTextPx
+                isFakeBoldText = true
+            }
+        }
+    val dimPaint =
+        remember(colors.onSurface, dimTextPx) {
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.onSurface.copy(alpha = 0.85f).toArgb()
+                textAlign = android.graphics.Paint.Align.CENTER
+                textSize = dimTextPx
+            }
+        }
+    return remember(labelPaint, dimPaint, trimDash, offcutDash) {
+        CutMapPaintResources(labelPaint, dimPaint, trimDash, offcutDash)
+    }
+}
+
+@Composable
+private fun rememberViewportSemanticsModifier(
+    sheet: SheetLayout,
+    unitSystem: UnitSystem,
+    onSelectPart: (PlacedPart?) -> Unit,
+): Modifier {
+    val currentOnSelect by rememberUpdatedState(onSelectPart)
+    val sheetSummary =
+        stringResource(io.appfactory.kerfcraft.R.string.canvas_sheet_title, sheet.sheetIndex, sheet.stockName) +
+            " · " +
+            stringResource(io.appfactory.kerfcraft.R.string.cutmap_parts_header, sheet.placedParts.size)
+    val a11yActions =
+        remember(sheet.placedParts, unitSystem) {
+            sheet.placedParts.distinctBy { it.partId to it.instanceIndex }.take(12).map { part ->
+                val dims = DimensionFormatter.formatPair(part.lengthMm, part.widthMm, unitSystem)
+                CustomAccessibilityAction("${part.label} (#${part.instanceIndex}) $dims") {
+                    currentOnSelect(part)
+                    true
+                }
+            }
+        }
+    return Modifier.semantics {
+        contentDescription = sheetSummary
+        customActions = a11yActions
     }
 }
 
@@ -152,6 +225,9 @@ private fun CutMapViewport(
     onSelectPart: (PlacedPart?) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val animatedZoom by animateFloatAsState(targetValue = zoom, label = "cutmap_zoom")
+    val paints = rememberCutMapPaints()
+    val a11yModifier = rememberViewportSemanticsModifier(sheet, unitSystem, onSelectPart)
     val currentSheet by rememberUpdatedState(sheet)
     val currentZoom by rememberUpdatedState(zoom)
     val currentPan by rememberUpdatedState(pan)
@@ -166,6 +242,7 @@ private fun CutMapViewport(
             .clip(RoundedCornerShape(12.dp))
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
+            .then(a11yModifier)
             .testTag("cutmap_canvas_viewport")
             .pointerInput(Unit) {
                 detectBlueprintTransform(
@@ -191,7 +268,7 @@ private fun CutMapViewport(
             drawBlueprintGrid(colors.outlineVariant.copy(alpha = 0.32f))
             withTransform({
                 translate(left = pan.x, top = pan.y)
-                scale(scaleX = zoom, scaleY = zoom, pivot = center)
+                scale(scaleX = animatedZoom, scaleY = animatedZoom, pivot = center)
             }) {
                 drawSheetBlueprint(
                     sheet = sheet,
@@ -204,6 +281,10 @@ private fun CutMapViewport(
                     offcutColor = colors.tertiary,
                     inkColor = colors.onSurface,
                     sheetFill = colors.surfaceContainerLow,
+                    labelPaint = paints.labelPaint,
+                    dimPaint = paints.dimPaint,
+                    trimDash = paints.trimDash,
+                    offcutDash = paints.offcutDash,
                 )
             }
         }
@@ -286,10 +367,9 @@ private fun LegendDot(color: Color, label: String) {
         Box(
             modifier =
             Modifier
-                .height(8.dp)
+                .size(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(color)
-                .padding(horizontal = 4.dp),
+                .background(color),
         )
         Text(
             text = label,
@@ -329,7 +409,7 @@ private fun SelectedPartInspector(part: PlacedPart, unitSystem: UnitSystem) {
                         localizedEdgeBandingSummary(part.edgeBanding),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -406,6 +486,10 @@ private fun DrawScope.drawSheetBlueprint(
     offcutColor: Color,
     inkColor: Color,
     sheetFill: Color,
+    labelPaint: android.graphics.Paint,
+    dimPaint: android.graphics.Paint,
+    trimDash: PathEffect,
+    offcutDash: PathEffect,
 ) {
     val proj = computeProjection(size, sheet)
     val sheetW = sheet.stockLengthMm.toFloat() * proj.scale
@@ -425,12 +509,22 @@ private fun DrawScope.drawSheetBlueprint(
             color = frameColor.copy(alpha = 0.45f),
             topLeft = Offset(proj.originX + trimPx, proj.originY + trimPx),
             size = Size((sheetW - trimPx * 2f).coerceAtLeast(1f), (sheetH - trimPx * 2f).coerceAtLeast(1f)),
-            style = Stroke(width = 1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))),
+            style = Stroke(width = 1.2f, pathEffect = trimDash),
         )
     }
 
-    drawPlacedParts(sheet, proj, unitSystem, selectedPart, partPalette, frameColor, inkColor)
-    drawReusableOffcuts(sheet, proj, offcutColor)
+    drawPlacedParts(
+        sheet = sheet,
+        proj = proj,
+        unitSystem = unitSystem,
+        selectedPart = selectedPart,
+        partPalette = partPalette,
+        grainColor = frameColor,
+        inkColor = inkColor,
+        labelPaint = labelPaint,
+        dimPaint = dimPaint,
+    )
+    drawReusableOffcuts(sheet, proj, offcutColor, offcutDash)
     drawKerfCuts(sheet, proj, kerfColor)
 }
 
@@ -443,21 +537,9 @@ private fun DrawScope.drawPlacedParts(
     partPalette: List<Color>,
     grainColor: Color,
     inkColor: Color,
+    labelPaint: android.graphics.Paint,
+    dimPaint: android.graphics.Paint,
 ) {
-    val labelPaint =
-        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = inkColor.toArgb()
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = 24f
-            isFakeBoldText = true
-        }
-    val dimPaint =
-        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = inkColor.copy(alpha = 0.85f).toArgb()
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = 20f
-        }
-
     sheet.placedParts.forEach { part ->
         val left = proj.originX + part.xMm.toFloat() * proj.scale
         val top = proj.originY + part.yMm.toFloat() * proj.scale
@@ -498,8 +580,12 @@ private fun DrawScope.drawPlacedParts(
     }
 }
 
-private fun DrawScope.drawReusableOffcuts(sheet: SheetLayout, proj: SheetProjection, offcutColor: Color) {
-    val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+private fun DrawScope.drawReusableOffcuts(
+    sheet: SheetLayout,
+    proj: SheetProjection,
+    offcutColor: Color,
+    offcutDash: PathEffect,
+) {
     sheet.reusableOffcuts.forEach { offcut ->
         val left = proj.originX + offcut.xMm.toFloat() * proj.scale
         val top = proj.originY + offcut.yMm.toFloat() * proj.scale
@@ -510,7 +596,7 @@ private fun DrawScope.drawReusableOffcuts(sheet: SheetLayout, proj: SheetProject
             color = offcutColor,
             topLeft = Offset(left, top),
             size = Size(w, h),
-            style = Stroke(width = 2f, pathEffect = dash),
+            style = Stroke(width = 2f, pathEffect = offcutDash),
         )
     }
 }

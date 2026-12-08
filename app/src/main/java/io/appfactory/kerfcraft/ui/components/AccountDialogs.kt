@@ -4,7 +4,11 @@ import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +30,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.platform.DeleteAccountResult
 import io.appfactory.kerfcraft.platform.DistributionInfo
@@ -101,10 +106,14 @@ fun DeleteAccountStepTwoDialog(onDismiss: () -> Unit, onConfirmPermanentDelete: 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.dialog_delete_step2_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -144,10 +153,14 @@ fun ReauthenticateForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
                     text = if (request.requiresPassword) {
                         stringResource(R.string.dialog_reauth_password_body, request.email)

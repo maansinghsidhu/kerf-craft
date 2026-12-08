@@ -1,52 +1,37 @@
-# R8 / ProGuard keep rules for KerfCraft (io.appfactory.kerfcraft)
--keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+# R8 / ProGuard surgical keep rules for KerfCraft (io.appfactory.kerfcraft)
+# Keep only attributes required by runtime reflection/serialization (avoid wildcard *Annotation*).
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault
+
 -dontwarn kotlin.annotations.jvm.**
-
-# Application & Activity entry points
--keep class io.appfactory.kerfcraft.KerfCraftApplication { *; }
--keep class io.appfactory.kerfcraft.MainActivity { *; }
-
-# kotlinx.serialization
--keepattributes RuntimeVisibleAnnotations,AnnotationDefault
--dontwarn kotlinx.serialization.**
--keepclassmembers class kotlinx.serialization.json.** {
-    *** Companion;
-}
--keepclasseswithmembers class kotlinx.serialization.json.** {
-    kotlinx.serialization.KSerializer serializer(...);
-}
--keep,includedescriptorclasses class io.appfactory.kerfcraft.**.**$$serializer { *; }
--keepclassmembers class io.appfactory.kerfcraft.**.** {
-    *** Companion;
-}
--keepclasseswithmembers class io.appfactory.kerfcraft.**.** {
-    kotlinx.serialization.KSerializer serializer(...);
-}
--if @kotlinx.serialization.Serializable class **
--keepclassmembers class <1> {
-    static <1>$Companion Companion;
-}
--keep @kotlinx.serialization.Serializable class io.appfactory.kerfcraft.domain.model.** { *; }
-
-# Room Database, Entities & DAOs
--keep class * extends androidx.room.RoomDatabase { *; }
--keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao class * { *; }
--keep class io.appfactory.kerfcraft.data.local.** { *; }
-
-# Jetpack Glance AppWidget & Receivers
--keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
--keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
--keep class io.appfactory.kerfcraft.platform.ActiveCutListWidget { *; }
--keep class io.appfactory.kerfcraft.platform.ActiveCutListWidgetReceiver { *; }
-
-# Domain Engines & Dual-Flavor Platform Implementations
--keep class io.appfactory.kerfcraft.domain.engine.** { *; }
--keep class io.appfactory.kerfcraft.platform.** { *; }
-
-# Coroutines & Play-flavor Firebase Auth / Firestore / AI / Credential Manager
 -dontwarn kotlinx.coroutines.debug.**
--dontwarn com.google.firebase.ai.**
--dontwarn com.google.firebase.firestore.**
--dontwarn com.google.android.libraries.identity.googleid.**
--dontwarn androidx.credentials.**
+-dontwarn kotlinx.serialization.**
+
+# kotlinx.serialization models serialized at runtime (CutModels & backup payloads)
+-keep,includedescriptorclasses class io.appfactory.kerfcraft.domain.model.**$$serializer { *; }
+-keepclassmembers class io.appfactory.kerfcraft.domain.model.** {
+    *** Companion;
+}
+
+# Room Database: keep subclass names + no-arg constructor for Room.getGeneratedImplementation Class.forName(*_Impl)
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+
+# Glance AppWidget & Receiver (keep <init> only)
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver {
+    <init>();
+}
+-keep class io.appfactory.kerfcraft.platform.ActiveCutListWidgetReceiver {
+    <init>();
+}
+
+# Firebase / Play Billing / Guava R8 guards
+-dontwarn com.google.firebase.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.android.billingclient.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
+-dontwarn autovalue.shaded.**

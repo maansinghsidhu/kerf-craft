@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,9 +26,12 @@ import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
 import io.appfactory.kerfcraft.data.repository.WorkshopRepository
+import io.appfactory.kerfcraft.domain.engine.DimensionFormatter
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
+import io.appfactory.kerfcraft.domain.model.UnitSystem
 import io.appfactory.kerfcraft.platform.AccountAuthRepository
 import io.appfactory.kerfcraft.platform.AccountState
+import io.appfactory.kerfcraft.platform.BillingPlanOption
 import io.appfactory.kerfcraft.platform.CloudRestoreData
 import io.appfactory.kerfcraft.platform.CloudSyncState
 import io.appfactory.kerfcraft.platform.CloudSyncStatus
@@ -59,6 +63,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 private class FakeAccountAuthRepository(
     override val supportsCloudAuth: Boolean = true,
@@ -156,6 +163,7 @@ class AuthSubscriptionAndBackupTest {
     val composeRule = createComposeRule()
 
     private lateinit var database: KerfCraftDatabase
+    private lateinit var dbExecutor: ExecutorService
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var repository: WorkshopRepository
     private lateinit var fakeAuth: FakeAccountAuthRepository
@@ -165,8 +173,11 @@ class AuthSubscriptionAndBackupTest {
     @Before
     fun setUp() {
         val context = RuntimeEnvironment.getApplication()
+        dbExecutor = Executors.newSingleThreadExecutor()
         database = Room
             .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
+            .setQueryExecutor(dbExecutor)
+            .setTransactionExecutor(dbExecutor)
             .allowMainThreadQueries()
             .build()
         dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -207,6 +218,8 @@ class AuthSubscriptionAndBackupTest {
     fun tearDown() {
         viewModelStore.clear()
         runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
+        dbExecutor.shutdownNow()
+        dbExecutor.awaitTermination(2, TimeUnit.SECONDS)
         database.close()
     }
 
@@ -325,8 +338,19 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNode(hasScrollAction()).performScrollToKey("comparison_table")
         composeRule.onNodeWithTag("plan_comparison_card").assertIsDisplayed()
 
-        composeRule.onNode(hasScrollAction()).performScrollToKey("plan_cards")
-        composeRule.onNodeWithTag("plan_card_lifetime").assertIsDisplayed().performClick()
+        if (!DistributionInfo.IS_FOSS) {
+            composeRule.onNode(hasScrollAction()).performScrollToKey("plan_cards")
+            composeRule.onNodeWithTag("plan_card_monthly").assertIsDisplayed().performClick()
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                viewModel.uiState.value.selectedBillingPlan == BillingPlanOption.MONTHLY
+            }
+            composeRule.onNodeWithTag("plan_card_lifetime").assertIsDisplayed().performClick()
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                viewModel.uiState.value.selectedBillingPlan == BillingPlanOption.LIFETIME
+            }
+        } else {
+            composeRule.onNodeWithTag("plan_card_lifetime").assertDoesNotExist()
+        }
 
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("subscription_upgrade_button"))
         composeRule.onNodeWithTag("subscription_upgrade_button").assertIsDisplayed().performClick()
@@ -337,7 +361,12 @@ class AuthSubscriptionAndBackupTest {
         if (!DistributionInfo.IS_FOSS) {
             composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("restore_purchases_button"))
             composeRule.onNodeWithTag("restore_purchases_button").assertIsDisplayed().performClick()
-            composeRule.waitForIdle()
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule.onAllNodesWithText("restored", substring = true, ignoreCase = true)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty() ||
+                    viewModel.uiState.value.statusMessage == null
+            }
             assertTrue(viewModel.uiState.value.isPro)
         }
 
@@ -345,5 +374,16 @@ class AuthSubscriptionAndBackupTest {
         composeRule.onNodeWithTag("subscription_downgrade_button").assertIsDisplayed().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) { !viewModel.uiState.value.isPro }
         assertFalse(viewModel.uiState.value.isPro)
+    }
+
+    @Test
+    fun billingPlanOption_productIdsAndLocaleCommaDecimalsMatchPlaySpec() {
+        assertEquals("kerfcraft_pro_monthly", BillingPlanOption.MONTHLY.id)
+        assertEquals("kerfcraft_pro_yearly", BillingPlanOption.YEARLY.id)
+        assertEquals("kerfcraft_pro_lifetime", BillingPlanOption.LIFETIME.id)
+        assertTrue(BillingPlanOption.MONTHLY.isSubscription)
+        assertTrue(BillingPlanOption.YEARLY.isSubscription)
+        assertFalse(BillingPlanOption.LIFETIME.isSubscription)
+        assertEquals(610.5, DimensionFormatter.parseToMm("610,5", UnitSystem.METRIC) ?: 0.0, 0.01)
     }
 }

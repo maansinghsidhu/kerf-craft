@@ -67,6 +67,32 @@ class LocalizationTest {
                 ripDesc.contains("Side"),
             )
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
+
+            val introCta = localized.getString(R.string.cta_start_intro_7d, "$0.99")
+            val introCycle = localized.getString(R.string.plan_intro_then_cycle, "$0.99", "$19.99/yr")
+            val renewalIntro = localized.getString(R.string.sub_disclosure_renewal, "$0.99", "$19.99/yr")
+            val renewalStd = localized.getString(R.string.sub_disclosure_renewal_standard, "$19.99/yr")
+            val summaryLabel = localized.getString(R.string.sub_val_summary)
+            assertTrue("Missing intro price in cta for ${locale.languageTag}", introCta.contains("$0.99"))
+            assertTrue("Missing cycle price in plan for ${locale.languageTag}", introCycle.contains("$19.99/yr"))
+            assertTrue(
+                "Missing Google Play in intro disclosure for ${locale.languageTag}",
+                renewalIntro.contains("Google Play"),
+            )
+            assertTrue(
+                "Missing Google Play in std disclosure for ${locale.languageTag}",
+                renewalStd.contains("Google Play"),
+            )
+            assertFalse("Blank sub_val_summary for ${locale.languageTag}", summaryLabel.isBlank())
+            val bfVal = localized.getString(R.string.lumber_bf_value, 12.5)
+            val estWeight = localized.getString(R.string.lumber_est_weight, 42.0)
+            val previewBf = localized.getString(R.string.lumber_preview_bf, 6.0, 6.9)
+            val tally = localized.getString(R.string.lumber_tally_summary, 6.9, "$62.10")
+            val qtySuffix = localized.getString(R.string.part_quantity_suffix, "Ply", 4)
+            assertTrue(bfVal.contains("BF") && estWeight.isNotBlank())
+            assertTrue(previewBf.contains("BF") && qtySuffix.contains("Ply") && tally.contains("$62.10"))
         }
+        val enSummary = AppLocaleManager.createLocalizedContext(appContext, "en").getString(R.string.sub_val_summary)
+        assertNotEquals("Preview", enSummary)
     }
 }

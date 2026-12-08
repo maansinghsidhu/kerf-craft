@@ -1,0 +1,3 @@
+• Android 16 (API 36) 및 적응형 엣지 투 엣지 디스플레이 지원.
+• KerfCraft Pro 플랜용 Google Play Billing v8 통합.
+• 도면 대비, 소수점 입력 및 13개 언어 현지화 개선.

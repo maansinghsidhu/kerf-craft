@@ -299,7 +299,7 @@
     <string name="legal_privacy_b2_foss">KerfCraft contains zero third-party ad networks, telemetry SDKs, or cross-app tracking. This FOSS distribution includes zero Google Play Services or Firebase code and requires no internet permission.</string>
     <string name="legal_privacy_b2_play">KerfCraft contains zero third-party ad networks, telemetry SDKs, or cross-app tracking. Optional cloud features are strictly separated from core offline functionality.</string>
     <string name="legal_privacy_h3">Optional Cloud Sync &amp; AI (Play Build)</string>
-    <string name="legal_privacy_b3">If you choose to sign in on the Google Play build, your authentication session is scoped to KerfCraft\'s isolated Identity Platform tenant and your backups are stored in KerfCraft\'s dedicated Firestore database under your user ID. If you invoke the Pro AI Advisor, active cut-plan dimensions are sent to Gemini via Firebase AI Logic to generate tips.</string>
+    <string name="legal_privacy_b3">If you sign in on the Google Play build, your session and backups are encrypted in transit (TLS) and stored in KerfCraft\'s isolated database under your user ID. If you invoke the Pro AI Advisor, only active sheet and part dimensions (never your email or personal data) are sent to Gemini via Firebase AI Logic.</string>
     <string name="legal_privacy_h4">Your Data Rights &amp; Account Deletion</string>
     <string name="legal_privacy_b4">You can export a portable JSON backup of all projects at any time. Signed-in Play users can permanently delete their cloud backup and authentication account directly in Settings under Account &amp; Cloud Sync -&gt; Delete Account.</string>
     <string name="url_privacy_policy" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#kerf-craft</string>
@@ -310,7 +310,7 @@
     <string name="legal_terms_h1">1. Workshop Instrument Disclaimer</string>
     <string name="legal_terms_b1">KerfCraft computes 2D sheet layouts, kerf clearances, rip/crosscut sequences, and board-foot estimates for planning convenience. Always verify tape measurements, blade thickness, and safe saw setup before cutting timber or sheet goods.</string>
     <string name="legal_terms_h2">2. Optional Accounts &amp; Plans</string>
-    <string name="legal_terms_b2">Core cut-list optimization, calculators, and TXT/CSV/JSON exports remain free and offline. Pro Workshop tools are managed via Google Play subscriptions when billing is active, and can be cancelled anytime through Google Play.</string>
+    <string name="legal_terms_b2">Core cut-list optimization, calculators, and TXT/CSV/JSON exports remain free and offline. Pro Workshop tools are managed via Google Play subscriptions and can be cancelled anytime through Google Play.</string>
     <string name="legal_terms_h3">3. Open Source License</string>
     <string name="legal_terms_b3">KerfCraft source code is licensed under the Apache License 2.0.</string>
 
@@ -376,7 +376,7 @@
     <string name="sub_cta_billing_live">Continue with %1$s (%2$s)</string>
     <string name="sub_cta_preview">Unlock Pro Workshop (%1$s)</string>
     <string name="sub_note_foss">FOSS build includes full access to all Pro Workshop tools offline.</string>
-    <string name="sub_note_preview">Store checkout is coming soon — try all Pro Workshop tools immediately at no charge.</string>
+    <string name="sub_note_preview">Local debug mode — test Pro Workshop tools without store checkout.</string>
     <string name="sub_return_free">Return to Free Plan</string>
     <string name="sub_restore_purchases">Restore Purchases</string>
     <string name="sub_manage_plan">Manage Plan</string>
@@ -394,7 +394,7 @@
     <string name="sub_feat_advisor">AI Shop Cut &amp; Joinery Advisor</string>
     <string name="sub_val_unlimited">Unlimited</string>
     <string name="sub_val_included">Included</string>
-    <string name="sub_val_preview">Preview</string>
+    <string name="sub_val_summary">Summary</string>
     <string name="sub_val_interactive">Interactive</string>
     <string name="sub_val_dash" translatable="false">—</string>
 
@@ -439,4 +439,13 @@
     <string name="cut_desc_crosscut_length">Crosscut %1$s to length</string>
     <string name="cut_desc_crosscut_bay">Crosscut bay for %1$s</string>
     <string name="cut_desc_rip_width">Rip %1$s to width</string>
+    <string name="cta_start_intro_7d">Start 7 days for %1$s</string>
+    <string name="plan_intro_then_cycle">7 days for %1$s, then %2$s</string>
+    <string name="sub_disclosure_renewal">7-day intro at %1$s, then %2$s. Auto-renews unless canceled in Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Billed at %1$s. Auto-renews unless canceled anytime in Google Play.</string>
+    <string name="sub_pending_notice">Your Google Play purchase is pending confirmation. Pro unlocks automatically once completed.</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop is now active.</string>
+    <string name="msg_purchase_unavailable">Could not complete purchase. Try again.</string>
+    <string name="cycle_short_monthly">/mo</string>
+    <string name="cycle_short_yearly">/yr</string>
 </resources>

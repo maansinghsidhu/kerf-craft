@@ -1,6 +1,6 @@
 # KerfCraft — गोपनीयता नीति
 
-**अंतिम अपडेट:** 2026-12-03 · **पैकेज आईडी:** `io.appfactory.kerfcraft`
+**अंतिम अपडेट:** 2026-12-07 · **पैकेज आईडी:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **भाषाएँ:** [English](../../PRIVACY_POLICY.md) | [Español](PRIVACY_POLICY.es.md) | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | [Italiano](PRIVACY_POLICY.it.md) | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | **हिन्दी** | [Bahasa Indonesia](PRIVACY_POLICY.id.md) | [Türkçe](PRIVACY_POLICY.tr.md) | [العربية](PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft में **कोई विज्ञापन SDK**, **कोई व�
 F-Droid, IzzyOnDroid और GitHub Releases पर वितरित `foss` बिल्ड में **शून्य Google Play Services या Firebase कोड** है और यह **शून्य `INTERNET` अनुमति** घोषित करता है। सभी प्रोजेक्ट और JSON बैकअप केवल आपके डिवाइस पर रहते हैं।
 
 ## 4. वैकल्पिक क्लाउड सिंक व AI सलाहकार (`play` फ्लेवर)
-खाता साइन-इन पूरी तरह वैकल्पिक है। यदि आप Google Play बिल्ड में साइन इन करते हैं, तो बैकअप KerfCraft के पृथक डेटाबेस (`kerf-craft`) में सहेजे जाते हैं। Pro AI सलाहकार चलाने पर सक्रिय कट-प्लान माप Firebase AI Logic के माध्यम से Gemini को भेजे जाते हैं।
+खाता साइन-इन पूरी तरह वैकल्पिक है। यदि आप Google Play बिल्ड में साइन इन करते हैं, तो सत्र और बैकअप TLS एन्क्रिप्शन के साथ सुरक्षित होकर KerfCraft के पृथक डेटाबेस (`kerf-craft`) में सहेजे जाते हैं। Pro AI सलाहकार चलाने पर केवल सक्रिय शीट व भाग के माप (कभी ईमेल या व्यक्तिगत डेटा नहीं) Firebase AI Logic से Gemini को भेजे जाते हैं।
 
 ## 5. स्थानीय डेटा पोर्टेबिलिटी व खाता हटाना
 आपका अपने डेटा पर हर समय पूरा नियंत्रण रहता है:

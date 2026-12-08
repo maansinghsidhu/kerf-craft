@@ -6,14 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,18 +54,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import io.appfactory.kerfcraft.BuildConfig
 import io.appfactory.kerfcraft.R
 import io.appfactory.kerfcraft.ui.WorkshopUiState
 import io.appfactory.kerfcraft.ui.components.WorkshopBlueprintHero
+import io.appfactory.kerfcraft.ui.findActivity
 
 @Composable
 fun AuthScreen(
@@ -83,6 +94,7 @@ fun AuthScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize().testTag("auth_screen"),
+        contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
         topBar = { AuthTopBar(onContinueOffline = onContinueOffline) },
     ) { innerPadding ->
         AuthFormBody(
@@ -96,7 +108,7 @@ fun AuthScreen(
                 showForgotDialog = true
             },
             onContinueOffline = onContinueOffline,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         )
     }
 
@@ -123,14 +135,13 @@ private fun AuthFormBody(
     onContinueOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalContext.current.findActivity()
     var isCreateAccount by rememberSaveable { mutableStateOf(false) }
     var localError by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .navigationBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -141,7 +152,7 @@ private fun AuthFormBody(
             subtitle = stringResource(R.string.auth_hero_subtitle),
             badgeText = stringResource(R.string.auth_hero_badge),
         )
-        if (!state.isFirebaseConfigured) OfflinePreviewNoticeBanner()
+        if (!state.isFirebaseConfigured && BuildConfig.DEBUG) OfflinePreviewNoticeBanner()
         GoogleSignInButton(
             enabled = !state.isAuthBusy,
             onClick = {
@@ -253,7 +264,6 @@ private fun validateAuthInputs(
 @Composable
 private fun AuthTopBar(onContinueOffline: () -> Unit) {
     TopAppBar(
-        modifier = Modifier.statusBarsPadding(),
         title = { Text(stringResource(R.string.auth_topbar_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             IconButton(onClick = onContinueOffline, modifier = Modifier.testTag("auth_back_button")) {
@@ -261,7 +271,7 @@ private fun AuthTopBar(onContinueOffline: () -> Unit) {
             }
         },
         actions = {
-            TextButton(onClick = onContinueOffline) {
+            TextButton(onClick = onContinueOffline, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.auth_not_now), maxLines = 1)
             }
         },
@@ -300,7 +310,7 @@ private fun GoogleSignInButton(enabled: Boolean, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("auth_google_button"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("auth_google_button"),
     ) {
         Icon(Icons.Outlined.AccountCircle, contentDescription = null)
         Spacer(Modifier.width(8.dp))
@@ -362,7 +372,7 @@ private fun AuthModePill(label: String, selected: Boolean, onClick: () -> Unit, 
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
-        modifier = modifier.height(42.dp),
+        modifier = modifier.heightIn(min = 48.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
@@ -484,7 +494,7 @@ private fun AuthSubmitFooter(
     Button(
         onClick = onSubmit,
         enabled = !isBusy,
-        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("auth_submit_button"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("auth_submit_button"),
     ) {
         if (isBusy) {
             CircularProgressIndicator(
@@ -501,20 +511,26 @@ private fun AuthSubmitFooter(
     }
     OutlinedButton(
         onClick = onContinueOffline,
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("auth_continue_offline"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("auth_continue_offline"),
     ) {
         Text(stringResource(R.string.auth_continue_offline), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSend: (String) -> Unit) {
     var resetEmail by rememberSaveable { mutableStateOf(initialEmail) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(decorFitsSystemWindows = false),
+        modifier = Modifier.systemBarsPadding().imePadding().semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.auth_reset_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -526,12 +542,15 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
                     label = { Text(stringResource(R.string.auth_email_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("forgot_password_email_input"),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(resetEmail.trim()) }) { Text(stringResource(R.string.auth_reset_send)) }
+            TextButton(
+                onClick = { onSend(resetEmail.trim()) },
+                modifier = Modifier.testTag("forgot_password_send_button"),
+            ) { Text(stringResource(R.string.auth_reset_send)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }

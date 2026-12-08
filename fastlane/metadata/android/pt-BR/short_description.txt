@@ -1,1 +1,1 @@
-Otimizador de corte de chapas, kerf da serra e pés-tábua offline. Sem anúncios.
+Plano de corte 2D offline, kerf e cálculo de madeira. Sem anúncios.

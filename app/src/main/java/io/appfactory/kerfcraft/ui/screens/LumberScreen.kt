@@ -33,6 +33,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,11 +66,15 @@ import java.util.Locale
 fun LumberScreen(
     state: WorkshopUiState,
     initialSubTab: LumberSubTab,
+    launchEventId: Int = 0,
     onAddLumberItem: (LumberLineItem) -> Unit,
     onDeleteLumberItem: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var activeTab by rememberSaveable { mutableStateOf(initialSubTab) }
+    LaunchedEffect(launchEventId, initialSubTab) {
+        if (launchEventId > 0) activeTab = initialSubTab
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().imePadding().testTag("lumber_screen"),
@@ -151,11 +156,34 @@ private fun BoardFootTotalsBanner(state: WorkshopUiState) {
                 Text(
                     text = String.format(Locale.US, weightFmt, totals.estimatedWeightLbs),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         }
     }
+}
+
+@Composable
+private fun rememberUnitDimensionField(
+    unitSystem: UnitSystem,
+    imperialDefault: String,
+    metricDefault: String,
+): androidx.compose.runtime.MutableState<String> {
+    var lastUnit by rememberSaveable { mutableStateOf(unitSystem) }
+    val state =
+        rememberSaveable {
+            mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) imperialDefault else metricDefault)
+        }
+    LaunchedEffect(unitSystem) {
+        if (lastUnit != unitSystem) {
+            val prevDefault = if (lastUnit == UnitSystem.IMPERIAL) imperialDefault else metricDefault
+            if (state.value == prevDefault) {
+                state.value = if (unitSystem == UnitSystem.IMPERIAL) imperialDefault else metricDefault
+            }
+            lastUnit = unitSystem
+        }
+    }
+    return state
 }
 
 @Composable
@@ -166,12 +194,8 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
     var speciesIndex by rememberSaveable { mutableIntStateOf(0) }
     val species = BoardFootEngine.speciesPresets[speciesIndex.coerceIn(0, BoardFootEngine.speciesPresets.lastIndex)]
     var quarters by rememberSaveable { mutableIntStateOf(4) }
-    var widthText by rememberSaveable(unitSystem) {
-        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "6" else "152")
-    }
-    var lengthText by rememberSaveable(unitSystem) {
-        mutableStateOf(if (unitSystem == UnitSystem.IMPERIAL) "96" else "2440")
-    }
+    var widthText by rememberUnitDimensionField(unitSystem, imperialDefault = "6", metricDefault = "152")
+    var lengthText by rememberUnitDimensionField(unitSystem, imperialDefault = "96", metricDefault = "2440")
     var qtyText by rememberSaveable { mutableStateOf("4") }
     var priceText by rememberSaveable { mutableStateOf(String.format(Locale.US, "%.2f", species.defaultPricePerBf)) }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -179,7 +203,8 @@ private fun BoardFootCalculatorCard(unitSystem: UnitSystem, onAddItem: (LumberLi
     val widthMm = DimensionFormatter.parseToMm(widthText, unitSystem) ?: 0.0
     val lengthMm = DimensionFormatter.parseToMm(lengthText, unitSystem) ?: 0.0
     val parsedQty = qtyText.toIntOrNull()?.takeIf { it in 1..500 }
-    val parsedPrice = priceText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 && it <= 1_000_000.0 }
+    val parsedPrice =
+        priceText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..1_000_000.0 }
     val localizedSpecies = localizedSpeciesName(species.name)
     val previewItem =
         LumberLineItem(
@@ -520,7 +545,11 @@ private fun FractionConverterCard() {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 FilterChip(
                     selected = !parseAsMetric,
                     onClick = { parseAsMetric = false },

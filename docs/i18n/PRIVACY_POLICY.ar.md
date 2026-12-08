@@ -1,6 +1,6 @@
 # KerfCraft — سياسة الخصوصية
 
-**آخر تحديث:** 2026-12-03 · **معرّف الحزمة:** `io.appfactory.kerfcraft`
+**آخر تحديث:** 2026-12-07 · **معرّفات الحزم:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **اللغات:** [English](../../PRIVACY_POLICY.md) | [Español](PRIVACY_POLICY.es.md) | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | [Italiano](PRIVACY_POLICY.it.md) | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | [हिन्दी](PRIVACY_POLICY.hi.md) | [Bahasa Indonesia](PRIVACY_POLICY.id.md) | [Türkçe](PRIVACY_POLICY.tr.md) | **العربية**
 
@@ -14,7 +14,7 @@
 يخلو إصدار `foss` مفتوح المصدر (الموزع على F-Droid وIzzyOnDroid وGitHub Releases) من **أي كود لخدمات Google Play أو Firebase** ولا يطلب **إذن `INTERNET`**. تبقى جميع مشاريعك ونسخ JSON الاحتياطية على جهازك فقط.
 
 ## 4. المزامنة السحابية ومستشار الذكاء الاصطناعي الاختياريان (إصدار `play`)
-تسجيل الدخول اختياري تماماً. إذا اخترت تسجيل الدخول في نسخة Google Play، تبقى بياناتك معزولة في قاعدة بيانات KerfCraft (`kerf-craft`) تحت معرّف المستخدم الخاص بك. عند تشغيل مستشار AI، تُرسل أبعاد مخطط القص النشط إلى Gemini عبر Firebase AI Logic.
+تسجيل الدخول اختياري تماماً. إذا اخترت تسجيل الدخول في نسخة Google Play، تُشفَّر جلستك ونسخك الاحتياطية أثناء النقل (TLS) وتُحفظ معزولة في قاعدة بيانات KerfCraft (`kerf-craft`) تحت معرّف المستخدم الخاص بك. عند تشغيل مستشار AI، تُرسل أبعاد الألواح والقطع النشطة فقط (وليس البريد الإلكتروني أو أي بيانات شخصية) إلى Gemini عبر Firebase AI Logic.
 
 ## 5. نقل البيانات وحذف الحساب
 تحتفظ بالتحكم الكامل في بياناتك في كل وقت:

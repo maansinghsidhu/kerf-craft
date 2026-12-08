@@ -1,19 +1,24 @@
 package io.appfactory.kerfcraft
 
 import androidx.room.Room
+import androidx.room.withTransaction
 import io.appfactory.kerfcraft.data.export.CutListExporter
 import io.appfactory.kerfcraft.data.export.decodeBackupJson
 import io.appfactory.kerfcraft.data.export.encodeBackupJson
+import io.appfactory.kerfcraft.data.export.exportBackupJsonFile
 import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.repository.WorkshopRepository
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
+import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
 import io.appfactory.kerfcraft.domain.model.CutPart
 import io.appfactory.kerfcraft.domain.model.CutProject
 import io.appfactory.kerfcraft.domain.model.LumberLineItem
 import io.appfactory.kerfcraft.domain.model.OffcutItem
 import io.appfactory.kerfcraft.domain.model.WorkshopBackupPayload
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.SerializationException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -25,9 +30,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class BackupPayloadTest {
+    private lateinit var dbExecutor: ExecutorService
     private lateinit var database: KerfCraftDatabase
     private lateinit var repository: WorkshopRepository
     private val exporter = CutListExporter()
@@ -35,21 +44,27 @@ class BackupPayloadTest {
     @Before
     fun setUp() {
         val context = RuntimeEnvironment.getApplication()
+        dbExecutor = Executors.newSingleThreadExecutor()
         database = Room
             .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
             .allowMainThreadQueries()
+            .setQueryExecutor(dbExecutor)
+            .setTransactionExecutor(dbExecutor)
             .build()
         repository = WorkshopRepository(
             projectDao = database.cutProjectDao(),
             inventoryDao = database.workshopInventoryDao(),
             optimizer = GuillotineCutOptimizer(),
             backupDao = database.workshopBackupDao(),
+            runInTransaction = { block -> database.withTransaction { block() } },
         )
     }
 
     @After
     fun tearDown() {
         database.close()
+        dbExecutor.shutdown()
+        dbExecutor.awaitTermination(2, TimeUnit.SECONDS)
     }
 
     @Test
@@ -190,5 +205,101 @@ class BackupPayloadTest {
         assertEquals(0.0, restoredProject.hardwareCost, 1e-6)
         val restoredPart = repository.observeParts(restoredId!!).first().single()
         assertEquals(WorkshopRepository.MAX_ITEM_QUANTITY, restoredPart.quantity)
+    }
+
+    @Test
+    fun restoreBackupPayload_rejectsOversizedTotalInstancesAndCorruptJson() = runBlocking {
+        repository.ensureSeeded()
+        val oversized =
+            WorkshopBackupPayload(
+                schemaVersion = 1,
+                projects = listOf(CutProject(id = 1L, name = "Huge", materialName = "Ply")),
+                parts =
+                listOf(
+                    CutPart(id = 1L, projectId = 1L, label = "A", lengthMm = 300.0, widthMm = 200.0, quantity = 500),
+                    CutPart(id = 2L, projectId = 1L, label = "B", lengthMm = 300.0, widthMm = 200.0, quantity = 500),
+                    CutPart(id = 3L, projectId = 1L, label = "C", lengthMm = 300.0, widthMm = 200.0, quantity = 1),
+                ),
+            )
+        try {
+            repository.restoreBackupPayload(oversized)
+            fail("Expected IllegalArgumentException for exceeding MAX_TOTAL_INSTANCES")
+        } catch (_: IllegalArgumentException) {
+            // Expected
+        }
+        try {
+            exporter.decodeBackupJson("{not valid json")
+            fail("Expected SerializationException for corrupt JSON")
+        } catch (_: SerializationException) {
+            // Expected
+        }
+    }
+
+    @Test
+    fun optimizer_capsInstancesAndSupportsCancellation() {
+        val optimizer = GuillotineCutOptimizer()
+        val project = CutProject(id = 1L, name = "Cap Test", materialName = "Ply")
+        val hugeParts =
+            (1..4).map { idx ->
+                CutPart(
+                    id = idx.toLong(),
+                    projectId = 1L,
+                    label = "P$idx",
+                    lengthMm = 200.0,
+                    widthMm = 200.0,
+                    quantity = 500,
+                )
+            }
+        val result = optimizer.optimize(project, hugeParts)
+        val totalPlacedOrUnplaced = result.sheets.sumOf { it.placedParts.size } + result.unplacedParts.size
+        assertTrue(
+            "Expected <= ${GuillotineCutOptimizer.MAX_TOTAL_INSTANCES}",
+            totalPlacedOrUnplaced <= GuillotineCutOptimizer.MAX_TOTAL_INSTANCES,
+        )
+
+        try {
+            optimizer.optimize(project, hugeParts) { throw CancellationException("cancelled") }
+            fail("Expected CancellationException")
+        } catch (_: CancellationException) {
+            // Expected
+        }
+    }
+
+    @Test
+    fun exporter_writesNonEmptyTxtCsvJsonAndPngFilesAndRejectsEmptyPdf() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val (project, parts) = WorkshopTemplates.starterBookshelfProject(1_700_000_000_000L)
+        val plan = GuillotineCutOptimizer().optimize(project, parts)
+        val unitImperial = io.appfactory.kerfcraft.domain.model.UnitSystem.IMPERIAL
+        val unitMetric = io.appfactory.kerfcraft.domain.model.UnitSystem.METRIC
+        val txt = exporter.exportTextFile(context, project, parts, plan, unitImperial)
+        val csv = exporter.exportCsvFile(context, project, parts, unitMetric)
+        val png = exporter.exportCutMapPng(context, project, plan.sheets.first(), unitImperial)
+        val backup = WorkshopBackupPayload(1, 0L, listOf(project), parts)
+        val jsonFile = exporter.exportBackupJsonFile(context, backup)
+        assertTrue(txt.length() > 0 && csv.length() > 0 && png.length() > 0 && jsonFile.length() > 0)
+
+        val emptyPlan = GuillotineCutOptimizer().optimize(project, emptyList())
+        try {
+            exporter.exportBlueprintPdf(context, project, emptyPlan, unitImperial)
+            fail("Expected IllegalArgumentException for empty sheets")
+        } catch (_: IllegalArgumentException) {
+            // Expected
+        }
+    }
+
+    @Test
+    fun diskDatabaseCreateAndSeedWorks() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        context.deleteDatabase("kerf_craft.db")
+        val diskDb = KerfCraftDatabase.create(context)
+        try {
+            val diskRepo = WorkshopRepository(diskDb.cutProjectDao(), diskDb.workshopInventoryDao())
+            diskRepo.ensureSeeded()
+            assertTrue(diskRepo.observeProjects().first().isNotEmpty())
+        } finally {
+            diskDb.close()
+            context.deleteDatabase("kerf_craft.db")
+        }
     }
 }

@@ -1,0 +1,3 @@
+• 适配 Android 16 (API 36) 与自适应全面屏挖孔安全区。
+• 集成 Google Play Billing v8 以支持 Pro Workshop 方案。
+• 优化排料图对比度、小数输入解析及 13 种语言本地化细节。

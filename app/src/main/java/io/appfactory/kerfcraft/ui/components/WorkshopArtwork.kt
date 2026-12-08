@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,15 +41,15 @@ fun WorkshopBlueprintHero(title: String, subtitle: String, badgeText: String? = 
         color = colors.surfaceContainerLow,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().height(156.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 148.dp)) {
             BlueprintHeroCanvas(
-                gridColor = colors.outlineVariant.copy(alpha = 0.45f),
+                gridColor = colors.outlineVariant.copy(alpha = 0.40f),
                 frameColor = colors.secondary,
                 kerfColor = colors.primary,
                 offcutColor = colors.tertiary,
             )
             Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 148.dp).padding(16.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
@@ -117,32 +117,32 @@ private fun BlueprintHeroCanvas(gridColor: Color, frameColor: Color, kerfColor: 
         }
 
         // Trailing-side blueprint panel & carpenter-vermilion saw kerf cut (mirrored for RTL)
-        val boxW = size.width * 0.34f
-        val boxH = size.height * 0.62f
+        val boxW = size.width * 0.27f
+        val boxH = size.height * 0.44f
         val left = if (isRtl) 14.dp.toPx() else size.width - boxW - 14.dp.toPx()
-        val top = 16.dp.toPx()
+        val top = 12.dp.toPx()
 
-        drawRect(color = frameColor.copy(alpha = 0.08f), topLeft = Offset(left, top), size = Size(boxW, boxH))
+        drawRect(color = frameColor.copy(alpha = 0.06f), topLeft = Offset(left, top), size = Size(boxW, boxH))
         drawRect(
-            color = frameColor.copy(alpha = 0.45f),
+            color = frameColor.copy(alpha = 0.30f),
             topLeft = Offset(left, top),
             size = Size(boxW, boxH),
-            style = Stroke(width = 1.6f),
+            style = Stroke(width = 1.4f),
         )
         // Reusable offcut inset
         drawRect(
-            color = offcutColor.copy(alpha = 0.45f),
-            topLeft = Offset(left + boxW * 0.56f, top + 6.dp.toPx()),
-            size = Size(boxW * 0.38f, boxH - 12.dp.toPx()),
-            style = Stroke(width = 1.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))),
+            color = offcutColor.copy(alpha = 0.32f),
+            topLeft = Offset(left + boxW * 0.56f, top + 5.dp.toPx()),
+            size = Size(boxW * 0.38f, boxH - 10.dp.toPx()),
+            style = Stroke(width = 1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))),
         )
         // Vermilion saw kerf cut line + dovetail tooth accent
         val kerfX = left + boxW * 0.52f
         drawLine(
-            color = kerfColor.copy(alpha = 0.8f),
-            start = Offset(kerfX, top - 6.dp.toPx()),
-            end = Offset(kerfX, top + boxH + 6.dp.toPx()),
-            strokeWidth = 2.4f,
+            color = kerfColor.copy(alpha = 0.55f),
+            start = Offset(kerfX, top - 4.dp.toPx()),
+            end = Offset(kerfX, top + boxH + 4.dp.toPx()),
+            strokeWidth = 2.0f,
         )
         val dovetail = Path().apply {
             moveTo(left + 10.dp.toPx(), top + boxH * 0.35f)

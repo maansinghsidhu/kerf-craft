@@ -1,6 +1,6 @@
 # KerfCraft — Política de Privacidad
 
-**Última actualización:** 2026-12-03 · **ID de paquete:** `io.appfactory.kerfcraft`
+**Última actualización:** 2026-12-07 · **IDs de paquete:** `com.kerfcraft` (Google Play) · `io.appfactory.kerfcraft` (FOSS)
 
 > **Idiomas:** [English](../../PRIVACY_POLICY.md) | **Español** | [Português (Brasil)](PRIVACY_POLICY.pt-BR.md) | [Français](PRIVACY_POLICY.fr.md) | [Deutsch](PRIVACY_POLICY.de.md) | [Italiano](PRIVACY_POLICY.it.md) | [日本語](PRIVACY_POLICY.ja.md) | [한국어](PRIVACY_POLICY.ko.md) | [简体中文](PRIVACY_POLICY.zh-CN.md) | [हिन्दी](PRIVACY_POLICY.hi.md) | [Bahasa Indonesia](PRIVACY_POLICY.id.md) | [Türkçe](PRIVACY_POLICY.tr.md) | [العربية](PRIVACY_POLICY.ar.md)
 
@@ -14,7 +14,7 @@ KerfCraft no incluye **ningún SDK publicitario**, **ninguna analítica de compo
 La compilación `foss` (distribuida en F-Droid, IzzyOnDroid y GitHub Releases) incluye **cero código de Google Play Services o Firebase** y declara **cero permiso `INTERNET`**. Todos tus proyectos y copias JSON permanecen estrictamente en el dispositivo.
 
 ## 4. Sincronización Opcional en la Nube y Asesor IA (Variante `play`)
-Iniciar sesión es estrictamente opcional. Si eliges entrar con Google o correo en Google Play, tu sesión se aísla en el inquilino dedicado de KerfCraft (`kerf-craft-2xssd`) y tus copias se guardan en Firestore (`kerf-craft`) bajo tu ID. Si usas el Asesor IA Pro, las dimensiones activas se envían a Gemini vía Firebase AI Logic.
+Iniciar sesión es estrictamente opcional. Si eliges entrar con Google o correo en Google Play, tu sesión y copias viajan cifradas (TLS) al inquilino dedicado (`kerf-craft-2xssd`) y Firestore (`kerf-craft`) bajo tu ID. Al pulsar Asesor IA Pro, solo se envían las medidas activas de tableros y piezas (nunca tu correo ni datos personales) a Gemini vía Firebase AI Logic.
 
 ## 5. Portabilidad de Datos y Eliminación de Cuenta
 Tienes control total en todo momento:

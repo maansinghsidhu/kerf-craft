@@ -1,5 +1,6 @@
 package io.appfactory.kerfcraft
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
@@ -13,8 +14,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
@@ -25,10 +28,12 @@ import io.appfactory.kerfcraft.data.local.KerfCraftDatabase
 import io.appfactory.kerfcraft.data.preferences.WorkshopPreferencesRepository
 import io.appfactory.kerfcraft.data.repository.WorkshopRepository
 import io.appfactory.kerfcraft.domain.engine.GuillotineCutOptimizer
+import io.appfactory.kerfcraft.domain.engine.WorkshopTemplates
 import io.appfactory.kerfcraft.platform.LocalPreviewEntitlementRepository
 import io.appfactory.kerfcraft.platform.PlatformAccountAuthRepository
 import io.appfactory.kerfcraft.platform.PlatformAiAdvisorRepository
 import io.appfactory.kerfcraft.ui.AppRoot
+import io.appfactory.kerfcraft.ui.WorkshopAction
 import io.appfactory.kerfcraft.ui.WorkshopViewModel
 import io.appfactory.kerfcraft.ui.WorkshopViewModelDeps
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +43,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +52,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class AppRootUiTest {
@@ -56,16 +65,21 @@ class AppRootUiTest {
     val composeRule = createComposeRule()
 
     private lateinit var database: KerfCraftDatabase
+    private lateinit var dbExecutor: ExecutorService
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var viewModelStore: ViewModelStore
+    private lateinit var deps: WorkshopViewModelDeps
     private lateinit var viewModel: WorkshopViewModel
 
     @Before
     fun setUp() {
         val context = RuntimeEnvironment.getApplication()
+        dbExecutor = Executors.newSingleThreadExecutor()
         database =
             Room
                 .inMemoryDatabaseBuilder(context, KerfCraftDatabase::class.java)
+                .setQueryExecutor(dbExecutor)
+                .setTransactionExecutor(dbExecutor)
                 .allowMainThreadQueries()
                 .build()
         dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -80,7 +94,7 @@ class AppRootUiTest {
                 produceFile = { File(tempFolder.newFolder(), "entitlements.preferences_pb") },
             )
         val optimizer = GuillotineCutOptimizer()
-        val deps =
+        deps =
             WorkshopViewModelDeps(
                 repository =
                 WorkshopRepository(
@@ -108,6 +122,8 @@ class AppRootUiTest {
     fun tearDown() {
         viewModelStore.clear()
         runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
+        dbExecutor.shutdownNow()
+        dbExecutor.awaitTermination(2, TimeUnit.SECONDS)
         database.close()
     }
 
@@ -203,7 +219,8 @@ class AppRootUiTest {
             composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
         }
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.waitForIdle()
             viewModel.uiState.value.parts.size == initialCount + 1 &&
                 viewModel.uiState.value.parts.any { it.label == "Test Cleat" }
         }
@@ -212,11 +229,12 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("edit_part_${addedPart.id}").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("part_label_input").assertIsDisplayed().performTextReplacement("Updated Cleat")
         composeRule.onNodeWithTag("part_save_button").assertIsDisplayed().performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithTag("part_save_button").fetchSemanticsNodes().isEmpty()
         }
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.waitForIdle()
             viewModel.uiState.value.parts.any { it.id == addedPart.id && it.label == "Updated Cleat" }
         }
         composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("delete_part_${addedPart.id}"))
@@ -228,5 +246,49 @@ class AppRootUiTest {
                 viewModel.uiState.value.parts.size == initialCount &&
                 viewModel.uiState.value.parts.none { it.id == addedPart.id }
         }
+    }
+
+    @Test
+    fun savedStateRestoresOverridesAndRapidMutationsDoNotOverwrite() {
+        val restored =
+            WorkshopViewModel(
+                deps = deps,
+                savedStateHandle =
+                SavedStateHandle(
+                    mapOf(
+                        "selected_sheet_index" to 1,
+                        "editing_part_id" to 7L,
+                        "auth_success_tick" to 4,
+                    ),
+                ),
+            )
+        assertEquals(1, restored.uiState.value.selectedSheetIndex)
+        assertEquals(7L, restored.uiState.value.editingPartId)
+        assertEquals(4, restored.uiState.value.authSuccessTick)
+
+        launchAndAwaitSeed()
+        val preset = WorkshopTemplates.standardSheets.last()
+        viewModel.onAction(WorkshopAction.SetKerfMm(4.0))
+        viewModel.onAction(WorkshopAction.ApplyStockPreset(preset))
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.waitForIdle()
+            val proj = viewModel.uiState.value.activeProject
+            proj != null && proj.kerfMm == 4.0 && proj.materialName == preset.name
+        }
+
+        composeRule.onNodeWithTag("cutmap_screen").performScrollToNode(hasTestTag("canvas_zoom_in"))
+        composeRule.onNodeWithTag("canvas_zoom_in").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("canvas_zoom_reset").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("nav_lumber").performClick()
+        composeRule.waitForIdle()
+        composeRule
+            .onNodeWithTag("lumber_subtab_fractions")
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("lumber_screen").performScrollToKey("fraction_converter")
+        composeRule.onNodeWithTag("fraction_converter_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("lumber_screen").performScrollToNode(hasTestTag("fraction_quick_3_8"))
+        composeRule.onNodeWithTag("fraction_quick_3_8").assertIsDisplayed().performClick()
     }
 }

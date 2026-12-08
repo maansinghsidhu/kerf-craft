@@ -1,0 +1,3 @@
+• Cible Android 16 (API 36) avec affichage bord-à-bord adaptatif.
+• Intégration Google Play Billing v8 pour les offres Pro Workshop.
+• Meilleur contraste du plan de coupe, saisie décimale et finitions en 13 langues.

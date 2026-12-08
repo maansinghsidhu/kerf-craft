@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">لا يحتوي KerfCraft على أي شبكات إعلانية أو قياسات عن بُعد أو تتبع. تخلو نسخة FOSS من خدمات Google Play أو Firebase ومن إذن الإنترنت.</string>
     <string name="legal_privacy_b2_play">لا يحتوي KerfCraft على أي شبكات إعلانية أو قياسات عن بُعد أو تتبع. الميزات السحابية الاختيارية مفصولة تماماً عن الوظائف المحلية.</string>
     <string name="legal_privacy_h3">مزامنة سحابية اختيارية وAI (نسخة Play)</string>
-    <string name="legal_privacy_b3">عند تسجيل الدخول في نسخة Google Play، تُحفظ نسخك الاحتياطية في قاعدة بيانات KerfCraft المعزولة. عند تشغيل مستشار AI، تُرسل أبعاد مخطط القص النشط إلى Gemini عبر Firebase AI Logic.</string>
+    <string name="legal_privacy_b3">عند تسجيل الدخول في إصدار Google Play، تُشفَّر جلستك ونسخك الاحتياطية أثناء النقل (TLS) وتُحفظ في قاعدة بيانات KerfCraft المعزولة. وعند تشغيل مستشار الذكاء الاصطناعي Pro، تُرسل أبعاد الألواح والقطع النشطة فقط (وليس البريد الإلكتروني أو أي بيانات شخصية) إلى Gemini عبر Firebase AI Logic.</string>
     <string name="legal_privacy_h4">حقوقك في البيانات وحذف الحساب</string>
     <string name="legal_privacy_b4">يمكنك تصدير نسخة JSON في أي وقت. يمكن لمستخدمي Play حذف حسابهم نهائياً من الإعدادات -&gt; الحساب والمزامنة السحابية -&gt; حذف الحساب.</string>
 
     <string name="legal_terms_h1">1. إخلاء مسؤولية أداة الورشة</string>
     <string name="legal_terms_b1">يحسب KerfCraft المخططات ثنائية الأبعاد والخلوص وتسلسل القص وتقديرات القدم اللوحي للتخطيط. تحقق دائماً من القياسات الفعلية وسُمك الشفرة وإعدادات السلامة قبل القص.</string>
     <string name="legal_terms_h2">2. الحسابات والخطط الاختيارية</string>
-    <string name="legal_terms_b2">يبقى التحسين الأساسي والحاسبات وتصدير TXT/CSV/JSON مجانياً وبدون إنترنت. تُدار اشتراكات Pro عبر Google Play ويمكن إلغاؤها في أي وقت.</string>
+    <string name="legal_terms_b2">تبقى أدوات التحسين الأساسية والحاسبات وتصدير TXT/CSV/JSON مجانية وبدون إنترنت. وتُدار اشتراكات Pro Workshop عبر Google Play مع إمكانية الإلغاء في أي وقت.</string>
     <string name="legal_terms_h3">3. ترخيص المصدر المفتوح</string>
     <string name="legal_terms_b3">الكود المصدري لتطبيق KerfCraft مرخص بموجب Apache License 2.0.</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">المتابعة مع %1$s (%2$s)</string>
     <string name="sub_cta_preview">فتح Pro Workshop (%1$s)</string>
     <string name="sub_note_foss">يتضمن إصدار FOSS وصولاً كاملاً بدون إنترنت إلى جميع أدوات Pro Workshop.</string>
-    <string name="sub_note_preview">الدفع عبر المتجر قريباً — جرّب جميع أدوات Pro Workshop مجاناً الآن.</string>
+    <string name="sub_note_preview">وضع التصحيح المحلي — اختبر أدوات Pro Workshop دون الدفع عبر المتجر.</string>
     <string name="sub_return_free">العودة إلى الخطة المجانية</string>
     <string name="sub_restore_purchases">استعادة المشتريات</string>
     <string name="sub_manage_plan">إدارة الخطة</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">مستشار AI للقص والنجارة</string>
     <string name="sub_val_unlimited">غير محدود</string>
     <string name="sub_val_included">مشمول</string>
-    <string name="sub_val_preview">معاينة</string>
+    <string name="sub_val_summary">ملخص</string>
     <string name="sub_val_interactive">تفاعلي</string>
 
     <string name="msg_saved_offcut">تم حفظ الفضلة \"%1$s\"</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">قطع عرضي لـ %1$s حسب الطول</string>
     <string name="cut_desc_crosscut_bay">قطع عرضي للقسم من أجل %1$s</string>
     <string name="cut_desc_rip_width">شق %1$s حسب العرض</string>
+    <string name="cta_start_intro_7d">ابدأ 7 أيام مقابل %1$s</string>
+    <string name="plan_intro_then_cycle">7 أيام مقابل %1$s، ثم %2$s</string>
+    <string name="sub_disclosure_renewal">عرض تمهيدي لمدة 7 أيام بسعر %1$s، ثم %2$s. يتجدد تلقائياً ما لم يُلغَ من Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">يُحتسب بسعر %1$s. يتجدد تلقائياً ما لم يُلغَ في أي وقت من Google Play.</string>
+    <string name="sub_pending_notice">عملية الشراء عبر Google Play بانتظار التأكيد. سيُفتح Pro تلقائياً فور الاكتمال.</string>
+    <string name="sub_pro_unlocked">أصبح KerfCraft Pro Workshop مفعلاً الآن.</string>
+    <string name="msg_purchase_unavailable">تعذر إتمام الشراء. حاول مرة أخرى.</string>
+    <string name="cycle_short_monthly">/شهر</string>
+    <string name="cycle_short_yearly">/سنة</string>
 </resources>

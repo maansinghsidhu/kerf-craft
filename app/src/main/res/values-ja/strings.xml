@@ -287,14 +287,14 @@
     <string name="legal_privacy_b2_foss">KerfCraft は広告SDK、テレメトリ、追跡を一切含みません。FOSS版には Google Play Services や Firebase、通信権限が含まれません。</string>
     <string name="legal_privacy_b2_play">KerfCraft は広告SDK、テレメトリ、追跡を一切含みません。クラウド機能はオフライン機能と完全に分離されています。</string>
     <string name="legal_privacy_h3">任意のクラウド同期＆AI（Play版）</string>
-    <string name="legal_privacy_b3">Google Play版でログインすると、バックアップは専用の KerfCraft データベースに保存されます。Pro AI助言を実行すると、寸法データが Firebase AI Logic 経由で Gemini に送信されます。</string>
+    <string name="legal_privacy_b3">Google Play 版でサインインすると、セッションとバックアップは TLS で暗号化通信され KerfCraft 専用データベースに保存されます。Pro AI アドバイザー実行時は現在の板材・部材寸法のみ（メールや個人情報は非送信）が Firebase AI Logic 経由で Gemini に送信されます。</string>
     <string name="legal_privacy_h4">データの権利と削除</string>
     <string name="legal_privacy_b4">いつでもJSONバックアップを出力できます。Play版では 設定 -&gt; アカウント＆クラウド同期 -&gt; アカウント削除 から完全削除できます。</string>
 
     <string name="legal_terms_h1">1. 木工ツールに関する免責</string>
     <string name="legal_terms_b1">KerfCraft は計画の利便性のために2D配置・カーフ・切断手順・材積を算出します。切断前に必ず実寸、刃厚、安全設備を確認してください。</string>
     <string name="legal_terms_h2">2. 任意アカウントとプラン</string>
-    <string name="legal_terms_b2">基本の木取り最適化、計算機、TXT/CSV/JSON出力は無料でオフラインのまま利用できます。Proプランは Google Play で管理されいつでも解約可能です。</string>
+    <string name="legal_terms_b2">基本の木取り最適化、計算機、TXT/CSV/JSON 出力は無料でオフライン利用できます。Pro Workshop は Google Play 定期購入で管理され、いつでも解約できます。</string>
     <string name="legal_terms_h3">3. オープンソースライセンス</string>
     <string name="legal_terms_b3">KerfCraft のソースコードは Apache License 2.0 の下でライセンスされています。</string>
 
@@ -358,7 +358,7 @@
     <string name="sub_cta_billing_live">%1$s で続行 (%2$s)</string>
     <string name="sub_cta_preview">Pro Workshop を解除 (%1$s)</string>
     <string name="sub_note_foss">FOSS版ではすべての Pro ツールをオフラインで完全利用できます。</string>
-    <string name="sub_note_preview">ストア決済は近日公開 — 今すぐすべての Pro ツールを無料でお試しください。</string>
+    <string name="sub_note_preview">ローカルデバッグモード — ストア決済なしで Pro Workshop をテストします。</string>
     <string name="sub_return_free">無料プランに戻す</string>
     <string name="sub_restore_purchases">購入を復元</string>
     <string name="sub_manage_plan">プランを管理</string>
@@ -376,7 +376,7 @@
     <string name="sub_feat_advisor">AI 工房カット＆仕口アドバイザー</string>
     <string name="sub_val_unlimited">無制限</string>
     <string name="sub_val_included">対応</string>
-    <string name="sub_val_preview">プレビュー</string>
+    <string name="sub_val_summary">概要</string>
     <string name="sub_val_interactive">対話型</string>
 
     <string name="msg_saved_offcut">端材「%1$s」を保存しました</string>
@@ -419,4 +419,13 @@
     <string name="cut_desc_crosscut_length">%1$s を長さに横挽き</string>
     <string name="cut_desc_crosscut_bay">%1$s の横挽きセクション</string>
     <string name="cut_desc_rip_width">%1$s を幅に縦挽き</string>
+    <string name="cta_start_intro_7d">7日間 %1$s で開始</string>
+    <string name="plan_intro_then_cycle">7日間 %1$s、その後 %2$s</string>
+    <string name="sub_disclosure_renewal">最初の7日間は %1$s、その後 %2$s。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_disclosure_renewal_standard">料金は %1$s です。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_pending_notice">Google Play の購入を確認中です。完了すると Pro が自動的に有効になります。</string>
+    <string name="sub_pro_unlocked">KerfCraft Pro Workshop が有効になりました。</string>
+    <string name="msg_purchase_unavailable">購入を完了できませんでした。もう一度お試しください。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

@@ -2,35 +2,28 @@ KerfCraft, marangozlar, mobilya ustaları ve kendin-yap tutkunları için tasarl
 
 %100 çevrimdışı, gizlilik odaklı ve tamamen reklamsız.
 
----
+Ücretsiz Özellikler (%100 Çevrimdışı ve Reklamsız)
+• Sınırsız 2D Kesim Projesi: Özelleştirilebilir levha ölçüleriyle kontraplak ve panel kesim planları oluşturun.
+• Testere Payı (Kerf) Hassasiyeti: Ayarlanabilir bıçak kalınlığı, fiziksel kesimlerinizin dijital planla milimetresine kadar uyuşmasını sağlar.
+• Etkileşimli 2D Kesim Haritası: Yakınlaştırın, kaydırın; parça etiketlerini, ölçüleri, verimlilik % ve fire oranını inceleyin.
+• Çift Birim Desteği: Emperyal kesirli inç (örn. 24 3/8") ve metrik milimetre arasında anında geçiş yapın.
+• Board-Foot ve Maliyet Hesaplayıcı: Kereste hacmini ve proje malzeme maliyetini anında hesaplayın.
+• Hazır Levha Kütüphanesi: Standart 4x8 ft, 5x5 huş ve metrik levha şablonları dahildir.
+• TXT ve CSV Dışa Aktarma: Hesap açmadan kesim listelerini çevrimdışı paylaşın.
+• Yerel JSON Yedekleme: Tüm proje veritabanınızı cihazınızda yerel olarak yedekleyin ve geri yükleyin.
 
-### 🪵 Ücretsiz Özellikler (%100 Çevrimdışı ve Reklamsız)
-- **Sınırsız 2D Kesim Projesi**: Özelleştirilebilir levha ölçüleriyle kontraplak ve panel kesim planları oluşturun.
-- **Testere Payı (Kerf) Hassasiyeti**: Ayarlanabilir bıçak kalınlığı, fiziksel kesimlerinizin dijital planla milimetresine kadar uyuşmasını sağlar.
-- **Etkileşimli 2D Kesim Haritası**: Yakınlaştırın, kaydırın; parça etiketlerini, ölçüleri, verimlilik % ve fire oranını inceleyin.
-- **Çift Birim Desteği**: Emperyal kesirli inç (örn. 24 3/8") ve metrik milimetre arasında anında geçiş yapın.
-- **Board-Foot ve Maliyet Hesaplayıcı**: Kereste hacmini ve proje malzeme maliyetini anında hesaplayın.
-- **Hazır Levha Kütüphanesi**: Standart 4x8 ft, 5x5 huş ve metrik levha şablonları dahildir.
-- **TXT ve CSV Dışa Aktarma**: Hesap açmadan kesim listelerini çevrimdışı paylaşın.
-- **Yerel JSON Yedekleme**: Tüm proje veritabanınızı cihazınızda yerel olarak yedekleyin ve geri yükleyin.
+Pro Workshop Araçları
+• Çoklu Levha ve Yeniden Kullanılabilir Artık Parça Envanteri: Yeni levha açmadan önce atölyedeki artık parçaları otomatik değerlendirir.
+• Adım Adım Kesim Sırası: Yatar daire ve dalma testere için etkileşimli boyuna/enine kesim kontrol listesi.
+• Kenar Bandı Metraj Hesabı: PVC, ahşap kaplama veya melamin kenar bandı ihtiyacını proje bazında takip edin.
+• Ölçekli PDF Plan ve Yüksek Çözünürlüklü PNG Dışa Aktarma: Atölye veya müşteri onayı için profesyonel çizimler oluşturun.
+• Yapay Zeka Atölye Danışmanı: Fireyi azaltmak ve kesimleri iyileştirmek için Gemini destekli bağlamsal öneriler.
 
----
+⚡ Yerel Android Özellikleri
+• Glance Ana Ekran Widget'ı: Aktif levha sayısı ve fire oranını ana ekrandan izleyin.
+• Uygulama Kısayolları: Yeni Kesim Projesi, Board-Foot ve Kesir Dönüştürücü için hızlı başlatma.
+• Material 3 Edge-to-Edge Arayüz: Huş kremi açık ve Shou-Sugi-Ban koyu temalar, JetBrains Mono teknik yazı tipi.
 
-### 🪚 Pro Workshop Araçları
-- **Çoklu Levha ve Yeniden Kullanılabilir Artık Parça Envanteri**: Yeni levha açmadan önce atölyedeki artık parçaları otomatik değerlendirir.
-- **Adım Adım Kesim Sırası**: Yatar daire ve dalma testere için etkileşimli boyuna/enine kesim kontrol listesi.
-- **Kenar Bandı Metraj Hesabı**: PVC, ahşap kaplama veya melamin kenar bandı ihtiyacını proje bazında takip edin.
-- **Ölçekli PDF Plan ve Yüksek Çözünürlüklü PNG Dışa Aktarma**: Atölye veya müşteri onayı için profesyonel çizimler oluşturun.
-- **Yapay Zeka Atölye Danışmanı**: Fireyi azaltmak için bağlamsal kesim ve birleştirme önerileri (Play sürümünde Gemini, FOSS sürümünde çevrimdışı kural motoru).
-
----
-
-### ⚡ Yerel Android Özellikleri
-- **Glance Ana Ekran Widget'ı**: Aktif levha sayısı ve fire oranını ana ekrandan izleyin.
-- **Uygulama Kısayolları**: Yeni Kesim Projesi, Board-Foot ve Kesir Dönüştürücü için hızlı başlatma.
-- **Material 3 Edge-to-Edge Arayüz**: Huş kremi açık ve Shou-Sugi-Ban koyu temalar, JetBrains Mono teknik yazı tipi.
-
----
-
-### 🔒 Gizlilik ve Açık Kaynak Garantisi
-KerfCraft'ın FOSS sürümü internet izni gerektirmez, sıfır takipçi içerir ve tamamen cihaz üzerinde çalışır. Google Play'deki isteğe bağlı bulut yedekleme tamamen gönüllüdür ve uygulama içi hesap silme içerir.
+GİZLİLİK VE ÇEVRİMDIŞI ÖNCELİK
+• %100 Çevrimdışı: Kesim listeleri ve stoklar cihazınızdaki Room SQLite içinde saklanır; sıfır reklam ve sıfır izleyici içerir.
+• İsteğe Bağlı Bulut: Dilerseniz Google veya e-posta ile TLS şifreli yedekleme açabilir, JSON dışa aktarabilir ve uygulama içinden hesabınızı silebilirsiniz.

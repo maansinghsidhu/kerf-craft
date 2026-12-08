@@ -1,36 +1,29 @@
-KerfCraft is the ultimate precision woodworking and sheet-goods optimization instrument designed for woodworkers, cabinet makers, and DIYers. Whether you are breaking down 4x8 sheets of Baltic birch plywood, MDF, or melamine, KerfCraft calculates the most efficient 2D cut layouts instantly while accounting for saw blade kerf width, grain direction lock, and edge trimming margins. 
+KerfCraft is the ultimate precision woodworking and sheet-goods optimization instrument designed for woodworkers, cabinet makers, and DIYers. Whether you are breaking down 4x8 sheets of Baltic birch plywood, MDF, or melamine, KerfCraft calculates the most efficient 2D cut layouts instantly while accounting for saw blade kerf width, grain direction lock, and edge trimming margins.
 
 100% offline, privacy-first, and completely ad-free.
 
----
+CORE WORKSHOP FEATURES (FREE & OFFLINE)
+• Unlimited 2D Cut Projects: Plan plywood, hardwood panel, and sheet-goods layouts with customizable stock dimensions.
+• Saw Blade Kerf Precision: Configurable blade thickness ensures your physical cuts match your digital plan down to the millimeter or fractional inch.
+• Interactive 2D Sheet Cut-Map: Pan, zoom, and inspect cut layouts with part labels, dimension callouts, material yield %, and waste calculations.
+• Dual Unit Modes: Seamlessly switch between Imperial fractional inches (e.g. 24 3/8") and Metric millimeters.
+• Board-Foot & Sheet Cost Calculator: Estimate total lumber volume and project material costs instantly.
+• Preset Sheet Library: Bundled with standard 4x8 ft, 5x5 Baltic Birch, and metric panel sizes.
+• Plain-Text & CSV Export: Export cut lists and part tallies offline without account sign-up.
+• Local JSON Backup: Export and restore your complete project database locally on-device.
 
-### 🪵 Free Tier Features (100% Offline & Zero Ads)
-- **Unlimited 2D Cut Projects**: Plan plywood, hardwood panel, and sheet-goods layouts with customizable stock dimensions.
-- **Saw Blade Kerf Precision**: Configurable blade thickness ensures your physical cuts match your digital plan down to the millimeter or fractional inch.
-- **Interactive 2D Sheet Cut-Map**: Pan, zoom, and inspect cut layouts with part labels, dimension callouts, material yield %, and waste calculations.
-- **Dual Unit Modes**: Seamlessly switch between Imperial fractional inches (e.g. 24 3/8") and Metric millimeters.
-- **Board-Foot & Sheet Cost Calculator**: Estimate total lumber volume and project material costs instantly.
-- **Preset Sheet Library**: Bundled with standard 4x8 ft, 5x5 Baltic Birch, and metric panel sizes.
-- **Plain-Text & CSV Export**: Export cut lists and part tallies offline without account sign-up.
-- **Local JSON Backup**: Export and restore your complete project database locally on-device.
+KERFCRAFT PRO WORKSHOP (OPTIONAL UPGRADE)
+• Multi-Sheet & Reusable Offcut Inventory: Automatically packs parts onto leftover shop scraps before opening new sheets.
+• Step-by-Step Cut Sequence: Interactive table-saw and track-saw rip/crosscut checklist to guide your workshop workflow.
+• Edge-Banding Linear Footage: Track PVC, wood veneer, and melamine edge tape requirements per project.
+• Shop Blueprint PDF & High-Res PNG Export: Generate professional multi-page scaled blueprints for your workshop wall or client sign-off.
+• AI Shop Cut & Joinery Advisor: Contextual woodshop advice powered by Gemini to reduce waste and refine joinery.
 
----
+NATIVE ANDROID FEATURES
+• Glance Home Screen Widget: Monitor active sheet cut-lists and waste percentages right from your home screen.
+• App Shortcuts: Instant launcher shortcuts for New Cut Project, Board-Foot Calculator, and Fraction Converter.
+• Edge-to-Edge Material 3 UI: Warm Baltic birch cream and charred Shou-Sugi-Ban dark themes with JetBrains Mono technical typography.
 
-### 🪚 Pro Workshop Tools
-- **Multi-Sheet & Reusable Offcut Inventory**: Automatically packs parts onto leftover shop scraps before opening new sheets.
-- **Step-by-Step Cut Sequence**: Interactive table-saw and track-saw rip/crosscut checklist to guide your workshop workflow.
-- **Edge-Banding Linear Footage**: Track PVC, wood veneer, and melamine edge tape requirements per project.
-- **Shop Blueprint PDF & High-Res PNG Export**: Generate professional multi-page scaled blueprints for your workshop wall or client sign-off.
-- **AI Shop Cut & Joinery Advisor**: Contextual woodshop intelligence (Gemini via Firebase AI Logic in Play build, offline heuristic rule engine in FOSS build) to optimize waste and joinery.
-
----
-
-### ⚡ Native Android Superpowers
-- **Glance Home Screen Widget**: Monitor active sheet cut-lists and waste percentages right from your home screen.
-- **App Shortcuts**: Instant launcher shortcuts for New Cut Project, Board-Foot Calculator, and Fraction Converter.
-- **Edge-to-Edge Material 3 UI**: Warm Baltic birch cream and charred Shou-Sugi-Ban dark themes with JetBrains Mono technical typography.
-
----
-
-### 🔒 Privacy & Open Source Guarantee
-KerfCraft requires zero internet access in its FOSS build, contains zero telemetry or trackers, and operates entirely on-device. Your project data is stored locally in standard SQLite via Room database. Optional cloud backup via Google Sign-In or Email+Password is available exclusively in the Play build inside an isolated Firebase tenant and named Firestore database (`kerf-craft`), featuring complete in-app account deletion.
+PRIVACY & OFFLINE-FIRST GUARANTEE
+• Works 100% Offline: Your cut lists, presets, offcuts, and lumber tallies stay on-device in Room SQLite with zero ads and zero analytics trackers.
+• Optional Cloud Sync: Sign in optionally with Google or Email for TLS-encrypted backup sync, with full one-tap JSON export and complete in-app account deletion.

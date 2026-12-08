@@ -7,13 +7,13 @@
 
 | Screen 1 | Screen 2 | Screen 3 | Screen 4 |
 | :---: | :---: | :---: | :---: |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="210" alt="kerf-craft screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="210" alt="kerf-craft screenshot 2" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="210" alt="kerf-craft screenshot 3" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="210" alt="kerf-craft screenshot 4" /> |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="210" alt="kerf-craft screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="210" alt="kerf-craft screenshot 2" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="210" alt="kerf-craft screenshot 3" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="210" alt="kerf-craft screenshot 4" /> |
 <!-- SCREENSHOTS:END -->
 
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
 [![Website](https://img.shields.io/badge/Website-Northfield%20Software-D94826?logo=google-chrome&logoColor=white)](https://maansinghsidhu.github.io/northfield-software-ltd/apps/kerf-craft.html)
-[![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-blue?logo=google-play)](https://play.google.com/store/apps/details?id=io.appfactory.kerfcraft)
+[![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-blue?logo=google-play)](https://play.google.com/store/apps/details?id=com.kerfcraft)
 [![F-Droid](https://img.shields.io/badge/F-Droid-Ready-success?logo=f-droid)](https://f-droid.org)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-Available-orange?logo=android)](https://apt.izzysoft.de/packages/io.appfactory.kerfcraft)
 [![GitHub Releases](https://img.shields.io/github/v/release/maansinghsidhu/kerf-craft?include_prereleases&logo=github)](https://github.com/maansinghsidhu/kerf-craft/releases)

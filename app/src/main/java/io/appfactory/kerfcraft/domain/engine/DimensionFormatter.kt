@@ -24,6 +24,7 @@ object DimensionFormatter {
         val cleaned =
             raw
                 .trim()
+                .replace(',', '.')
                 .replace("\"", "")
                 .replace("''", "")
                 .trim()

@@ -16,7 +16,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import java.io.ByteArrayOutputStream
 
 private const val MAX_IMPORT_BYTES = 2 * 1024 * 1024
@@ -33,6 +36,7 @@ internal class WorkshopAccountExportHandler(
     private val stateProvider: () -> WorkshopUiState,
     private val refreshWidget: suspend () -> Unit,
 ) {
+    private val exportMutex = Mutex()
     fun handleAuthAction(action: WorkshopAction) {
         when (action) {
             is WorkshopAction.SignIn -> runAuthRequest { deps.accountAuthRepository.signIn(action.activity) }
@@ -56,33 +60,40 @@ internal class WorkshopAccountExportHandler(
     fun handleExportAction(action: WorkshopAction) {
         val state = stateProvider()
         scope.launch {
-            runSuspendCatching {
-                when (action) {
-                    is WorkshopAction.ExportBackupJson -> {
-                        val msg = exportBackupJson(deps, action.context.applicationContext)
-                        updateOverrides { it.copy(statusMessage = msg) }
+            exportMutex.withLock {
+                runSuspendCatching {
+                    when (action) {
+                        is WorkshopAction.ExportBackupJson -> {
+                            val msg = exportBackupJson(deps, action.context.applicationContext)
+                            updateOverrides { it.copy(statusMessage = msg) }
+                        }
+                        is WorkshopAction.ImportBackupUri -> {
+                            val msg = importBackupFromUri(deps, updateOverrides, refreshWidget, action.uri)
+                            updateOverrides { it.copy(statusMessage = msg) }
+                        }
+                        is WorkshopAction.ClearExportCache -> {
+                            val msg = clearExportCacheFiles(deps, action.context.applicationContext)
+                            updateOverrides { it.copy(statusMessage = msg) }
+                        }
+                        else -> {
+                            val exported = exportProjectArtifact(deps, action, state)
+                            if (exported != null) updateOverrides { it.copy(statusMessage = exported) }
+                        }
                     }
-                    is WorkshopAction.ImportBackupUri -> {
-                        val msg = importBackupFromUri(deps, updateOverrides, refreshWidget, action.uri)
-                        updateOverrides { it.copy(statusMessage = msg) }
-                    }
-                    is WorkshopAction.ClearExportCache -> {
-                        val msg = clearExportCacheFiles(deps, action.context.applicationContext)
-                        updateOverrides { it.copy(statusMessage = msg) }
-                    }
-                    else -> {
-                        val exported = exportProjectArtifact(deps, action, state)
-                        if (exported != null) updateOverrides { it.copy(statusMessage = exported) }
-                    }
+                }.onFailure { err ->
+                    val fallback =
+                        resolveExportText(
+                            deps,
+                            R.string.msg_file_action_failed,
+                            "Could not complete file action. Check file format and storage.",
+                        )
+                    val safeMsg =
+                        when (err) {
+                            is SerializationException -> fallback
+                            else -> err.message?.take(180) ?: fallback
+                        }
+                    updateOverrides { it.copy(statusMessage = safeMsg) }
                 }
-            }.onFailure { err ->
-                val fallback =
-                    resolveExportText(
-                        deps,
-                        R.string.msg_file_action_failed,
-                        "Could not complete file action. Check file format and storage.",
-                    )
-                updateOverrides { it.copy(statusMessage = err.message ?: fallback) }
             }
         }
     }
@@ -175,7 +186,7 @@ internal class WorkshopAccountExportHandler(
             updateOverrides { it.copy(isAuthBusy = true) }
             runSuspendCatching {
                 val payload = deps.repository.exportBackupPayload()
-                val json = deps.exporter.encodeBackupJson(payload)
+                val json = withContext(Dispatchers.Default) { deps.exporter.encodeBackupJson(payload) }
                 val prefs = stateProvider().preferences
                 val prefsMap = mapOf(
                     "unitSystem" to prefs.unitSystem.name,
@@ -315,7 +326,7 @@ private suspend fun exportBackupJson(deps: WorkshopViewModelDeps, context: Conte
     val payload = deps.repository.exportBackupPayload()
     val file = deps.exporter.exportBackupJsonFile(ioContext, payload)
     val shareTitle = AppLocaleManager.wrapContext(ioContext).getString(R.string.msg_backup_share_title)
-    deps.exporter.shareFile(ioContext, file, "application/json", shareTitle)
+    deps.exporter.shareFile(ioContext, file, "application/json", shareTitle).getOrThrow()
     return resolveExportText(
         deps,
         R.string.msg_exported_backup,
@@ -408,7 +419,7 @@ private suspend fun exportProjectArtifact(
                 val localized = AppLocaleManager.wrapContext(ioContext)
                 val file = deps.exporter.exportTextFile(ioContext, project, state.parts, plan, unit)
                 val title = localized.getString(R.string.msg_share_txt_title)
-                deps.exporter.shareFile(ioContext, file, "text/plain", title)
+                deps.exporter.shareFile(ioContext, file, "text/plain", title).getOrThrow()
                 localized.getString(R.string.msg_exported_file, file.name)
             }
             is WorkshopAction.ExportCsv -> {
@@ -416,7 +427,7 @@ private suspend fun exportProjectArtifact(
                 val localized = AppLocaleManager.wrapContext(ioContext)
                 val file = deps.exporter.exportCsvFile(ioContext, project, state.parts, unit)
                 val title = localized.getString(R.string.msg_share_csv_title)
-                deps.exporter.shareFile(ioContext, file, "text/csv", title)
+                deps.exporter.shareFile(ioContext, file, "text/csv", title).getOrThrow()
                 localized.getString(R.string.msg_exported_file, file.name)
             }
             is WorkshopAction.ExportPdf ->
@@ -438,7 +449,9 @@ private suspend fun exportPdfArtifact(context: Context, deps: WorkshopViewModelD
         plan.sheets.isEmpty() -> localized.getString(R.string.msg_pdf_needs_part)
         else -> {
             val file = deps.exporter.exportBlueprintPdf(context, project, plan, state.preferences.unitSystem)
-            deps.exporter.shareFile(context, file, "application/pdf", localized.getString(R.string.msg_share_pdf_title))
+            deps.exporter
+                .shareFile(context, file, "application/pdf", localized.getString(R.string.msg_share_pdf_title))
+                .getOrThrow()
             localized.getString(R.string.msg_exported_file, file.name)
         }
     }
@@ -453,7 +466,9 @@ private suspend fun exportPngArtifact(context: Context, deps: WorkshopViewModelD
         !state.isPro -> localized.getString(R.string.msg_png_requires_pro)
         else -> {
             val file = deps.exporter.exportCutMapPng(context, project, sheet, state.preferences.unitSystem)
-            deps.exporter.shareFile(context, file, "image/png", localized.getString(R.string.msg_share_png_title))
+            deps.exporter
+                .shareFile(context, file, "image/png", localized.getString(R.string.msg_share_png_title))
+                .getOrThrow()
             localized.getString(R.string.msg_exported_file, file.name)
         }
     }

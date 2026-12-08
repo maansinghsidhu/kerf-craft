@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -218,7 +219,7 @@ private fun CutMapListBody(
             item(key = "export_bar") {
                 ExportActionStrip(state.isPro, onExportText, onExportCsv, onExportPdf, onExportPng)
             }
-        } else if (state.parts.isEmpty()) {
+        } else if (!state.isLoading && state.parts.isEmpty()) {
             item(key = "empty_blueprint") { EmptyCutListCard(onAddPart = onAddPartClick) }
         }
         if (plan != null && plan.unplacedParts.isNotEmpty()) {
@@ -283,7 +284,7 @@ private fun WorkshopWelcomeBanner(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(R.string.cutmap_welcome_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -338,31 +339,65 @@ private fun ProjectSelectorBar(
 
 @Composable
 private fun CutPlanKpiRow(plan: CutPlanResult, project: CutProject, unitSystem: UnitSystem) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        KpiTile(
-            label = stringResource(R.string.kpi_sheets),
-            value = "${plan.sheets.size}",
-            accent = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).testTag("kpi_sheets"),
-        )
-        KpiTile(
-            label = stringResource(R.string.kpi_yield),
-            value = String.format(Locale.US, "%.1f%%", plan.yieldPercent),
-            accent = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.weight(1f).testTag("kpi_yield"),
-        )
-        KpiTile(
-            label = stringResource(R.string.kpi_waste),
-            value = String.format(Locale.US, "%.1f%%", plan.wastePercent),
-            accent = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.weight(1f).testTag("kpi_waste"),
-        )
-        KpiTile(
-            label = stringResource(R.string.kpi_kerf),
-            value = DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
-            accent = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f).testTag("kpi_kerf"),
-        )
+    val highFontScale = LocalDensity.current.fontScale >= 1.25f
+    if (highFontScale) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KpiTile(
+                    label = stringResource(R.string.kpi_sheets),
+                    value = "${plan.sheets.size}",
+                    accent = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f).testTag("kpi_sheets"),
+                )
+                KpiTile(
+                    label = stringResource(R.string.kpi_yield),
+                    value = String.format(Locale.US, "%.1f%%", plan.yieldPercent),
+                    accent = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.weight(1f).testTag("kpi_yield"),
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KpiTile(
+                    label = stringResource(R.string.kpi_waste),
+                    value = String.format(Locale.US, "%.1f%%", plan.wastePercent),
+                    accent = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f).testTag("kpi_waste"),
+                )
+                KpiTile(
+                    label = stringResource(R.string.kpi_kerf),
+                    value = DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f).testTag("kpi_kerf"),
+                )
+            }
+        }
+    } else {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KpiTile(
+                label = stringResource(R.string.kpi_sheets),
+                value = "${plan.sheets.size}",
+                accent = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f).testTag("kpi_sheets"),
+            )
+            KpiTile(
+                label = stringResource(R.string.kpi_yield),
+                value = String.format(Locale.US, "%.1f%%", plan.yieldPercent),
+                accent = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.weight(1f).testTag("kpi_yield"),
+            )
+            KpiTile(
+                label = stringResource(R.string.kpi_waste),
+                value = String.format(Locale.US, "%.1f%%", plan.wastePercent),
+                accent = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.weight(1f).testTag("kpi_waste"),
+            )
+            KpiTile(
+                label = stringResource(R.string.kpi_kerf),
+                value = DimensionFormatter.formatKerf(project.kerfMm, unitSystem),
+                accent = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).testTag("kpi_kerf"),
+            )
+        }
     }
 }
 
